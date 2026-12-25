@@ -65,7 +65,7 @@ Convert text to speech using:
 | Provider | Models | API Key |
 |----------|--------|---------|
 | **macOS Native** | System Default | Not required |
-| **OpenAI** | GPT-4o Mini TTS (Dec 2025) | Required |
+| **OpenAI** | GPT Audio 1.5 | Required |
 | **Google Gemini** | Gemini 3.8 Flash TTS (default), Gemini 3.8 Flash-Lite TTS — expressive, multilingual | Required |
 | **ElevenLabs** | Eleven v3, Flash v2.5 | Required |
 | **Grok** | Grok TTS — 26 voices, 25+ languages | Required |

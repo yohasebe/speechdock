@@ -68,10 +68,12 @@ APIキーはmacOSキーチェーンに安全に保存されます。開発時に
 
 | プロバイダ | モデル | 音声 |
 |----------|--------|--------|
-| **OpenAI** | GPT-4o Mini TTS (Dec 2025) | alloy、echo、fable、onyx、nova、shimmer |
+| **OpenAI** | GPT Audio 1.5 | alloy、ash、ballad、cedar、coral、echo、fable、marin、nova、onyx、sage、shimmer、verse |
 | **Google Gemini** | Gemini 3.8 Flash TTS（既定）, Gemini 3.8 Flash-Lite TTS | 30の多言語音声（Zephyr、Kore、Puck など） |
 | **ElevenLabs** | Eleven v3、Eleven Flash v2.5 | 豊富な音声ライブラリ |
 | **Grok** | Grok TTS | eve、ara、rex、sal、leoなど26音声（25以上の言語を自動検出） |
+
+OpenAI は本文を区切りごとに読み、最初の区切りができた時点で再生を始めます。区切りごとに本文と照合し、原文どおりに読まれなかった区切りは省いて、再生の終わりにパネルで知らせます。音声の保存では、すべての区切りが原文どおりに読まれる必要があります。
 
 Gemini TTS の再生速度は0.5〜2.0倍に調整できます。保存音声は元の速度を保ちます。
 
@@ -201,13 +203,13 @@ STTとTTSの両方で、すべてのクラウドプロバイダで言語選択�
 
 | プロバイダ | パラメータ | 範囲 | 備考 |
 |----------|-----------|-------|-------|
-| OpenAI | — | — | GPT-4o Mini TTSは速度パラメータ非対応。再生時にローカルで速度調整 |
+| OpenAI | — | 0.25–4.0（再生） | GPT Audio 1.5はローカルの再生速度のみ対応。保存した音声は元の速さのまま |
 | ElevenLabs | `voice_settings.speed` | 0.7〜1.2 | アプリの範囲からマッピング |
 | Gemini | — | 0.5〜2.0（再生） | Gemini 3.8 TTS はローカル再生速度のみ変更。保存音声は元の速度のまま。本文に速度指示は追加しません |
 | macOS | 1分あたりの単語数 | 50〜500 | 基準175 wpm |
 | Grok | — | — | 速度パラメータ非対応。`<slow>...</slow>` や `<fast>...</fast>` でラップしてペース調整 |
 
-リアルタイム再生では、対応プロバイダについて速度はオーディオ処理によってローカルで制御され、再生中に動的に調整できます。API速度パラメータ非対応のプロバイダ（OpenAI GPT-4o Mini TTS、Grok TTS）では速度スライダーが無効化されます。
+リアルタイム再生では、対応プロバイダについて速度はオーディオ処理によってローカルで制御され、再生中に動的に調整できます。API 速度パラメータのないプロバイダ（OpenAI、Grok）では、設定の速度スライダーが無効になります。
 
 ## プライバシーに関する考慮事項
 

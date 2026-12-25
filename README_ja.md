@@ -65,7 +65,7 @@
 | プロバイダ | モデル | APIキー |
 |----------|--------|---------|
 | **macOS Native** | System Default | 不要 |
-| **OpenAI** | GPT-4o Mini TTS (Dec 2025) | 必要 |
+| **OpenAI** | GPT Audio 1.5 | 必要 |
 | **Google Gemini** | Gemini 3.8 Flash TTS（既定）, Gemini 3.8 Flash-Lite TTS — 表現豊か、多言語対応 | 必要 |
 | **ElevenLabs** | Eleven v3, Flash v2.5 | 必要 |
 | **Grok** | Grok TTS — 26音声、25以上の言語対応 | 必要 |

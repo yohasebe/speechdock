@@ -48,8 +48,8 @@
   <text x="284" y="283" font-size="12" font-weight="400" fill="#7a7a7e">未設定</text>
   <rect x="676" y="294" width="136" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.12" filter="url(#control-shadow)"/>
   <text x="686" y="309.9" font-size="13" font-weight="400" fill="#1d1d1f" fill-opacity="0.35">キーチェーンに保存</text>
-  <text x="266" y="342" font-size="12" font-weight="400" fill="#7a7a7e">音声認識（GPT Realtime Whisper、GPT Live Transcribe、GPT Transcribe）、読み上げ（GPT-4o </text>
-  <text x="266" y="357" font-size="12" font-weight="400" fill="#7a7a7e">Mini TTS）、翻訳に使います。省略できます。macOS 標準の機能はこのキーなしで使えます。</text>
+  <text x="266" y="342" font-size="12" font-weight="400" fill="#7a7a7e">音声認識（GPT Realtime Whisper、GPT Live Transcribe、GPT Transcribe）、読み上げ（GPT </text>
+  <text x="266" y="357" font-size="12" font-weight="400" fill="#7a7a7e">Audio 1.5）、翻訳に使います。省略できます。macOS 標準の機能はこのキーなしで使えます。</text>
   <text x="266" y="394.9" font-size="13" font-weight="700" fill="#1d1d1f">Gemini</text>
   <rect x="254" y="406" width="570" height="91" rx="10" fill="#000" fill-opacity="0.035"/>
   <rect x="266" y="414" width="520" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.15"/>

@@ -6,6 +6,7 @@ enum TTSError: LocalizedError {
     case apiError(String)
     case audioError(String)
     case networkError(String)
+    case misread(String)
     case noTextProvided
 
     var errorDescription: String? {
@@ -13,6 +14,7 @@ enum TTSError: LocalizedError {
         case .apiError(let message): return "API Error: \(message)"
         case .audioError(let message): return "Audio Error: \(message)"
         case .networkError(let message): return "Network Error: \(message)"
+        case .misread(let message): return message
         case .noTextProvided: return "No text provided for speech"
         }
     }

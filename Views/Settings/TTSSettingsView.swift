@@ -280,7 +280,7 @@ struct TTSSpeedSlider: View {
     private var supportsSpeed: Bool {
         switch appState.selectedTTSProvider {
         case .openAI:
-            // gpt-4o-mini-tts models don't support the speed parameter.
+            // The OpenAI speech model has no speed parameter.
             return false
         case .grok:
             // grok-tts REST API has no speed parameter.

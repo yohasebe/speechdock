@@ -1,7 +1,9 @@
 import Foundation
 @preconcurrency import AVFoundation
 
-/// OpenAI TTS API implementation with streaming support
+/// OpenAI speech. The text is read part by part (SpeechParts, OpenAISpeech) and each
+/// part is checked before it is heard, so playback starts with the first part while
+/// the rest is being made.
 @MainActor
 final class OpenAITTS: NSObject, TTSService {
     private let synthesis = SynthesisLifecycle()
@@ -15,8 +17,8 @@ final class OpenAITTS: NSObject, TTSService {
     }
 
     var selectedVoice: String = "alloy"
-    var selectedModel: String = "gpt-4o-mini-tts-2025-12-15"
-    var selectedSpeed: Double = 1.0  // Speed multiplier (0.25-4.0 for tts-1/tts-1-hd)
+    var selectedModel: String = OpenAISpeech.model
+    var selectedSpeed: Double = 1.0  // Playback speed; saved audio stays at 1.0x
     var selectedLanguage: String = ""  // "" = Auto (OpenAI auto-detects from text)
     var audioOutputDeviceUID: String = "" {
         didSet {
@@ -25,24 +27,26 @@ final class OpenAITTS: NSObject, TTSService {
         }
     }
 
-    /// Enable streaming mode for lower latency (default: true)
+    /// Play each part as soon as it is ready (default), or make all of them first
     var useStreamingMode: Bool = true
 
     private(set) var lastAudioData: Data?
     var audioFileExtension: String { useStreamingMode ? "m4a" : "mp3" }
 
-    var supportsSpeedControl: Bool {
-        // gpt-4o-mini-tts models don't support speed parameter directly
-        !selectedModel.hasPrefix("gpt-4o-mini-tts")
-    }
+    var supportsSpeedControl: Bool { false }
 
     private let apiKeyManager = APIKeyManager.shared
     private let playbackController = TTSAudioPlaybackController()
     private let streamingPlayer = StreamingAudioPlayer()
-    private let endpoint = "https://api.openai.com/v1/audio/speech"
+
+    /// Parts of a text read at the same time
+    private static let concurrentParts = 2
 
     /// Accumulated PCM data for saving (streaming mode)
     private var accumulatedPCMData = Data()
+
+    /// Whether a part was left out of the current speech because it was not read as written
+    private var leftOutPart = false
 
     override init() {
         super.init()
@@ -78,9 +82,13 @@ final class OpenAITTS: NSObject, TTSService {
         }
         streamingPlayer.onPlaybackFinished = { [weak self] success in
             guard let self = self else { return }
-            // Note: M4A conversion is handled in speakStreaming() after stream completes
-            // Don't convert here - lastAudioData is already set by speakStreaming()
-            self.delegate?.tts(self, didFinishSpeaking: success)
+            if self.leftOutPart {
+                self.delegate?.tts(self, didFailWithError: TTSError.misread(NSLocalizedString(
+                    "Part of the text was left out because the voice did not read it as written.",
+                    comment: "OpenAI TTS left out a part")))
+            } else {
+                self.delegate?.tts(self, didFinishSpeaking: success)
+            }
         }
         streamingPlayer.onError = { [weak self] error in
             guard let self = self else { return }
@@ -106,108 +114,85 @@ final class OpenAITTS: NSObject, TTSService {
         }
     }
 
-    /// Streaming playback - starts playing as soon as first chunks arrive
+    /// Reads `parts` a few at a time and hands over each one's audio in the order of the
+    /// text; nil for a part that was not read as written.
+    private func read(_ parts: [String], format: OpenAISpeech.Format, apiKey: String,
+                      onPart: (Data?) throws -> Void) async throws {
+        let voice = Self.validVoiceIds.contains(selectedVoice) ? selectedVoice : "alloy"
+        let requests = try parts.map {
+            try OpenAISpeech.request(for: $0, voice: voice, format: format, apiKey: apiKey)
+        }
+        try await withThrowingTaskGroup(of: (Int, Data?).self) { group in
+            var next = 0
+            var turn = 0
+            var ready: [Int: Data?] = [:]
+            func startNext(in group: inout ThrowingTaskGroup<(Int, Data?), Error>) {
+                guard next < parts.count else { return }
+                let index = next, part = parts[index], request = requests[index]
+                next += 1
+                group.addTask {
+                    (index, try await OpenAISpeech.read(part, request: request) {
+                        try await TTSAPIHelper.performRequest($0, providerName: "OpenAI").0
+                    })
+                }
+            }
+            for _ in 0..<Self.concurrentParts { startNext(in: &group) }
+            while let (index, audio) = try await group.next() {
+                startNext(in: &group)
+                ready.updateValue(audio, forKey: index)
+                while let audio = ready.removeValue(forKey: turn) {
+                    turn += 1
+                    try onPart(audio)
+                }
+            }
+        }
+    }
+
+    private static func speakableParts(of text: String, startShort: Bool) throws -> [String] {
+        let parts = SpeechParts.split(text, startShort: startShort).filter(OpenAISpeech.isSpeakable)
+        guard !parts.isEmpty else { throw TTSError.noTextProvided }
+        return parts
+    }
+
+    private static var notReadAsWritten: TTSError {
+        .misread(NSLocalizedString("The voice did not read the text as written. Please try again.",
+                                   comment: "OpenAI TTS did not read the text"))
+    }
+
+    /// Starts playing with the first part while the following ones are made
     private func speakStreaming(text: String, apiKey: String) async throws {
         let generation = synthesis.generation
         try synthesis.check(generation)
+        let parts = try Self.speakableParts(of: text, startShort: true)
         accumulatedPCMData = Data()
+        leftOutPart = false
 
-        // Build API request for PCM streaming
-        guard let url = URL(string: endpoint) else {
-            throw TTSError.apiError("Invalid API endpoint URL")
-        }
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.timeoutInterval = 120
-
-        let validVoice = Self.validVoiceIds.contains(selectedVoice) ? selectedVoice : "alloy"
-        let model = selectedModel.isEmpty ? defaultModelId : selectedModel
-
-        // Use PCM format for lowest latency streaming
-        // Note: Speed is controlled locally via AVAudioUnitTimePitch, not via API
-        let body: [String: Any] = [
-            "input": text,
-            "model": model,
-            "voice": validVoice,
-            "response_format": "pcm"  // 24kHz, 16-bit signed, little-endian, mono
-        ]
-
-        request.httpBody = try JSONSerialization.data(withJSONObject: body)
-
-        // Set initial playback rate from selectedSpeed
         streamingPlayer.setPlaybackRate(Float(selectedSpeed))
-
-        // Start streaming player
         try streamingPlayer.startStreaming()
-        dprint("OpenAI TTS: Starting streaming request")
-
-
-        // Stream response using URLSession.bytes
-        let (bytes, response) = try await URLSession.shared.bytes(for: request)
-        try synthesis.check(generation)
-
-        // Check response status
-        guard let httpResponse = response as? HTTPURLResponse else {
-            streamingPlayer.stop()
-            throw TTSError.apiError("Invalid response type")
-        }
-
-        APIKeyManager.shared.noteResponse(statusCode: httpResponse.statusCode, providerName: "OpenAI")
-        guard httpResponse.statusCode == 200 else {
-            streamingPlayer.stop()
-            // Try to read error message
-            var errorData = Data()
-            for try await byte in bytes {
-                try synthesis.check(generation)
-                errorData.append(byte)
-                if errorData.count > 1024 { break }  // Limit error reading
-            }
-            let errorMessage = String(data: errorData, encoding: .utf8) ?? "Unknown error"
-            throw TTSError.apiError("HTTP \(httpResponse.statusCode): \(errorMessage)")
-        }
-
-        // Process streaming bytes
-        var chunkBuffer = Data()
-        let chunkSize = 4800  // ~100ms of audio at 24kHz mono 16-bit
 
         do {
-            for try await byte in bytes {
+            try await read(parts, format: .pcm16, apiKey: apiKey) { audio in
                 try synthesis.check(generation)
-                chunkBuffer.append(byte)
-
-                // Send chunks to player when buffer is full
-                if chunkBuffer.count >= chunkSize {
-                    streamingPlayer.appendData(chunkBuffer)
-                    accumulatedPCMData.append(chunkBuffer)
-                    chunkBuffer = Data()
+                guard let audio else {
+                    leftOutPart = true
+                    return
                 }
+                streamingPlayer.appendData(audio)
+                accumulatedPCMData.append(audio)
             }
+            try synthesis.check(generation)
+            guard !accumulatedPCMData.isEmpty else { throw Self.notReadAsWritten }
 
-            // Send any remaining data
-            if !chunkBuffer.isEmpty {
-                streamingPlayer.appendData(chunkBuffer)
-                accumulatedPCMData.append(chunkBuffer)
-            }
-
-            // Signal end of stream
             streamingPlayer.finishStream()
-            dprint("OpenAI TTS: Streaming complete, total bytes: \(accumulatedPCMData.count)")
+            dprint("OpenAI TTS: \(parts.count) parts, \(accumulatedPCMData.count) bytes")
 
-
-            // Convert accumulated PCM to M4A for saving (await to ensure lastAudioData is ready for Save Audio)
-            if !accumulatedPCMData.isEmpty {
-                if let m4aData = await convertPCMToM4A(accumulatedPCMData) {
-                    try synthesis.check(generation)
-                    lastAudioData = m4aData
-                    dprint("OpenAI TTS: Converted to M4A, size: \(m4aData.count) bytes")
-
-                }
+            // Keep complete audio only, so that saving never reuses speech with a gap
+            if !leftOutPart, let m4aData = await convertPCMToM4A(accumulatedPCMData) {
                 try synthesis.check(generation)
-                // Clear accumulated PCM data to free memory (M4A is now stored in lastAudioData)
-                accumulatedPCMData = Data()
+                lastAudioData = m4aData
             }
+            try synthesis.check(generation)
+            accumulatedPCMData = Data()
         } catch {
             guard synthesis.generation == generation else { throw CancellationError() }
             // Mid-stream failure: stop the player, free buffered audio, and notify the delegate
@@ -218,56 +203,23 @@ final class OpenAITTS: NSObject, TTSService {
         }
     }
 
-    /// Non-streaming playback - waits for full audio before playing
+    /// Makes the whole audio before playing it; every part must be read as written
     private func speakNonStreaming(text: String, apiKey: String) async throws {
         let generation = synthesis.generation
         try synthesis.check(generation)
-        // Prepare text for highlighting
+        let parts = try Self.speakableParts(of: text, startShort: false)
         playbackController.prepareText(text)
 
-        // Build API request
-        guard let url = URL(string: endpoint) else {
-            throw TTSError.apiError("Invalid API endpoint URL")
+        var files: [Data] = []
+        try await read(parts, format: .mp3, apiKey: apiKey) { audio in
+            guard let audio else { throw Self.notReadAsWritten }
+            files.append(audio)
         }
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.timeoutInterval = 60
-
-        // Validate voice - use default if invalid
-        let validVoice = Self.validVoiceIds.contains(selectedVoice) ? selectedVoice : "alloy"
-        let model = selectedModel.isEmpty ? defaultModelId : selectedModel
-
-        // Build request body
-        // For non-streaming (Save Audio), include speed parameter if supported and not 1.0
-        var body: [String: Any] = [
-            "input": text,
-            "model": model,
-            "voice": validVoice,
-            "response_format": "mp3"
-        ]
-
-        // Add speed parameter for models that support it (tts-1, tts-1-hd)
-        // Only when speed != 1.0 to avoid quality degradation from unnecessary processing
-        if !model.hasPrefix("gpt-4o-mini-tts") && abs(selectedSpeed - 1.0) > 0.01 {
-            let clampedSpeed = max(0.25, min(4.0, selectedSpeed))
-            body["speed"] = clampedSpeed
-        }
-
-        request.httpBody = try JSONSerialization.data(withJSONObject: body)
-
-        // Perform request with retry logic for transient errors
-        let (data, _) = try await TTSAPIHelper.performRequest(request, providerName: "OpenAI")
         try synthesis.check(generation)
-
-        // Store audio data for saving
+        let data = MP3Joiner.join(files)
         lastAudioData = data
 
-        // Set initial playback rate from selectedSpeed
         playbackController.setPlaybackRate(Float(selectedSpeed))
-
-        // Play the audio
         try playbackController.playAudio(data: data, fileExtension: "mp3")
     }
 
@@ -332,18 +284,13 @@ final class OpenAITTS: NSObject, TTSService {
     }
 
     func availableModels() -> [TTSModelInfo] {
-        // gpt-4o-mini-tts (undated), tts-1, tts-1-hd are deprecated by OpenAI;
-        // we keep only the current dated snapshot. Existing users on the removed
-        // IDs are migrated to this default by AppState.loadPreferences.
         [
-            TTSModelInfo(id: "gpt-4o-mini-tts-2025-12-15", name: "GPT-4o Mini TTS (Dec 2025)", description: "Latest, fast (no speed control)", isDefault: true)
+            TTSModelInfo(id: OpenAISpeech.model, name: "GPT Audio 1.5", description: "Expressive, multilingual", isDefault: true)
         ]
     }
 
     func speedRange() -> ClosedRange<Double> {
-        // OpenAI TTS supports speed from 0.25 to 4.0
-        // Note: gpt-4o-mini-tts doesn't support speed parameter
-        0.25...4.0
+        0.25...4.0  // Local playback rate
     }
 
     // MARK: - Audio Conversion Helpers

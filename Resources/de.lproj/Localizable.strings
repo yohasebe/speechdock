@@ -243,8 +243,6 @@
 "Grok TTS does not support speed control" = "Grok TTS unterstützt keine Geschwindigkeitsregelung";
 "Drag to select OCR region" = "Ziehen, um den OCR-Bereich auszuwählen";
 "Press ESC to cancel" = "ESC drücken zum Abbrechen";
-"GPT-4o Mini TTS does not support speed control. Select TTS-1 or TTS-1 HD." = "GPT-4o Mini TTS unterstützt keine Geschwindigkeitsregelung. Wählen Sie TTS-1 oder TTS-1 HD.";
-"Speed control not available for GPT-4o Mini TTS. Use TTS-1 or TTS-1 HD for speed control." = "Geschwindigkeitsregelung für GPT-4o Mini TTS nicht verfügbar. Verwenden Sie TTS-1 oder TTS-1 HD für die Geschwindigkeitsregelung.";
 "Gemini uses natural language pace control (approximate)." = "Gemini verwendet natürlichsprachliche Temporegelung (ungefähr).";
 "ElevenLabs has limited speed range (0.7x-1.2x mapped)." = "ElevenLabs hat einen begrenzten Geschwindigkeitsbereich (auf 0,7x–1,2x abgebildet).";
 "Grok Voice Agent does not support speed control." = "Grok Voice Agent unterstützt keine Geschwindigkeitsregelung.";
@@ -554,7 +552,7 @@
 "About API Keys" = "Über API-Schlüssel";
 "Each field takes the key itself or a 1Password reference (op://vault/item/field). A reference is read with the 1Password CLI (op) when Settings opens or a key is first needed; only the reference is stored in the keychain." = "Jedes Feld akzeptiert den Schlüssel selbst oder eine 1Password-Referenz (op://Tresor/Objekt/Feld). Eine Referenz wird mit der 1Password CLI (op) gelesen, wenn die Einstellungen geöffnet werden oder ein Schlüssel zum ersten Mal benötigt wird; im Schlüsselbund wird nur die Referenz gespeichert.";
 "SpeechDock works without API keys using macOS built-in STT/TTS. Cloud providers below are optional and offer additional voices, models, and languages." = "SpeechDock funktioniert ohne API-Schlüssel mit der in macOS integrierten Spracherkennung und Sprachausgabe. Die Cloud-Anbieter unten sind optional und bieten weitere Stimmen, Modelle und Sprachen.";
-"Enables STT (GPT Realtime Whisper, GPT Live Transcribe, GPT Transcribe), TTS (GPT-4o Mini TTS), and translation. Optional — macOS built-in works without this." = "Für Spracherkennung (GPT Realtime Whisper, GPT Live Transcribe, GPT Transcribe), Sprachausgabe (GPT-4o Mini TTS) und Übersetzung. Optional – die macOS-Funktionen arbeiten ohne diesen Schlüssel.";
+"Enables STT (GPT Realtime Whisper, GPT Live Transcribe, GPT Transcribe), TTS (GPT Audio 1.5), and translation. Optional — macOS built-in works without this." = "Für Spracherkennung (GPT Realtime Whisper, GPT Live Transcribe, GPT Transcribe), Sprachausgabe (GPT Audio 1.5) und Übersetzung. Optional – die macOS-Funktionen arbeiten ohne diesen Schlüssel.";
 "Enables STT (Gemini Live, Gemini 3.8 Flash), TTS (Gemini 3.8 Flash / Flash-Lite TTS), and translation. Optional — macOS built-in works without this." = "Für Spracherkennung (Gemini Live, Gemini 3.8 Flash), Sprachausgabe (Gemini 3.8 Flash / Flash-Lite TTS) und Übersetzung. Optional – die macOS-Funktionen arbeiten ohne diesen Schlüssel.";
 "Enables STT (Scribe v3) and TTS (Eleven v3). Optional — macOS built-in works without this." = "Für Spracherkennung (Scribe v3) und Sprachausgabe (Eleven v3). Optional – die macOS-Funktionen arbeiten ohne diesen Schlüssel.";
 "Enables STT (Grok STT), TTS (Grok TTS), and translation. Optional — macOS built-in works without this." = "Für Spracherkennung (Grok STT), Sprachausgabe (Grok TTS) und Übersetzung. Optional – die macOS-Funktionen arbeiten ohne diesen Schlüssel.";
@@ -592,3 +590,5 @@
 "Hide Key" = "Schlüssel ausblenden";
 "Invalid API key" = "Ungültiger API-Schlüssel";
 "Speech stopped because the audio output changed." = "Die Sprachausgabe wurde beendet, weil sich die Audioausgabe geändert hat.";
+"Part of the text was left out because the voice did not read it as written." = "Ein Teil des Textes wurde ausgelassen, weil die Stimme ihn nicht wortgetreu gelesen hat.";
+"The voice did not read the text as written. Please try again." = "Die Stimme hat den Text nicht wortgetreu gelesen. Bitte versuchen Sie es erneut.";

@@ -42,7 +42,7 @@ enum STTProvider: String, CaseIterable, Identifiable, Codable {
     var footerDescription: String {
         switch self {
         case .openAI:
-            return NSLocalizedString("Enables STT (GPT Realtime Whisper, GPT Live Transcribe, GPT Transcribe), TTS (GPT-4o Mini TTS), and translation. Optional — macOS built-in works without this.", comment: "API key footer")
+            return NSLocalizedString("Enables STT (GPT Realtime Whisper, GPT Live Transcribe, GPT Transcribe), TTS (GPT Audio 1.5), and translation. Optional — macOS built-in works without this.", comment: "API key footer")
         case .gemini:
             return NSLocalizedString("Enables STT (Gemini Live, Gemini 3.8 Flash), TTS (Gemini 3.8 Flash / Flash-Lite TTS), and translation. Optional — macOS built-in works without this.", comment: "API key footer")
         case .elevenLabs:

@@ -66,10 +66,12 @@ Cloud TTS provides natural-sounding voices with various styles and languages.
 
 | Provider | Models | Voices |
 |----------|--------|--------|
-| **OpenAI** | GPT-4o Mini TTS (Dec 2025) | alloy, echo, fable, onyx, nova, shimmer |
+| **OpenAI** | GPT Audio 1.5 | alloy, ash, ballad, cedar, coral, echo, fable, marin, nova, onyx, sage, shimmer, verse |
 | **Google Gemini** | Gemini 3.8 Flash TTS (default), Gemini 3.8 Flash-Lite TTS | 30 multilingual voices (Zephyr, Kore, Puck, etc.) |
 | **ElevenLabs** | Eleven v3, Eleven Flash v2.5 | Large voice library |
 | **Grok** | Grok TTS | 26 voices including eve, ara, rex, sal and leo (25+ languages, auto-detected) |
+
+OpenAI reads the text in parts, and playback starts when the first part is ready. Each part is checked against your text; a part that was not read as written is left out, and the panel says so when playback ends. Saving audio requires every part to be read as written.
 
 Gemini TTS playback speed can be adjusted from 0.5–2.0x. Saved audio retains its original pace.
 
@@ -194,13 +196,13 @@ When saving audio to a file, speed is controlled differently from real-time play
 
 | Provider | Parameter | Range | Notes |
 |----------|-----------|-------|-------|
-| OpenAI | — | — | GPT-4o Mini TTS has no speed parameter; speed is applied locally during playback |
+| OpenAI | — | 0.25–4.0 (playback) | GPT Audio 1.5 uses local playback rate only; saved audio retains its original pace |
 | ElevenLabs | `voice_settings.speed` | 0.7–1.2 | Mapped from app range |
 | Gemini | — | 0.5–2.0 (playback) | Gemini 3.8 TTS uses local playback rate only; saved audio retains its original pace. No pace instructions are added to the text |
 | macOS | Words per minute | 50–500 | Based on 175 wpm baseline |
 | Grok | — | — | No speed parameter; wrap text with `<slow>...</slow>` or `<fast>...</fast>` for pacing |
 
-For real-time playback, speed is controlled locally via audio processing for providers that support it, allowing dynamic adjustment during playback. Providers without an API speed parameter (OpenAI GPT-4o Mini TTS, Grok TTS) disable the speed slider.
+For real-time playback, speed is controlled locally via audio processing for providers that support it, allowing dynamic adjustment during playback. Providers without an API speed parameter (OpenAI, Grok) disable the speed slider in Settings.
 
 ## Privacy Considerations
 

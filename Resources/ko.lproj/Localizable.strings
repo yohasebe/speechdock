@@ -243,8 +243,6 @@
 "Grok TTS does not support speed control" = "Grok TTS는 속도 조절을 지원하지 않습니다";
 "Drag to select OCR region" = "드래그하여 OCR 영역 선택";
 "Press ESC to cancel" = "ESC 키를 눌러 취소";
-"GPT-4o Mini TTS does not support speed control. Select TTS-1 or TTS-1 HD." = "GPT-4o Mini TTS는 속도 조절을 지원하지 않습니다. TTS-1 또는 TTS-1 HD를 선택하세요.";
-"Speed control not available for GPT-4o Mini TTS. Use TTS-1 or TTS-1 HD for speed control." = "GPT-4o Mini TTS에서는 속도 조절을 사용할 수 없습니다. 속도 조절을 사용하려면 TTS-1 또는 TTS-1 HD를 사용하세요.";
 "Gemini uses natural language pace control (approximate)." = "Gemini는 자연어 기반 속도 조절을 사용합니다 (근사치).";
 "ElevenLabs has limited speed range (0.7x-1.2x mapped)." = "ElevenLabs의 속도 범위는 제한적입니다 (0.7x-1.2x 매핑).";
 "Grok Voice Agent does not support speed control." = "Grok Voice Agent는 속도 조절을 지원하지 않습니다.";
@@ -554,7 +552,7 @@
 "About API Keys" = "API 키 정보";
 "Each field takes the key itself or a 1Password reference (op://vault/item/field). A reference is read with the 1Password CLI (op) when Settings opens or a key is first needed; only the reference is stored in the keychain." = "각 필드에는 키 자체나 1Password 참조(op://보관함/항목/필드)를 입력할 수 있습니다. 참조는 설정을 열 때나 키가 처음 필요할 때 1Password CLI(op)로 읽습니다. 키체인에는 참조만 저장됩니다.";
 "SpeechDock works without API keys using macOS built-in STT/TTS. Cloud providers below are optional and offer additional voices, models, and languages." = "SpeechDock은 API 키 없이도 macOS 기본 음성 인식과 읽기로 사용할 수 있습니다. 아래 클라우드 제공자는 선택 사항이며, 음성·모델·언어를 더 제공합니다.";
-"Enables STT (GPT Realtime Whisper, GPT Live Transcribe, GPT Transcribe), TTS (GPT-4o Mini TTS), and translation. Optional — macOS built-in works without this." = "음성 인식(GPT Realtime Whisper, GPT Live Transcribe, GPT Transcribe), 읽기(GPT-4o Mini TTS), 번역에 사용합니다. 선택 사항이며, macOS 기본 기능은 이 키 없이 동작합니다.";
+"Enables STT (GPT Realtime Whisper, GPT Live Transcribe, GPT Transcribe), TTS (GPT Audio 1.5), and translation. Optional — macOS built-in works without this." = "음성 인식(GPT Realtime Whisper, GPT Live Transcribe, GPT Transcribe), 읽기(GPT Audio 1.5), 번역에 사용합니다. 선택 사항이며, macOS 기본 기능은 이 키 없이 동작합니다.";
 "Enables STT (Gemini Live, Gemini 3.8 Flash), TTS (Gemini 3.8 Flash / Flash-Lite TTS), and translation. Optional — macOS built-in works without this." = "음성 인식(Gemini Live, Gemini 3.8 Flash), 읽기(Gemini 3.8 Flash / Flash-Lite TTS), 번역에 사용합니다. 선택 사항이며, macOS 기본 기능은 이 키 없이 동작합니다.";
 "Enables STT (Scribe v3) and TTS (Eleven v3). Optional — macOS built-in works without this." = "음성 인식(Scribe v3)과 읽기(Eleven v3)에 사용합니다. 선택 사항이며, macOS 기본 기능은 이 키 없이 동작합니다.";
 "Enables STT (Grok STT), TTS (Grok TTS), and translation. Optional — macOS built-in works without this." = "음성 인식(Grok STT), 읽기(Grok TTS), 번역에 사용합니다. 선택 사항이며, macOS 기본 기능은 이 키 없이 동작합니다.";
@@ -592,3 +590,5 @@
 "Hide Key" = "키 숨기기";
 "Invalid API key" = "API 키가 올바르지 않습니다";
 "Speech stopped because the audio output changed." = "오디오 출력이 바뀌어 읽기를 멈췄습니다.";
+"Part of the text was left out because the voice did not read it as written." = "음성이 원문대로 읽지 않아 텍스트 일부를 건너뛰었습니다.";
+"The voice did not read the text as written. Please try again." = "음성이 텍스트를 원문대로 읽지 않았습니다. 다시 시도하세요.";

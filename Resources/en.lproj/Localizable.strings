@@ -243,8 +243,6 @@
 "Grok TTS does not support speed control" = "Grok TTS does not support speed control";
 "Drag to select OCR region" = "Drag to select OCR region";
 "Press ESC to cancel" = "Press ESC to cancel";
-"GPT-4o Mini TTS does not support speed control. Select TTS-1 or TTS-1 HD." = "GPT-4o Mini TTS does not support speed control. Select TTS-1 or TTS-1 HD.";
-"Speed control not available for GPT-4o Mini TTS. Use TTS-1 or TTS-1 HD for speed control." = "Speed control not available for GPT-4o Mini TTS. Use TTS-1 or TTS-1 HD for speed control.";
 "Gemini uses natural language pace control (approximate)." = "Gemini uses natural language pace control (approximate).";
 "ElevenLabs has limited speed range (0.7x-1.2x mapped)." = "ElevenLabs has limited speed range (0.7x-1.2x mapped).";
 "Grok Voice Agent does not support speed control." = "Grok Voice Agent does not support speed control.";
@@ -569,7 +567,7 @@
 "About API Keys" = "About API Keys";
 "Each field takes the key itself or a 1Password reference (op://vault/item/field). A reference is read with the 1Password CLI (op) when Settings opens or a key is first needed; only the reference is stored in the keychain." = "Each field takes the key itself or a 1Password reference (op://vault/item/field). A reference is read with the 1Password CLI (op) when Settings opens or a key is first needed; only the reference is stored in the keychain.";
 "SpeechDock works without API keys using macOS built-in STT/TTS. Cloud providers below are optional and offer additional voices, models, and languages." = "SpeechDock works without API keys using macOS built-in STT/TTS. Cloud providers below are optional and offer additional voices, models, and languages.";
-"Enables STT (GPT Realtime Whisper, GPT Live Transcribe, GPT Transcribe), TTS (GPT-4o Mini TTS), and translation. Optional — macOS built-in works without this." = "Enables STT (GPT Realtime Whisper, GPT Live Transcribe, GPT Transcribe), TTS (GPT-4o Mini TTS), and translation. Optional — macOS built-in works without this.";
+"Enables STT (GPT Realtime Whisper, GPT Live Transcribe, GPT Transcribe), TTS (GPT Audio 1.5), and translation. Optional — macOS built-in works without this." = "Enables STT (GPT Realtime Whisper, GPT Live Transcribe, GPT Transcribe), TTS (GPT Audio 1.5), and translation. Optional — macOS built-in works without this.";
 "Enables STT (Gemini Live, Gemini 3.8 Flash), TTS (Gemini 3.8 Flash / Flash-Lite TTS), and translation. Optional — macOS built-in works without this." = "Enables STT (Gemini Live, Gemini 3.8 Flash), TTS (Gemini 3.8 Flash / Flash-Lite TTS), and translation. Optional — macOS built-in works without this.";
 "Enables STT (Scribe v3) and TTS (Eleven v3). Optional — macOS built-in works without this." = "Enables STT (Scribe v3) and TTS (Eleven v3). Optional — macOS built-in works without this.";
 "Enables STT (Grok STT), TTS (Grok TTS), and translation. Optional — macOS built-in works without this." = "Enables STT (Grok STT), TTS (Grok TTS), and translation. Optional — macOS built-in works without this.";
@@ -607,3 +605,5 @@
 "Hide Key" = "Hide Key";
 "Invalid API key" = "Invalid API key";
 "Speech stopped because the audio output changed." = "Speech stopped because the audio output changed.";
+"Part of the text was left out because the voice did not read it as written." = "Part of the text was left out because the voice did not read it as written.";
+"The voice did not read the text as written. Please try again." = "The voice did not read the text as written. Please try again.";
