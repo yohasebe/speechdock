@@ -60,6 +60,23 @@ final class PermissionFlowTests: XCTestCase {
         XCTAssertEqual(PermissionAccessStatus.microphone(.authorized), .granted)
     }
 
+    func testAccessToChosenAppsOnlyIsShownAndStillAllowsInsertion() {
+        var snapshot = PermissionSnapshot(microphone: .granted, accessibility: true,
+                                          accessibilityCoversAllApps: false, screenRecording: true)
+        XCTAssertEqual(snapshot.accessibilityStatus, .someApps)
+        XCTAssertNil(snapshot.missingPermission(for: .textInsertion))
+        snapshot.accessibilityCoversAllApps = true
+        XCTAssertEqual(snapshot.accessibilityStatus, .granted)
+        snapshot.accessibility = false
+        XCTAssertEqual(snapshot.accessibilityStatus, .notGranted)
+    }
+
+    func testChoiceOfAppsIsOfferedFromMacOS27_3() {
+        let version = OperatingSystemVersion(majorVersion: 27, minorVersion: 3, patchVersion: 0)
+        XCTAssertEqual(AppControlAccess.isPerApp, ProcessInfo.processInfo.isOperatingSystemAtLeast(version))
+        XCTAssertNil(AppControlAccess.constant("kAXNoSuchOption"))
+    }
+
     func testAllGrantedDoesNotOfferSetup() {
         let service = PermissionService(defaults: defaults(), readPermissions: {
             PermissionSnapshot(microphone: .granted, accessibility: true, screenRecording: true)

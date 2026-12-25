@@ -388,6 +388,7 @@
 "For global keyboard shortcuts and text insertion" = "グローバルキーボードショートカットとテキスト挿入のため";
 "For window thumbnails in target selection" = "ターゲット選択時のウィンドウサムネイル表示のため";
 "Accessibility" = "アクセシビリティ";
+"System & App Protection Override" = "システムとアプリの保護の上書き";
 "Screen Recording" = "画面収録";
 "Click \"Open Settings & Quit\" to open System Settings. SpeechDock will quit so you can grant permissions without interruption. After granting them, relaunch SpeechDock." = "「設定を開いて終了」をクリックしてシステム設定を開きます。SpeechDockは終了しますので、中断なく許可を付与できます。付与後、SpeechDockを再起動してください。";
 "Open Settings & Quit" = "設定を開いて終了";
@@ -510,7 +511,7 @@
 
 "Screen Recording access is needed to capture text with OCR." = "OCR で画面の文字を取り込むには画面収録の許可が必要です。";
 
-"Accessibility access is needed to insert text into another app. You can still copy and paste manually." = "ほかのアプリへのテキスト挿入にはアクセシビリティの許可が必要です。手動でのコピーと貼り付けは使用できます。";
+"Permission to control other apps is needed to insert text into another app. You can still copy and paste manually." = "ほかのアプリへのテキスト挿入には、ほかのアプリを制御する許可が必要です。手動でのコピーと貼り付けは使用できます。";
 
 "Granted" = "許可済み";
 
@@ -521,9 +522,10 @@
 "Restricted" = "制限されています";
 
 "Not granted" = "未許可";
+"Some apps only" = "一部のアプリのみ";
 
 "Allow" = "許可する";
-"Accessibility is used to capture selected text" = "選択テキストの取得にはアクセシビリティを使用します";
+"Permission to control other apps is used to capture selected text" = "選択テキストの取得には、ほかのアプリを制御する許可を使用します";
 "Permissions..." = "権限...";
 "Continue" = "続ける";
 

@@ -53,10 +53,10 @@ struct PermissionSetupView: View {
 
                 permissionRow(
                     icon: "hand.raised.fill",
-                    name: NSLocalizedString("Accessibility", comment: "Permission name"),
+                    name: AppControlAccess.settingName,
                     description: NSLocalizedString("For inserting text into other apps", comment: "Accessibility permission description"),
                     badge: .recommended,
-                    status: permissionService.accessibilityGranted ? .granted : .notGranted,
+                    status: permissionService.accessibilityStatus,
                     action: { permissionService.openAccessibilitySettings() }
                 )
 
@@ -104,7 +104,7 @@ struct PermissionSetupView: View {
         }
         .frame(width: 540, height: 530)
         .animation(.snappy, value: permissionService.microphoneGranted)
-        .animation(.snappy, value: permissionService.accessibilityGranted)
+        .animation(.snappy, value: permissionService.accessibilityStatus)
         .animation(.snappy, value: permissionService.screenRecordingGranted)
     }
 

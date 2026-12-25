@@ -387,6 +387,7 @@
 "For global keyboard shortcuts and text insertion" = "用于全局键盘快捷键和文本插入";
 "For window thumbnails in target selection" = "用于目标选择中的窗口缩略图";
 "Accessibility" = "辅助功能";
+"System & App Protection Override" = "系统与App保护覆盖";
 "Screen Recording" = "屏幕录制";
 "Click \"Open Settings & Quit\" to open System Settings. SpeechDock will quit so you can grant permissions without interruption. After granting them, relaunch SpeechDock." = "点击「打开设置并退出」以打开系统设置。SpeechDock 将退出，以便您可以不受干扰地授予权限。授权完成后，请重新启动 SpeechDock。";
 "Open Settings & Quit" = "打开设置并退出";
@@ -491,8 +492,8 @@
 
 /* Interface and permission guidance */
 "API key not set" = "未设置 API 密钥";
-"Accessibility access is needed to insert text into another app. You can still copy and paste manually." = "向其他应用插入文本需要辅助功能权限。您仍可手动复制和粘贴。";
-"Accessibility is used to capture selected text" = "辅助功能用于获取选中的文本";
+"Permission to control other apps is needed to insert text into another app. You can still copy and paste manually." = "向其他应用插入文本需要控制其他应用的权限。您仍可手动复制和粘贴。";
+"Permission to control other apps is used to capture selected text" = "获取所选文本需要使用控制其他应用的权限";
 "Allow" = "允许";
 "Allow only the features you need. Text to speech works without microphone access." = "仅授权您需要的功能。朗读文本无需麦克风权限。";
 "Also used by: %@" = "也用于：%@";
@@ -514,6 +515,7 @@
 "Microphone access is needed to record speech. You can still use text to speech without it." = "录音需要麦克风权限。未授权时仍可使用文本朗读。";
 "No speech could be recognized." = "未能识别出语音。";
 "Not granted" = "未授权";
+"Some apps only" = "仅部分应用";
 "Not requested" = "尚未请求";
 "Paste could not be verified. You can paste the copied text manually." = "无法确认粘贴是否成功。您可以手动粘贴已复制的文本。";
 "Permissions..." = "权限…";

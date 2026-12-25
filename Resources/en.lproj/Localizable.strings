@@ -388,6 +388,7 @@
 "For global keyboard shortcuts and text insertion" = "For global keyboard shortcuts and text insertion";
 "For window thumbnails in target selection" = "For window thumbnails in target selection";
 "Accessibility" = "Accessibility";
+"System & App Protection Override" = "System & App Protection Override";
 "Screen Recording" = "Screen Recording";
 "Click \"Open Settings & Quit\" to open System Settings. SpeechDock will quit so you can grant permissions without interruption. After granting them, relaunch SpeechDock." = "Click \"Open Settings & Quit\" to open System Settings. SpeechDock will quit so you can grant permissions without interruption. After granting them, relaunch SpeechDock.";
 "Open Settings & Quit" = "Open Settings & Quit";
@@ -510,7 +511,7 @@
 
 "Screen Recording access is needed to capture text with OCR." = "Screen Recording access is needed to capture text with OCR.";
 
-"Accessibility access is needed to insert text into another app. You can still copy and paste manually." = "Accessibility access is needed to insert text into another app. You can still copy and paste manually.";
+"Permission to control other apps is needed to insert text into another app. You can still copy and paste manually." = "Permission to control other apps is needed to insert text into another app. You can still copy and paste manually.";
 
 "Granted" = "Granted";
 
@@ -521,9 +522,10 @@
 "Restricted" = "Restricted";
 
 "Not granted" = "Not granted";
+"Some apps only" = "Some apps only";
 
 "Allow" = "Allow";
-"Accessibility is used to capture selected text" = "Accessibility is used to capture selected text";
+"Permission to control other apps is used to capture selected text" = "Permission to control other apps is used to capture selected text";
 "Permissions..." = "Permissions...";
 "Continue" = "Continue";
 

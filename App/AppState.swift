@@ -2309,7 +2309,8 @@ extension AppState: HotKeyServiceDelegate {
         Task { @MainActor in
             var copiedText: String? = nil
 
-            if !isSpeechDockFrontmost, let targetApp = frontmostApp {
+            // An app the user has not allowed is asked about when its selection is read below
+            if !isSpeechDockFrontmost, let targetApp = frontmostApp, AppControlAccess.allows(targetApp) {
                 // Save original clipboard content before overwriting
                 let savedClipboardState = ClipboardService.shared.saveClipboardState()
 

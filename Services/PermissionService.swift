@@ -17,6 +17,7 @@ final class PermissionService {
     var accessibilityGranted: Bool { snapshot.accessibility }
     var screenRecordingGranted: Bool { snapshot.screenRecording }
     var microphoneStatus: PermissionAccessStatus { snapshot.microphone }
+    var accessibilityStatus: PermissionAccessStatus { snapshot.accessibilityStatus }
 
     private let defaults: UserDefaults
     private let readPermissions: () -> PermissionSnapshot
@@ -54,7 +55,9 @@ final class PermissionService {
 
     init(defaults: UserDefaults = .standard, readPermissions: @escaping () -> PermissionSnapshot = {
         PermissionSnapshot(microphone: .microphone(AVCaptureDevice.authorizationStatus(for: .audio)),
-                           accessibility: AXIsProcessTrusted(), screenRecording: CGPreflightScreenCaptureAccess())
+                           accessibility: AppControlAccess.isGranted,
+                           accessibilityCoversAllApps: AppControlAccess.coversAllApps,
+                           screenRecording: CGPreflightScreenCaptureAccess())
     }) {
         self.defaults = defaults
         self.readPermissions = readPermissions
@@ -158,6 +161,7 @@ final class PermissionService {
     }
 
     func openAccessibilitySettings() {
+        AppControlAccess.request()
         openSystemSettings("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
     }
 

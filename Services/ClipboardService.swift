@@ -67,7 +67,15 @@ final class ClipboardService {
         let canInsert = await MainActor.run { PermissionService.shared.ensureAccess(for: .textInsertion) }
         guard canInsert else { return false }
 
-        let targetPID = await MainActor.run { NSWorkspace.shared.frontmostApplication?.processIdentifier }
+        let target = await MainActor.run { NSWorkspace.shared.frontmostApplication }
+        if let target, target.processIdentifier != getpid(), !AppControlAccess.allows(target) {
+            await MainActor.run {
+                ClipboardNotice.shared.showCopied()
+                AppControlAccess.request(for: target)
+            }
+            return false
+        }
+        let targetPID = target?.processIdentifier
         let verification = await MainActor.run { PasteVerification.capture(inserting: text) }
 
         // Short delay to allow clipboard to stabilize before pasting

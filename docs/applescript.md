@@ -128,7 +128,7 @@ end tell
 ```
 
 - This command blocks until the paste operation completes
-- Requires Accessibility permission
+- Requires the System & App Protection Override permission (Accessibility before macOS 27.3)
 
 ### show shortcuts
 

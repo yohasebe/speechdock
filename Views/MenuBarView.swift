@@ -180,7 +180,7 @@ struct MenuBarView: View {
             if !appState.hasAccessibilityPermission {
                 permissionWarning(
                     icon: "hand.raised.slash",
-                    text: "Accessibility is used to capture selected text",
+                    text: "Permission to control other apps is used to capture selected text",
                     action: openAccessibilitySettings
                 )
             }

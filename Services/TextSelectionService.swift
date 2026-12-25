@@ -78,6 +78,10 @@ final class TextSelectionService {
         // selection to read, and a simulated Copy would only make the system beep.
         // With no known app, a simulated Copy could go anywhere; read nothing instead.
         guard let frontApp, frontApp.processIdentifier != ProcessInfo.processInfo.processIdentifier else { return nil }
+        guard AppControlAccess.allows(frontApp) else {
+            AppControlAccess.request(for: frontApp)
+            return nil
+        }
 
         // For browsers and rich-text editors, skip AX API and go straight to clipboard.
         // AX returns single-newline-separated text from these apps, which collapses

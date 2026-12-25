@@ -9,8 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - OpenAI text to speech uses GPT Audio 1.5 with the same 13 voices; a saved GPT-4o Mini TTS selection moves to it, and OpenAI charges more per minute for it.
+- On macOS 27.3 and later, the permission setup shows the new permission name, System & App Protection Override, and tells you when only some apps are allowed.
 
 ### Fixed
+- On macOS 27.3 and later, inserting text into an app you have not allowed, or reading its selected text, asks for access to that app.
 - The word count in the speech panels counts words in Japanese, Chinese and other text written without spaces.
 - Texts that still appeared in English are translated: the input and output device names in the speech panels and Settings, the macOS voice and model names, the subtitle position, the speed hints, the OCR selection instructions and the floating mic button's spoken state.
 - Check for Updates... in the menu is the same size as the other actions.

@@ -388,6 +388,7 @@
 "For global keyboard shortcuts and text insertion" = "Pour les raccourcis clavier globaux et l'insertion de texte";
 "For window thumbnails in target selection" = "Pour les miniatures de fenetres lors de la selection de la cible";
 "Accessibility" = "Accessibilite";
+"System & App Protection Override" = "Ignorer les protections du système et des apps";
 "Screen Recording" = "Enregistrement d'ecran";
 "Click \"Open Settings & Quit\" to open System Settings. SpeechDock will quit so you can grant permissions without interruption. After granting them, relaunch SpeechDock." = "Cliquez sur « Ouvrir les Reglages et quitter » pour ouvrir les Reglages systeme. SpeechDock va quitter pour que vous puissiez accorder les autorisations sans interruption. Une fois accordees, relancez SpeechDock.";
 "Open Settings & Quit" = "Ouvrir les Reglages et quitter";
@@ -492,8 +493,8 @@
 
 /* Interface and permission guidance */
 "API key not set" = "Clé API non définie";
-"Accessibility access is needed to insert text into another app. You can still copy and paste manually." = "L’autorisation d’accessibilité est nécessaire pour insérer du texte dans une autre app. Le copier-coller manuel reste disponible.";
-"Accessibility is used to capture selected text" = "L’accessibilité sert à récupérer le texte sélectionné";
+"Permission to control other apps is needed to insert text into another app. You can still copy and paste manually." = "L’autorisation de contrôler d’autres apps est nécessaire pour insérer du texte dans une autre app. Vous pouvez toujours copier et coller manuellement.";
+"Permission to control other apps is used to capture selected text" = "L’autorisation de contrôler d’autres apps sert à capturer le texte sélectionné";
 "Allow" = "Autoriser";
 "Allow only the features you need. Text to speech works without microphone access." = "Autorisez uniquement les fonctions nécessaires. La lecture vocale fonctionne sans accès au microphone.";
 "Also used by: %@" = "Également utilisé par : %@";
@@ -515,6 +516,7 @@
 "Microphone access is needed to record speech. You can still use text to speech without it." = "L’accès au microphone est nécessaire pour enregistrer la voix. La lecture vocale reste disponible sans cet accès.";
 "No speech could be recognized." = "Aucune parole n’a pu être reconnue.";
 "Not granted" = "Non autorisé";
+"Some apps only" = "Certaines apps seulement";
 "Not requested" = "Non demandé";
 "Paste could not be verified. You can paste the copied text manually." = "Le collage n’a pas pu être vérifié. Vous pouvez coller manuellement le texte copié.";
 "Permissions..." = "Autorisations…";
