@@ -92,6 +92,8 @@ final class OpenAITTS: NSObject, TTSService {
         }
         streamingPlayer.onError = { [weak self] error in
             guard let self = self else { return }
+            // Playback has ended, so the parts still being made would not be heard
+            self.synthesis.invalidate()
             self.delegate?.tts(self, didFailWithError: error)
         }
     }
@@ -115,9 +117,10 @@ final class OpenAITTS: NSObject, TTSService {
     }
 
     /// Reads `parts` a few at a time and hands over each one's audio in the order of the
-    /// text; nil for a part that was not read as written.
-    private func read(_ parts: [String], format: OpenAISpeech.Format, apiKey: String,
+    /// text; nil for a part that was not read as written, or an error if all are needed.
+    private func read(_ parts: [String], format: OpenAISpeech.Format, apiKey: String, needsAll: Bool,
                       onPart: (Data?) throws -> Void) async throws {
+        let generation = synthesis.generation
         let voice = Self.validVoiceIds.contains(selectedVoice) ? selectedVoice : "alloy"
         let requests = try parts.map {
             try OpenAISpeech.request(for: $0, voice: voice, format: format, apiKey: apiKey)
@@ -138,6 +141,9 @@ final class OpenAITTS: NSObject, TTSService {
             }
             for _ in 0..<Self.concurrentParts { startNext(in: &group) }
             while let (index, audio) = try await group.next() {
+                // Nothing more is asked for once the speech is stopped or cannot be complete
+                try synthesis.check(generation)
+                if needsAll, audio == nil { throw Self.notReadAsWritten }
                 startNext(in: &group)
                 ready.updateValue(audio, forKey: index)
                 while let audio = ready.removeValue(forKey: turn) {
@@ -171,8 +177,7 @@ final class OpenAITTS: NSObject, TTSService {
         try streamingPlayer.startStreaming()
 
         do {
-            try await read(parts, format: .pcm16, apiKey: apiKey) { audio in
-                try synthesis.check(generation)
+            try await read(parts, format: .pcm16, apiKey: apiKey, needsAll: false) { audio in
                 guard let audio else {
                     leftOutPart = true
                     return
@@ -211,9 +216,8 @@ final class OpenAITTS: NSObject, TTSService {
         playbackController.prepareText(text)
 
         var files: [Data] = []
-        try await read(parts, format: .mp3, apiKey: apiKey) { audio in
-            guard let audio else { throw Self.notReadAsWritten }
-            files.append(audio)
+        try await read(parts, format: .mp3, apiKey: apiKey, needsAll: true) { audio in
+            if let audio { files.append(audio) }
         }
         try synthesis.check(generation)
         let data = MP3Joiner.join(files)

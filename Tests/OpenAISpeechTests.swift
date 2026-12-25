@@ -42,6 +42,23 @@ final class SpeechPartsTests: XCTestCase {
         }
     }
 
+    func testWithoutPausesItIsCutBetweenWordsNumbersAndAddresses() {
+        let english = String(repeating: "word ", count: 31)
+        for kept in ["elephant", "1,000,000.25", "https://example.com/path"] {
+            let parts = SpeechParts.split(english + kept + String(repeating: " word", count: 100), startShort: true)
+            XCTAssertGreaterThan(parts.count, 1)
+            XCTAssertTrue(parts.contains { $0.contains(kept) }, kept)
+        }
+        let japanese = String(repeating: "あ", count: 57) + "12:34:56に出発します" + String(repeating: "い", count: 60)
+        XCTAssertTrue(SpeechParts.split(japanese, startShort: true).contains { $0.contains("12:34:56") })
+    }
+
+    func testAShortStartGrowsToReachAPause() {
+        let first = "この文章は最初の区切りの上限より少し長いけれども途中に切れ目がありません。"
+        XCTAssertGreaterThan(first.count, SpeechParts.firstLimitCJK)
+        XCTAssertEqual(SpeechParts.split(first + String(repeating: "次の文です。", count: 30), startShort: true).first, first)
+    }
+
     func testALongRunIsCutBetweenWholeCharacters() {
         let family = "👨‍👩‍👧‍👦"
         let parts = SpeechParts.split(String(repeating: family, count: 100))
@@ -105,6 +122,19 @@ final class OpenAISpeechTests: XCTestCase {
         XCTAssertFalse(OpenAISpeech.isFaithful(String(long.dropLast(45)), to: long))
     }
 
+    func testAChangedNumberIsNotFaithful() {
+        XCTAssertFalse(OpenAISpeech.isFaithful("The value is 314 today.", to: "The value is 3.14 today."))
+        XCTAssertFalse(OpenAISpeech.isFaithful("The price is 900 dollars today.", to: "The price is 100 dollars today."))
+        XCTAssertTrue(OpenAISpeech.isFaithful("It costs 1000 dollars.", to: "It costs 1,000 dollars."))
+    }
+
+    func testNumbersInWordsAndOptionalVowelPointsAreFaithful() {
+        XCTAssertTrue(OpenAISpeech.isFaithful("There are forty-two boats.", to: "There are 42 boats."))
+        XCTAssertTrue(OpenAISpeech.isFaithful("There are 42 boats.", to: "There are forty-two boats."))
+        XCTAssertTrue(OpenAISpeech.isFaithful("これは百二十円です。", to: "これは120円です。"))
+        XCTAssertTrue(OpenAISpeech.isFaithful("نعم", to: "نَعَمْ"))
+    }
+
     func testOnlyPunctuationIsNotSpeakable() {
         XCTAssertFalse(OpenAISpeech.isSpeakable("**--** 🎉"))
         XCTAssertTrue(OpenAISpeech.isSpeakable("- a"))
@@ -156,6 +186,13 @@ final class MP3JoinerTests: XCTestCase {
         let first = tag + frame(0, mark: "Info") + frame(1)
         let second = frame(0, mark: "Xing") + frame(2) + end
         XCTAssertEqual(MP3Joiner.join([first, second, frame(3)]), frame(1) + frame(2) + frame(3))
+    }
+
+    func testAMarkElsewhereInTheAudioIsKept() {
+        var bytes = [UInt8](frame(1))
+        bytes.replaceSubrange(39..<43, with: Array("Info".utf8))
+        let file = Data(bytes)
+        XCTAssertEqual(MP3Joiner.join([file, file]), file + file)
     }
 
     func testASingleFileIsLeftAsItIs() {

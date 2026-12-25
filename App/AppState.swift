@@ -1348,6 +1348,8 @@ final class AppState {
                 lastSynthesisKey = cacheKey
             } catch {
                 guard !Task.isCancelled, ttsGeneration == generation, ttsService === service else { return }
+                // The service has already reported why it gave up the speech
+                if error is CancellationError { return }
                 service.stop()
                 ttsState = .error(error.localizedDescription)
             }

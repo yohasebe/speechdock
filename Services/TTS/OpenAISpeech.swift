@@ -1,4 +1,5 @@
 import Foundation
+import NaturalLanguage
 
 /// Speech from OpenAI's audio model, one part of a text (SpeechParts) at a time.
 /// The model converses, so the text follows a label that marks it as something to
@@ -88,13 +89,70 @@ enum OpenAISpeech {
     private static let endSimilarity = 0.8
     private static let endLength = 40
 
+    /// Whether the transcript has the words and numbers of the part. Numbers may be
+    /// written as digits or in words on either side.
     static func isFaithful(_ transcript: String, to part: String) -> Bool {
-        let sent = spoken(part), said = spoken(transcript)
+        guard changedNumbers(in: transcript, from: part).isEmpty else { return false }
+        if isAlike(spoken(part), spoken(transcript)) { return true }
+        guard let speller = speller(for: part) else { return false }
+        return isAlike(spoken(spellingOut(part, speller)), spoken(spellingOut(transcript, speller)))
+    }
+
+    private static func isAlike(_ sent: [Unicode.Scalar], _ said: [Unicode.Scalar]) -> Bool {
         guard sent.count >= 2, !said.isEmpty else { return !said.isEmpty && sent == said }
         return similarity(sent, said) >= wholeSimilarity
             && similarity(sent.prefix(endLength), said.prefix(endLength)) >= endSimilarity
             && similarity(sent.suffix(endLength), said.suffix(endLength)) >= endSimilarity
     }
+
+    // MARK: Numbers
+
+    private static let number = try! NSRegularExpression(pattern: "\\d+(?:,\\d{3})*(?:\\.\\d+)?")
+
+    private static func numbers(in text: String) -> [(range: Range<String.Index>, value: String)] {
+        number.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap { match in
+            Range(match.range, in: text).map { ($0, text[$0].replacingOccurrences(of: ",", with: "")) }
+        }
+    }
+
+    /// Numbers in the transcript that the part has neither as digits nor in words. The
+    /// similarity of a long part would hide one changed digit.
+    private static func changedNumbers(in transcript: String, from part: String) -> [String] {
+        let part = part.precomposedStringWithCompatibilityMapping
+        var left = numbers(in: part).map(\.value)
+        let speller = speller(for: part)
+        let words = String(String.UnicodeScalarView(spoken(part)))
+        return numbers(in: transcript.precomposedStringWithCompatibilityMapping).map(\.value).filter { value in
+            if let index = left.firstIndex(of: value) {
+                left.remove(at: index)
+                return false
+            }
+            guard let speller, let decimal = Decimal(string: value),
+                  let word = speller.string(from: decimal as NSDecimalNumber) else { return true }
+            return !words.contains(String(String.UnicodeScalarView(spoken(word))))
+        }
+    }
+
+    /// Writes numbers in words of the language of `text`.
+    private static func speller(for text: String) -> NumberFormatter? {
+        guard let language = NLLanguageRecognizer.dominantLanguage(for: text) else { return nil }
+        let speller = NumberFormatter()
+        speller.locale = Locale(identifier: language.rawValue)
+        speller.numberStyle = .spellOut
+        return speller
+    }
+
+    private static func spellingOut(_ text: String, _ speller: NumberFormatter) -> String {
+        var result = text.precomposedStringWithCompatibilityMapping
+        for (range, value) in numbers(in: result).reversed() {
+            guard let decimal = Decimal(string: value),
+                  let word = speller.string(from: decimal as NSDecimalNumber) else { continue }
+            result.replaceSubrange(range, with: word)
+        }
+        return result
+    }
+
+    // MARK: Letters
 
     /// Whether anything is left to say once punctuation and symbols are set aside.
     static func isSpeakable(_ part: String) -> Bool { !spoken(part).isEmpty }
@@ -107,7 +165,9 @@ enum OpenAISpeech {
                  .decimalNumber, .letterNumber, .otherNumber, .spacingMark:
                 return true
             case .nonspacingMark:
+                // Arabic and Hebrew vowel points are optional in writing
                 return !$0.properties.isVariationSelector
+                    && !(0x0591...0x05C7).contains($0.value) && !(0x064B...0x065F).contains($0.value)
             default:
                 return false
             }

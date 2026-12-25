@@ -24,10 +24,17 @@ enum MP3Joiner {
         return start < end ? Data(bytes[start..<end]) : Data()
     }
 
-    /// The Xing or Info mark follows the frame's side information (at most 36 bytes in).
+    /// The Xing or Info mark follows the frame's side information, whose size depends on
+    /// the version and the channels; a VBRI mark is always 36 bytes in.
     private static func isInformation(_ frame: ArraySlice<UInt8>) -> Bool {
-        let head = String(decoding: frame.prefix(44), as: Unicode.ASCII.self)
-        return head.contains("Xing") || head.contains("Info") || head.contains("VBRI")
+        let bytes = Array(frame.prefix(44))
+        func mark(at offset: Int) -> String {
+            offset + 4 <= bytes.count ? String(decoding: bytes[offset..<(offset + 4)], as: UTF8.self) : ""
+        }
+        let isVersion1 = bytes[1] >> 3 & 3 == 3
+        let isMono = bytes[3] >> 6 == 3
+        let sideInformation = isVersion1 ? (isMono ? 17 : 32) : (isMono ? 9 : 17)
+        return ["Xing", "Info"].contains(mark(at: 4 + sideInformation)) || mark(at: 36) == "VBRI"
     }
 
     /// The length of the Layer III frame at `offset`, from its 4-byte header.
