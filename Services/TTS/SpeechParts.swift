@@ -18,7 +18,7 @@ enum SpeechParts {
     private static let sentence = regex("[。！？!?]+\(closers)\\s*|\\.\(closers)\\s+")
     private static let clause = regex("[、，,;；：:][ \\t]*|\\n\\s*")
     /// Web addresses and numbers (3.14, 1,000) are never cut.
-    private static let uncut = regex("(?:https?://|www\\.)[\\x21-\\x7E]+|[-+−]?\\d+(?:[.,:]\\d+)*")
+    private static let uncut = regex("(?:https?://|www\\.)[\\x21-\\x7E]+|[-+−]?\\d+(?:[.,:．，：]\\d+)*")
     private static let abbreviation = regex("\\b(?:Mr|Mrs|Ms|Dr|Prof|St|vs|etc|e\\.g|i\\.e|No|Fig|approx)\\.\\s+$")
     private static let cjk = regex("[\\p{Han}\\p{Hiragana}\\p{Katakana}\\p{Hangul}]")
     private static let letter = regex("\\p{L}")

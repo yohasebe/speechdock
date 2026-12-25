@@ -45,6 +45,9 @@ final class OpenAITTS: NSObject, TTSService {
     /// Accumulated PCM data for saving (streaming mode)
     private var accumulatedPCMData = Data()
 
+    /// The streamed speech being made, so that requests under way can be given up
+    private var streaming: Task<Void, Error>?
+
     /// Whether a part was left out of the current speech because it was not read as written
     private var leftOutPart = false
 
@@ -93,7 +96,7 @@ final class OpenAITTS: NSObject, TTSService {
         streamingPlayer.onError = { [weak self] error in
             guard let self = self else { return }
             // Playback has ended, so the parts still being made would not be heard
-            self.synthesis.invalidate()
+            self.giveUpSynthesis()
             self.delegate?.tts(self, didFailWithError: error)
         }
     }
@@ -110,7 +113,13 @@ final class OpenAITTS: NSObject, TTSService {
         stop()
 
         if useStreamingMode {
-            try await speakStreaming(text: text, apiKey: apiKey)
+            let task = Task { try await speakStreaming(text: text, apiKey: apiKey) }
+            streaming = task
+            try await withTaskCancellationHandler {
+                try await task.value
+            } onCancel: {
+                task.cancel()
+            }
         } else {
             try await speakNonStreaming(text: text, apiKey: apiKey)
         }
@@ -243,8 +252,16 @@ final class OpenAITTS: NSObject, TTSService {
         }
     }
 
-    func stop() {
+    /// Ends requests and retries under way and frees the audio kept for saving
+    private func giveUpSynthesis() {
         synthesis.invalidate()
+        streaming?.cancel()
+        streaming = nil
+        accumulatedPCMData = Data()
+    }
+
+    func stop() {
+        giveUpSynthesis()
         streamingPlayer.stop()
         playbackController.stopPlayback()
     }

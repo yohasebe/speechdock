@@ -92,10 +92,15 @@ enum OpenAISpeech {
     /// Whether the transcript has the words and numbers of the part. Numbers may be
     /// written as digits or in words on either side.
     static func isFaithful(_ transcript: String, to part: String) -> Bool {
-        guard changedNumbers(in: transcript, from: part).isEmpty else { return false }
-        if isAlike(spoken(part), spoken(transcript)) { return true }
-        guard let speller = speller(for: part) else { return false }
-        return isAlike(spoken(spellingOut(part, speller)), spoken(spellingOut(transcript, speller)))
+        let part = unified(part), transcript = unified(transcript)
+        let speller = NumberSpeller(for: part) ?? NumberSpeller(for: transcript)
+        let sent = numbers(in: part, speller), said = numbers(in: transcript, speller)
+        let sentLetters = spoken(part), saidLetters = spoken(transcript)
+        guard sent.map(\.value) == said.map(\.value)
+                || !isNumberReplaced(sent, said, sentLetters, saidLetters, speller) else { return false }
+        if isAlike(sentLetters, saidLetters) { return true }
+        guard let speller else { return false }
+        return isAlike(spoken(spellingOut(sent, in: part, speller)), spoken(spellingOut(said, in: transcript, speller)))
     }
 
     private static func isAlike(_ sent: [Unicode.Scalar], _ said: [Unicode.Scalar]) -> Bool {
@@ -107,49 +112,137 @@ enum OpenAISpeech {
 
     // MARK: Numbers
 
-    private static let number = try! NSRegularExpression(pattern: "\\d+(?:,\\d{3})*(?:\\.\\d+)?")
-
-    private static func numbers(in text: String) -> [(range: Range<String.Index>, value: String)] {
-        number.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap { match in
-            Range(match.range, in: text).map { ($0, text[$0].replacingOccurrences(of: ",", with: "")) }
-        }
+    private struct Number {
+        var range: Range<String.Index>
+        var value: String
     }
 
-    /// Numbers in the transcript that the part has neither as digits nor in words. The
-    /// similarity of a long part would hide one changed digit.
-    private static func changedNumbers(in transcript: String, from part: String) -> [String] {
-        let part = part.precomposedStringWithCompatibilityMapping
-        var left = numbers(in: part).map(\.value)
-        let speller = speller(for: part)
-        let words = String(String.UnicodeScalarView(spoken(part)))
-        return numbers(in: transcript.precomposedStringWithCompatibilityMapping).map(\.value).filter { value in
-            if let index = left.firstIndex(of: value) {
-                left.remove(at: index)
-                return false
+    /// Digits grouped in threes (1,000 or 1.000 or 1 000), or a plain number
+    private static let number = try! NSRegularExpression(
+        pattern: "(?<![\\d.,])(\\d{1,3}([., '’])\\d{3}(?:\\2\\d{3})*)(?!\\d)(\\.\\d+)?|\\d+(?:\\.\\d+)?")
+
+    /// Compatibility forms and the digits of every script written one way
+    private static func unified(_ text: String) -> String {
+        String(text.precomposedStringWithCompatibilityMapping.map { character in
+            character.isWholeNumber && character.unicodeScalars.first?.properties.generalCategory == .decimalNumber
+                ? character.wholeNumberValue.map { Character(String($0)) } ?? character : character
+        })
+    }
+
+    /// The numbers written in digits, with a following "million" or "万" counted in.
+    private static func numbers(in text: String, _ speller: NumberSpeller?) -> [Number] {
+        var result: [(number: Number, amount: Decimal?, isScaled: Bool)] = []
+        for match in number.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+            guard var range = Range(match.range, in: text) else { continue }
+            var digits = String(text[range])
+            if let grouped = Range(match.range(at: 1), in: text) {
+                digits = text[grouped].filter(\.isNumber)
+                    + (Range(match.range(at: 3), in: text).map { String(text[$0]) } ?? "")
             }
-            guard let speller, let decimal = Decimal(string: value),
-                  let word = speller.string(from: decimal as NSDecimalNumber) else { return true }
-            return !words.contains(String(String.UnicodeScalarView(spoken(word))))
+            // Longer than Decimal keeps exactly
+            guard digits.count <= 30, var amount = Decimal(string: digits) else {
+                result.append((Number(range: range, value: digits), nil, false))
+                continue
+            }
+            var isScaled = false
+            while let (scale, end) = speller?.scale(in: text, at: range.upperBound) {
+                amount *= scale
+                range = range.lowerBound..<end
+                isScaled = true
+            }
+            // 3万5千 is one number
+            if let last = result.last, last.isScaled, let before = last.amount,
+               last.number.range.upperBound == range.lowerBound, amount < before {
+                amount += before
+                range = last.number.range.lowerBound..<range.upperBound
+                result.removeLast()
+            }
+            result.append((Number(range: range, value: NSDecimalNumber(decimal: amount).stringValue), amount, isScaled))
         }
+        return result.map(\.number)
     }
 
-    /// Writes numbers in words of the language of `text`.
-    private static func speller(for text: String) -> NumberFormatter? {
-        guard let language = NLLanguageRecognizer.dominantLanguage(for: text) else { return nil }
-        let speller = NumberFormatter()
-        speller.locale = Locale(identifier: language.rawValue)
-        speller.numberStyle = .spellOut
-        return speller
+    /// Whether a number of the part gave way to another one, which the similarity of a
+    /// long part would hide. A number on one side only is left to the similarity, as it
+    /// may stand in words in ways a speller does not know (1999, 1st, II).
+    private static func isNumberReplaced(_ sent: [Number], _ said: [Number], _ sentLetters: [Unicode.Scalar],
+                                         _ saidLetters: [Unicode.Scalar], _ speller: NumberSpeller?) -> Bool {
+        let sent = sent.map(\.value), said = said.map(\.value)
+        // The same digits grouped otherwise, as in "5 100" and "5, 100"
+        if sent.joined() == said.joined() { return false }
+        var missing: [String] = [], added: [String] = []
+        for change in said.difference(from: sent) {
+            switch change {
+            case .remove(_, let value, _): missing.append(value)
+            case .insert(_, let value, _): added.append(value)
+            }
+        }
+        guard let speller, !missing.isEmpty, !added.isEmpty else { return !missing.isEmpty && !added.isEmpty }
+        let sentText = string(sentLetters), saidText = string(saidLetters)
+        /// Whether the words of a number are in one text more often than in the other
+        func isSpelled(_ value: String, in text: String, beyond other: String) -> Bool {
+            guard let words = speller.words(for: value).map({ string(spoken($0)) }), !words.isEmpty else { return false }
+            return text.components(separatedBy: words).count > other.components(separatedBy: words).count
+        }
+        return missing.contains { !isSpelled($0, in: saidText, beyond: sentText) }
+            && added.contains { !isSpelled($0, in: sentText, beyond: saidText) }
     }
 
-    private static func spellingOut(_ text: String, _ speller: NumberFormatter) -> String {
-        var result = text.precomposedStringWithCompatibilityMapping
-        for (range, value) in numbers(in: result).reversed() {
-            guard let decimal = Decimal(string: value),
-                  let word = speller.string(from: decimal as NSDecimalNumber) else { continue }
-            result.replaceSubrange(range, with: word)
+    private static func string(_ scalars: [Unicode.Scalar]) -> String {
+        String(String.UnicodeScalarView(scalars))
+    }
+
+    private static func spellingOut(_ numbers: [Number], in text: String, _ speller: NumberSpeller) -> String {
+        var result = text
+        for number in numbers.reversed() {
+            guard let words = speller.words(for: number.value) else { continue }
+            result.replaceSubrange(number.range, with: words)
         }
         return result
+    }
+
+    /// Writes numbers in words of the language of a text.
+    private struct NumberSpeller {
+        private let formatter = NumberFormatter()
+        /// Words such as "million" and "万", largest first
+        private let scales: [(word: String, amount: Decimal)]
+
+        init?(for text: String) {
+            guard let language = NLLanguageRecognizer.dominantLanguage(for: text) else { return nil }
+            formatter.locale = Locale(identifier: language.rawValue)
+            formatter.numberStyle = .spellOut
+            let formatter = formatter
+            func words(_ amount: Decimal) -> [String] {
+                (formatter.string(from: amount as NSDecimalNumber) ?? "")
+                    .replacingOccurrences(of: "\u{AD}", with: "").components(separatedBy: " ")
+            }
+            let one = words(1).joined(), multiples = [10, 100, 1000].map { words($0).joined() }
+            scales = [12, 9, 8, 6, 4, 3].compactMap { power in
+                let amount = pow(Decimal(10), power)
+                let spelled = words(amount)
+                // "ten thousand" and "mil millones" have no word of their own
+                guard spelled.count == 1 || (spelled.count == 2 && !multiples.contains(spelled[0])), var word = spelled.last else { return nil }
+                if spelled.count == 1, !one.isEmpty, word.hasPrefix(one), word != one { word.removeFirst(one.count) }
+                return word.isEmpty ? nil : (word, amount)
+            }
+        }
+
+        func words(for value: String) -> String? {
+            guard value.count <= 30, let amount = Decimal(string: value) else { return nil }
+            return formatter.string(from: amount as NSDecimalNumber)
+        }
+
+        /// The scale word right after a number, and where it ends
+        func scale(in text: String, at index: String.Index) -> (Decimal, String.Index)? {
+            let start = index < text.endIndex && text[index] == " " ? text.index(after: index) : index
+            for scale in scales {
+                if let range = text.range(of: scale.word, options: [.anchored, .caseInsensitive, .diacriticInsensitive],
+                                          range: start..<text.endIndex) {
+                    return (scale.amount, range.upperBound)
+                }
+            }
+            return nil
+        }
     }
 
     // MARK: Letters

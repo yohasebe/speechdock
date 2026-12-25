@@ -51,6 +51,8 @@ final class SpeechPartsTests: XCTestCase {
         }
         let japanese = String(repeating: "あ", count: 57) + "12:34:56に出発します" + String(repeating: "い", count: 60)
         XCTAssertTrue(SpeechParts.split(japanese, startShort: true).contains { $0.contains("12:34:56") })
+        let wide = String(repeating: "word ", count: 30) + "１２：３４：５６" + String(repeating: " word", count: 100)
+        XCTAssertTrue(SpeechParts.split(wide, startShort: true).contains { $0.contains("１２：３４：５６") })
     }
 
     func testAShortStartGrowsToReachAPause() {
@@ -125,13 +127,38 @@ final class OpenAISpeechTests: XCTestCase {
     func testAChangedNumberIsNotFaithful() {
         XCTAssertFalse(OpenAISpeech.isFaithful("The value is 314 today.", to: "The value is 3.14 today."))
         XCTAssertFalse(OpenAISpeech.isFaithful("The price is 900 dollars today.", to: "The price is 100 dollars today."))
-        XCTAssertTrue(OpenAISpeech.isFaithful("It costs 1000 dollars.", to: "It costs 1,000 dollars."))
+        XCTAssertFalse(OpenAISpeech.isFaithful("The stone weighs 1 kg according to the label.",
+                                               to: "The stone weighs 2 kg according to the label."))
+        XCTAssertFalse(OpenAISpeech.isFaithful("本日の気温は20度で、明日の気温は10度になる見込みです。",
+                                               to: "本日の気温は10度で、明日の気温は20度になる見込みです。"))
+    }
+
+    func testOtherWaysToWriteANumberAreFaithful() {
+        let before = "This passage begins with a sentence that has no numbers in it at all. "
+        let rest = " The rest of this passage is read exactly as it is written, from its beginning to its very end."
+        for (written, heard) in [
+            ("It costs 1,000 dollars.", "It costs 1000 dollars."),
+            ("We meet at 09:30 tomorrow.", "We meet at 9:30 tomorrow."),
+            ("It was sold in nineteen ninety-nine.", "It was sold in 1999."),
+            ("It opened on the first of May.", "It opened on the 1st of May."),
+            ("It cost $5,000,000 in the end.", "It cost $5 million in the end."),
+            ("Choose 5, 100 or 200.", "Choose 5 100 or 200.")
+        ] {
+            XCTAssertTrue(OpenAISpeech.isFaithful(before + heard + rest, to: before + written + rest), heard)
+        }
+        XCTAssertTrue(OpenAISpeech.isFaithful("Das kostet 1000 Euro im Jahr.", to: "Das kostet 1.000 Euro im Jahr."))
+        XCTAssertTrue(OpenAISpeech.isFaithful("Il y a 1000 personnes ici.", to: "Il y a 1 000 personnes ici."))
+        XCTAssertTrue(OpenAISpeech.isFaithful("La empresa pagó por el edificio 5.000.000 de euros.",
+                                              to: "La empresa pagó por el edificio 5 millones de euros."))
+        XCTAssertTrue(OpenAISpeech.isFaithful("人口は35000人です。", to: "人口は3万5千人です。"))
+        XCTAssertTrue(OpenAISpeech.isFaithful("العدد هو 34 في هذا النص", to: "العدد هو ٣٤ في هذا النص"))
     }
 
     func testNumbersInWordsAndOptionalVowelPointsAreFaithful() {
         XCTAssertTrue(OpenAISpeech.isFaithful("There are forty-two boats.", to: "There are 42 boats."))
         XCTAssertTrue(OpenAISpeech.isFaithful("There are 42 boats.", to: "There are forty-two boats."))
         XCTAssertTrue(OpenAISpeech.isFaithful("これは百二十円です。", to: "これは120円です。"))
+        XCTAssertTrue(OpenAISpeech.isFaithful("forty-two", to: "42"))
         XCTAssertTrue(OpenAISpeech.isFaithful("نعم", to: "نَعَمْ"))
     }
 
