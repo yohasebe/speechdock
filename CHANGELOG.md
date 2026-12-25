@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Without that permission, inserting text explains it once per launch and then leaves the text on the clipboard, and the empty text-to-speech panel says where to allow reading selected text.
 
 ### Fixed
+- The menu bar icon stays readable on any menu bar colour while recording or speaking: it keeps the menu bar's black or white and shows a red or blue dot.
 - The Allow and Open Settings buttons in the permission setup appear in the selected language.
 
 ## [0.1.42] - 2026-12-25

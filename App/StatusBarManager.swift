@@ -53,12 +53,11 @@ final class StatusBarManager: NSObject {
         // Create panel
         createPanel(appState: appState)
 
-        // Re-tint the idle icon when the menu bar appearance changes
-        // (the idle-state tint depends on effectiveAppearance in debug builds)
+        // Redraw a steady icon when the menu bar appearance changes; a pulsing one is redrawn anyway
         appearanceObservation = statusItem?.button?.observe(\.effectiveAppearance, options: [.new]) { [weak self] _, _ in
             Task { @MainActor [weak self] in
                 guard let self = self, let appState = self.appState else { return }
-                if self.getCurrentIconState(for: appState) == 0 {
+                if !self.isAnimating {
                     self.updateIcon(for: appState, animated: false)
                 }
             }
@@ -186,24 +185,15 @@ final class StatusBarManager: NSObject {
         guard let image = NSImage(named: "MenuBarIcon") else { return }
         image.isTemplate = false
 
-        // Determine the color based on state
-        let color: NSColor
-        if appState.isRecording {
-            let pulseAlpha = animated ? 0.5 + 0.5 * sin(animationPhase) : 1.0
-            color = NSColor.systemRed.withAlphaComponent(CGFloat(pulseAlpha))
-        } else if appState.transcriptionState == .processing {
-            color = NSColor.systemRed.withAlphaComponent(0.6)
-        } else if appState.ttsState == .speaking {
-            let pulseAlpha = animated ? 0.5 + 0.5 * sin(animationPhase) : 1.0
-            color = NSColor.systemBlue.withAlphaComponent(CGFloat(pulseAlpha))
-        } else if appState.ttsState == .loading {
-            color = NSColor.systemBlue.withAlphaComponent(0.6)
-        } else {
+        let isDark = button.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        let dot: NSColor
+        switch getCurrentIconState(for: appState) {
+        case 1, 2: dot = .systemRed
+        case 3, 4: dot = .systemBlue
+        default:
             #if DEBUG
-            // Tint icon to match menu bar appearance since isTemplate=false for badge
-            let isDark = button.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            let iconColor: NSColor = isDark ? .white : .black
-            button.image = addDebugBadge(to: tintImage(image, with: iconColor))
+            // A template image cannot carry the badge, so tint it for the menu bar here
+            button.image = addDebugBadge(to: MenuBarIconDrawing.tinted(image, with: isDark ? .white : .black))
             #else
             image.isTemplate = true
             button.image = image
@@ -211,26 +201,11 @@ final class StatusBarManager: NSObject {
             return
         }
 
-        var resultImage = tintImage(image, with: color)
+        var resultImage = MenuBarIconDrawing.active(image, dot: dot, isDark: isDark, phase: animated ? animationPhase : nil)
         #if DEBUG
         resultImage = addDebugBadge(to: resultImage)
         #endif
         button.image = resultImage
-    }
-
-    private func tintImage(_ image: NSImage, with color: NSColor) -> NSImage {
-        let size = image.size
-        let newImage = NSImage(size: size, flipped: false) { rect in
-            image.draw(in: rect,
-                       from: rect,
-                       operation: .sourceOver,
-                       fraction: 1.0)
-            color.set()
-            rect.fill(using: .sourceAtop)
-            return true
-        }
-        newImage.isTemplate = false
-        return newImage
     }
 
     /// Add a small colored dot badge to the top-right corner of the image (for Debug builds)
