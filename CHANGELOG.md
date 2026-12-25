@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.1.42] - 2026-12-25
 
 ### Changed
 - OpenAI text to speech uses GPT Audio 1.5 with the same 13 voices; a saved GPT-4o Mini TTS selection moves to it, and OpenAI charges more per minute for it.
