@@ -7,7 +7,6 @@
 "Speech-to-Text" = "Sprache-zu-Text";
 "Text-to-Speech" = "Text-zu-Sprache";
 "Microphone access required" = "Mikrofonzugriff erforderlich";
-"Screen Recording access recommended" = "Zugriff auf Bildschirmaufnahme empfohlen";
 "Accessibility access required" = "Bedienungshilfen-Zugriff erforderlich";
 "Stop" = "Stopp";
 "Transcription" = "Transkription";
@@ -498,7 +497,6 @@
 "Service temporarily unavailable. Please try again later." = "Der Dienst ist vorübergehend nicht verfügbar. Bitte versuchen Sie es später erneut.";
 "Server error. Please try again later." = "Serverfehler. Bitte versuchen Sie es später erneut.";
 "Permission to control other apps is needed to insert text into another app. You can still copy and paste manually." = "Zum Einfügen von Text in eine andere App ist die Erlaubnis zum Steuern anderer Apps erforderlich. Manuelles Kopieren und Einfügen ist weiterhin möglich.";
-"Permission to control other apps is used to capture selected text" = "Zum Erfassen von ausgewähltem Text wird die Erlaubnis zum Steuern anderer Apps verwendet";
 "Allow" = "Erlauben";
 "Allow only the features you need. Text to speech works without microphone access." = "Erlauben Sie nur benötigte Funktionen. Vorlesen funktioniert ohne Mikrofonzugriff.";
 "Also used by: %@" = "Auch verwendet von: %@";
@@ -511,7 +509,9 @@
 "Downloading language model: %d%%" = "Sprachmodell wird geladen: %d%%";
 "Drag to move window" = "Ziehen, um das Fenster zu verschieben";
 "For OCR, system/app audio capture and window thumbnails" = "Für OCR, System-/App-Audio und Fenstervorschauen";
-"For inserting text into other apps" = "Zum Einfügen von Text in andere Apps";
+"For inserting text into other apps and reading selected text" = "Zum Einfügen von Text in andere Apps und Lesen von ausgewähltem Text";
+"Open Settings" = "Einstellungen öffnen";
+"• Select text elsewhere and press %@ (allow it in Permissions... in the menu)" = "• Text anderswo auswählen und %@ drücken (im Menü unter „Berechtigungen …“ erlauben)";
 "Granted" = "Erlaubt";
 "If Screen Recording is enabled in System Settings but still unavailable here, restart SpeechDock." = "Wenn die Bildschirmaufnahme in den Systemeinstellungen erlaubt, hier aber nicht verfügbar ist, starten Sie SpeechDock neu.";
 "Language not supported" = "Sprache nicht unterstützt";
@@ -587,7 +587,6 @@
 "Save Failed" = "Speichern fehlgeschlagen";
 "Screen Recording permission required" = "Bildschirmaufnahme-Berechtigung erforderlich";
 "SpeechDock Permissions" = "SpeechDock-Berechtigungen";
-"Recommended" = "Empfohlen";
 "Optional" = "Optional";
 "The provider and target language apply to both the panel Translate button and subtitle translation. The model applies to the panel; subtitles use the provider's default model for speed." = "Anbieter und Zielsprache gelten für die Übersetzen-Taste im Fenster und für die Untertitel-Übersetzung. Das Modell gilt für das Fenster; Untertitel verwenden aus Geschwindigkeitsgründen das Standardmodell des Anbieters.";
 "Enter at least %d characters to translate" = "Geben Sie mindestens %d Zeichen ein, um zu übersetzen";

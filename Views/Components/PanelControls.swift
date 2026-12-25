@@ -57,7 +57,7 @@ extension View {
 }
 
 extension View {
-    /// A small rounded label: a status, a hint like "Recommended", or a shortcut.
+    /// A small rounded label: a status, a hint like "Optional", or a shortcut.
     func labelBadge(foreground: Color, background: Color) -> some View {
         self
             .foregroundStyle(foreground)

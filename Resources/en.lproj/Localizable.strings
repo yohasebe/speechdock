@@ -7,7 +7,6 @@
 "Speech-to-Text" = "Speech-to-Text";
 "Text-to-Speech" = "Text-to-Speech";
 "Microphone access required" = "Microphone access required";
-"Screen Recording access recommended" = "Screen Recording access recommended";
 "Accessibility access required" = "Accessibility access required";
 "Stop" = "Stop";
 "Transcription" = "Transcription";
@@ -503,7 +502,9 @@
 
 "Allow only the features you need. Text to speech works without microphone access." = "Allow only the features you need. Text to speech works without microphone access.";
 
-"For inserting text into other apps" = "For inserting text into other apps";
+"For inserting text into other apps and reading selected text" = "For inserting text into other apps and reading selected text";
+"Open Settings" = "Open Settings";
+"• Select text elsewhere and press %@ (allow it in Permissions... in the menu)" = "• Select text elsewhere and press %@ (allow it in Permissions... in the menu)";
 
 "For OCR, system/app audio capture and window thumbnails" = "For OCR, system/app audio capture and window thumbnails";
 
@@ -529,7 +530,6 @@
 "Some apps only" = "Some apps only";
 
 "Allow" = "Allow";
-"Permission to control other apps is used to capture selected text" = "Permission to control other apps is used to capture selected text";
 "Permissions..." = "Permissions...";
 "Continue" = "Continue";
 
@@ -602,7 +602,6 @@
 "Save Failed" = "Save Failed";
 "Screen Recording permission required" = "Screen Recording permission required";
 "SpeechDock Permissions" = "SpeechDock Permissions";
-"Recommended" = "Recommended";
 "Optional" = "Optional";
 "The provider and target language apply to both the panel Translate button and subtitle translation. The model applies to the panel; subtitles use the provider's default model for speed." = "The provider and target language apply to both the panel Translate button and subtitle translation. The model applies to the panel; subtitles use the provider's default model for speed.";
 "Enter at least %d characters to translate" = "Enter at least %d characters to translate";

@@ -176,24 +176,6 @@ struct MenuBarView: View {
                 .padding(.top, 2)
                 .padding(.bottom, 2)
 
-            // Accessibility permission warning
-            if !appState.hasAccessibilityPermission {
-                permissionWarning(
-                    icon: "hand.raised.slash",
-                    text: "Permission to control other apps is used to capture selected text",
-                    action: openAccessibilitySettings
-                )
-            }
-
-            // Screen Recording permission warning
-            if !appState.hasScreenRecordingPermission {
-                permissionWarning(
-                    icon: "rectangle.dashed.badge.record",
-                    text: "Screen Recording access recommended",
-                    action: openScreenRecordingSettings
-                )
-            }
-
             // TTS Action button with shortcut
             Button(action: {
                 // Capture frontmost app BEFORE closing the panel to ensure
@@ -364,16 +346,6 @@ struct MenuBarView: View {
         } else {
             service.openMicrophoneSettings()
         }
-    }
-
-    private func openAccessibilitySettings() {
-        StatusBarManager.shared.closePopover()
-        PermissionService.shared.openAccessibilitySettings()
-    }
-
-    private func openScreenRecordingSettings() {
-        StatusBarManager.shared.closePopover()
-        PermissionService.shared.openScreenRecordingSettings()
     }
 
     private func openAbout() {

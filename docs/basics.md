@@ -25,7 +25,7 @@ It works immediately after installation with no API keys required; a language mo
 
 ### Permissions
 
-Permissions are needed only for the features that use them. Text to speech does not require microphone access.
+Every permission is optional and needed only for the features that use it. Without System & App Protection Override you can still dictate, copy and paste text yourself, and read aloud text you type or paste. Text to speech does not require microphone access.
 
 | Permission | Used for |
 |------------|----------|
@@ -33,7 +33,7 @@ Permissions are needed only for the features that use them. Text to speech does 
 | **System & App Protection Override** (**Accessibility** before macOS 27.3) | Capturing selected text and inserting text into other apps |
 | **Screen Recording** | System/App Audio capture, OCR, and window thumbnails |
 
-You can choose **Continue** or **Later** without granting permissions. This choice is remembered, so setup does not reappear at every launch. Use **Permissions...** in the menu bar to review it. When you start a feature that needs missing access, SpeechDock explains what to allow. The setup shows microphone access as not requested, denied, restricted, or granted. The other permissions show whether access is available; macOS does not expose their denial history. From macOS 27.3 you can allow SpeechDock to control all apps or only chosen ones; if you allowed only chosen ones, macOS asks when you insert text into another app or read its selection, and inserted text stays on the clipboard. If Screen Recording is enabled in **System Settings > Privacy & Security** but remains unavailable, restart SpeechDock.
+You can choose **Continue** or **Later** without granting permissions. This choice is remembered, so setup does not reappear at every launch. Use **Permissions...** in the menu bar to review it. When you start a feature that needs missing access, SpeechDock explains what to allow; for inserting text it does so once per launch and leaves the text on the clipboard. The setup shows microphone access as not requested, denied, restricted, or granted. The other permissions show whether access is available; macOS does not expose their denial history. From macOS 27.3 you can allow SpeechDock to control all apps or only chosen ones; if you allowed only chosen ones, macOS asks when you insert text into another app or read its selection, and inserted text stays on the clipboard. If Screen Recording is enabled in **System Settings > Privacy & Security** but remains unavailable, restart SpeechDock.
 
 SpeechDock stays in the Dock while an STT/TTS panel, Settings, or permission setup is open, and returns to menu-bar-only mode when all of these windows close. Subtitles, the quick mic button, and other helper displays do not keep it in the Dock.
 

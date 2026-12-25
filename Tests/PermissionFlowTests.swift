@@ -53,6 +53,17 @@ final class PermissionFlowTests: XCTestCase {
         XCTAssertEqual(messages.count, 4)
     }
 
+    func testInsertionWithoutAccessIsExplainedOnce() {
+        let service = PermissionService(defaults: defaults(), readPermissions: {
+            PermissionSnapshot(microphone: .granted, accessibility: false, screenRecording: true)
+        })
+        var messages = 0
+        for _ in 0..<3 {
+            XCTAssertFalse(service.ensureAccess(for: .textInsertion, showSetup: { _ in messages += 1 }))
+        }
+        XCTAssertEqual(messages, 1)
+    }
+
     func testMicrophoneStatusesDistinguishUnrequestedDeniedRestrictedAndGranted() {
         XCTAssertEqual(PermissionAccessStatus.microphone(.notDetermined), .notRequested)
         XCTAssertEqual(PermissionAccessStatus.microphone(.denied), .denied)

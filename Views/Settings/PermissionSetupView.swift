@@ -39,7 +39,6 @@ struct PermissionSetupView: View {
                     icon: "mic.fill",
                     name: NSLocalizedString("Microphone", comment: "Permission name"),
                     description: NSLocalizedString("For speech recognition", comment: "Microphone permission description"),
-                    badge: .optional,
                     status: permissionService.microphoneStatus,
                     action: {
                         if permissionService.microphoneStatus == .notRequested {
@@ -54,8 +53,7 @@ struct PermissionSetupView: View {
                 permissionRow(
                     icon: "hand.raised.fill",
                     name: AppControlAccess.settingName,
-                    description: NSLocalizedString("For inserting text into other apps", comment: "Accessibility permission description"),
-                    badge: .recommended,
+                    description: NSLocalizedString("For inserting text into other apps and reading selected text", comment: "Accessibility permission description"),
                     status: permissionService.accessibilityStatus,
                     action: { permissionService.openAccessibilitySettings() }
                 )
@@ -67,7 +65,6 @@ struct PermissionSetupView: View {
                     icon: "rectangle.dashed.badge.record",
                     name: NSLocalizedString("Screen Recording", comment: "Permission name"),
                     description: NSLocalizedString("For OCR, system/app audio capture and window thumbnails", comment: "Screen recording permission description"),
-                    badge: .optional,
                     status: permissionService.screenRecordingGranted ? .granted : .notGranted,
                     action: { permissionService.openScreenRecordingSettings() }
                 )
@@ -110,30 +107,11 @@ struct PermissionSetupView: View {
 
     // MARK: - Permission Row
 
-    private enum PermissionBadge {
-        case recommended, optional
-
-        var text: String {
-            switch self {
-            case .recommended: return NSLocalizedString("Recommended", comment: "Permission badge")
-            case .optional: return NSLocalizedString("Optional", comment: "Permission badge")
-            }
-        }
-
-        var color: Color {
-            switch self {
-            case .recommended: return .orange
-            case .optional: return .secondary
-            }
-        }
-    }
-
     @ViewBuilder
     private func permissionRow(
         icon: String,
         name: String,
         description: String,
-        badge: PermissionBadge,
         status: PermissionAccessStatus,
         action: @escaping () -> Void
     ) -> some View {
@@ -150,9 +128,9 @@ struct PermissionSetupView: View {
                     Text(name)
                         .font(.body.weight(.medium))
 
-                    Text(badge.text)
+                    Text("Optional")
                         .font(.callout.weight(.medium))
-                        .labelBadge(foreground: badge.color, background: badge.color.opacity(0.15))
+                        .labelBadge(foreground: .secondary, background: Color.secondary.opacity(0.15))
                 }
 
                 Text(description)
@@ -171,7 +149,7 @@ struct PermissionSetupView: View {
                 VStack(alignment: .trailing, spacing: 4) {
                     Text(status.label).font(.callout).foregroundStyle(.secondary)
                     Button(action: action) {
-                        Text(status == .notRequested ? "Allow" : "Open Settings")
+                        (status == .notRequested ? Text("Allow") : Text("Open Settings"))
                             .font(.callout)
                     }
                     .buttonStyle(.bordered)

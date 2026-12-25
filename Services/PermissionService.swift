@@ -28,12 +28,20 @@ final class PermissionService {
         defaults.set(true, forKey: Self.setupCompletedKey)
     }
 
+    private var explainedInsertion = false
+
     /// Called at feature entry points; dismissing setup never grants access.
+    /// Inserting text is explained once per launch: without access the text is still
+    /// on the clipboard, so a user who does without it is not interrupted every time.
     @discardableResult
     func ensureAccess(for feature: PermissionFeature,
                       showSetup: ((String) -> Void)? = nil) -> Bool {
         refreshAllPermissions()
         guard let reason = snapshot.missingPermission(for: feature) else { return true }
+        if feature == .textInsertion {
+            guard !explainedInsertion else { return false }
+            explainedInsertion = true
+        }
         if let showSetup { showSetup(reason) }
         else { PermissionSetupController.shared.show(reason: reason) }
         return false

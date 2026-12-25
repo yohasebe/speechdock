@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- Permission to control other apps is shown as optional, like the others, and the menu no longer highlights missing access to other apps or Screen Recording.
+- Without that permission, inserting text explains it once per launch and then leaves the text on the clipboard, and the empty text-to-speech panel says where to allow reading selected text.
+
+### Fixed
+- The Allow and Open Settings buttons in the permission setup appear in the selected language.
+
 ## [0.1.42] - 2026-12-25
 
 ### Changed

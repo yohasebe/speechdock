@@ -7,7 +7,6 @@
 "Speech-to-Text" = "音声認識";
 "Text-to-Speech" = "テキスト読み上げ";
 "Microphone access required" = "マイクへのアクセスが必要です";
-"Screen Recording access recommended" = "画面収録の許可をおすすめします";
 "Accessibility access required" = "アクセシビリティの許可が必要です";
 "Stop" = "停止";
 "Transcription" = "文字起こし";
@@ -503,7 +502,9 @@
 
 "Allow only the features you need. Text to speech works without microphone access." = "必要な機能の権限だけを許可してください。読み上げはマイクの許可なしで使用できます。";
 
-"For inserting text into other apps" = "ほかのアプリへのテキスト挿入に使用";
+"For inserting text into other apps and reading selected text" = "ほかのアプリへのテキスト挿入と、選択テキストの取得に使用";
+"Open Settings" = "設定を開く";
+"• Select text elsewhere and press %@ (allow it in Permissions... in the menu)" = "• 他のアプリでテキストを選択して %@ を押す（メニューの「権限...」で許可が必要）";
 
 "For OCR, system/app audio capture and window thumbnails" = "OCR、システム・アプリ音声の取り込み、ウィンドウのサムネイルに使用";
 
@@ -529,7 +530,6 @@
 "Some apps only" = "一部のアプリのみ";
 
 "Allow" = "許可する";
-"Permission to control other apps is used to capture selected text" = "選択テキストの取得には、ほかのアプリを制御する許可を使用します";
 "Permissions..." = "権限...";
 "Continue" = "続ける";
 
@@ -602,7 +602,6 @@
 "Save Failed" = "保存できませんでした";
 "Screen Recording permission required" = "画面収録の許可が必要です";
 "SpeechDock Permissions" = "SpeechDock の権限";
-"Recommended" = "推奨";
 "Optional" = "任意";
 "The provider and target language apply to both the panel Translate button and subtitle translation. The model applies to the panel; subtitles use the provider's default model for speed." = "プロバイダと翻訳先の言語は、パネルの「翻訳する」ボタンと字幕の翻訳の両方で使います。モデルはパネル用で、字幕は速さのためにプロバイダの既定のモデルを使います。";
 "Enter at least %d characters to translate" = "翻訳するには%d文字以上入力してください";

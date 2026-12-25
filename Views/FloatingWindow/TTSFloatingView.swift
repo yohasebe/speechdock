@@ -552,8 +552,14 @@ struct TTSFloatingView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Type text here, or:")
                         .foregroundColor(.secondary)
-                    Text("• Select text elsewhere and press \(ttsShortcut)")
-                        .foregroundColor(.secondary.opacity(0.8))
+                    Group {
+                        if appState.hasAccessibilityPermission {
+                            Text("• Select text elsewhere and press \(ttsShortcut)")
+                        } else {
+                            Text("• Select text elsewhere and press \(ttsShortcut) (allow it in Permissions... in the menu)")
+                        }
+                    }
+                    .foregroundColor(.secondary.opacity(0.8))
                     Text("• Use OCR (\(ocrShortcut)) to capture screen text")
                         .foregroundColor(.secondary.opacity(0.8))
                     if let hint = inlineTagHint {

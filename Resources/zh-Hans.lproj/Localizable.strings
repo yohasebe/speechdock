@@ -7,7 +7,6 @@
 "Speech-to-Text" = "语音转文字";
 "Text-to-Speech" = "文字转语音";
 "Microphone access required" = "需要麦克风访问权限";
-"Screen Recording access recommended" = "建议允许屏幕录制";
 "Accessibility access required" = "需要辅助功能访问权限";
 "Stop" = "停止";
 "Transcription" = "语音转录";
@@ -497,7 +496,6 @@
 "Service temporarily unavailable. Please try again later." = "服务暂时不可用。请稍后重试。";
 "Server error. Please try again later." = "服务器错误。请稍后重试。";
 "Permission to control other apps is needed to insert text into another app. You can still copy and paste manually." = "向其他应用插入文本需要控制其他应用的权限。您仍可手动复制和粘贴。";
-"Permission to control other apps is used to capture selected text" = "获取所选文本需要使用控制其他应用的权限";
 "Allow" = "允许";
 "Allow only the features you need. Text to speech works without microphone access." = "仅授权您需要的功能。朗读文本无需麦克风权限。";
 "Also used by: %@" = "也用于：%@";
@@ -510,7 +508,9 @@
 "Downloading language model: %d%%" = "正在下载语言模型：%d%%";
 "Drag to move window" = "拖动以移动窗口";
 "For OCR, system/app audio capture and window thumbnails" = "用于 OCR、系统/应用音频捕获和窗口缩略图";
-"For inserting text into other apps" = "用于向其他应用插入文本";
+"For inserting text into other apps and reading selected text" = "用于向其他 App 插入文本和读取所选文本";
+"Open Settings" = "打开设置";
+"• Select text elsewhere and press %@ (allow it in Permissions... in the menu)" = "• 在其他位置选择文本并按 %@（需在菜单的“权限…”中允许）";
 "Granted" = "已授权";
 "If Screen Recording is enabled in System Settings but still unavailable here, restart SpeechDock." = "如果系统设置已允许屏幕录制，但此处仍无法使用，请重新启动 SpeechDock。";
 "Language not supported" = "不支持此语言";
@@ -586,7 +586,6 @@
 "Save Failed" = "保存失败";
 "Screen Recording permission required" = "需要屏幕录制权限";
 "SpeechDock Permissions" = "SpeechDock 权限";
-"Recommended" = "推荐";
 "Optional" = "可选";
 "The provider and target language apply to both the panel Translate button and subtitle translation. The model applies to the panel; subtitles use the provider's default model for speed." = "服务提供商和目标语言同时用于面板的“翻译”按钮和字幕翻译。模型仅用于面板；为保证速度，字幕使用该服务提供商的默认模型。";
 "Enter at least %d characters to translate" = "请至少输入 %d 个字符以进行翻译";

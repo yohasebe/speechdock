@@ -7,7 +7,6 @@
 "Speech-to-Text" = "음성 인식";
 "Text-to-Speech" = "텍스트 읽기";
 "Microphone access required" = "마이크 접근 권한이 필요합니다";
-"Screen Recording access recommended" = "화면 기록 권한을 허용하는 것이 좋습니다";
 "Accessibility access required" = "손쉬운 사용 접근 권한이 필요합니다";
 "Stop" = "중지";
 "Transcription" = "받아쓰기";
@@ -498,7 +497,6 @@
 "Service temporarily unavailable. Please try again later." = "서비스를 일시적으로 사용할 수 없습니다. 나중에 다시 시도하세요.";
 "Server error. Please try again later." = "서버 오류가 발생했습니다. 나중에 다시 시도하세요.";
 "Permission to control other apps is needed to insert text into another app. You can still copy and paste manually." = "다른 앱에 텍스트를 입력하려면 다른 앱을 제어하는 권한이 필요합니다. 수동으로 복사하여 붙여넣을 수는 있습니다.";
-"Permission to control other apps is used to capture selected text" = "선택한 텍스트를 가져오는 데 다른 앱을 제어하는 권한을 사용합니다";
 "Allow" = "허용";
 "Allow only the features you need. Text to speech works without microphone access." = "필요한 기능만 허용하세요. 텍스트 읽어주기는 마이크 권한 없이 사용할 수 있습니다.";
 "Also used by: %@" = "동일한 단축키 사용: %@";
@@ -511,7 +509,9 @@
 "Downloading language model: %d%%" = "언어 모델 다운로드 중: %d%%";
 "Drag to move window" = "드래그하여 윈도우 이동";
 "For OCR, system/app audio capture and window thumbnails" = "OCR, 시스템/앱 오디오 캡처 및 윈도우 미리보기용";
-"For inserting text into other apps" = "다른 앱에 텍스트 입력용";
+"For inserting text into other apps and reading selected text" = "다른 앱에 텍스트를 삽입하고 선택한 텍스트를 읽는 데 사용";
+"Open Settings" = "설정 열기";
+"• Select text elsewhere and press %@ (allow it in Permissions... in the menu)" = "• 다른 곳에서 텍스트를 선택하고 %@ 누르기(메뉴의 ‘권한…’에서 허용 필요)";
 "Granted" = "허용됨";
 "If Screen Recording is enabled in System Settings but still unavailable here, restart SpeechDock." = "시스템 설정에서 화면 기록을 허용했지만 여기에서 사용할 수 없는 경우 SpeechDock을 재시작하세요.";
 "Language not supported" = "지원하지 않는 언어";
@@ -587,7 +587,6 @@
 "Save Failed" = "저장 실패";
 "Screen Recording permission required" = "화면 기록 권한이 필요합니다";
 "SpeechDock Permissions" = "SpeechDock 권한";
-"Recommended" = "권장";
 "Optional" = "선택";
 "The provider and target language apply to both the panel Translate button and subtitle translation. The model applies to the panel; subtitles use the provider's default model for speed." = "제공자와 대상 언어는 패널의 번역 버튼과 자막 번역에 함께 쓰입니다. 모델은 패널용이며, 자막은 속도를 위해 제공자의 기본 모델을 사용합니다.";
 "Enter at least %d characters to translate" = "번역하려면 %d자 이상 입력하세요";
