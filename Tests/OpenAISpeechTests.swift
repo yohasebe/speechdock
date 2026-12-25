@@ -127,6 +127,7 @@ final class OpenAISpeechTests: XCTestCase {
     func testAChangedNumberIsNotFaithful() {
         XCTAssertFalse(OpenAISpeech.isFaithful("The value is 314 today.", to: "The value is 3.14 today."))
         XCTAssertFalse(OpenAISpeech.isFaithful("The price is 900 dollars today.", to: "The price is 100 dollars today."))
+        XCTAssertFalse(OpenAISpeech.isFaithful("The value is 3142 today.", to: "The value is 3.142 today."))
         XCTAssertFalse(OpenAISpeech.isFaithful("The stone weighs 1 kg according to the label.",
                                                to: "The stone weighs 2 kg according to the label."))
         XCTAssertFalse(OpenAISpeech.isFaithful("本日の気温は20度で、明日の気温は10度になる見込みです。",

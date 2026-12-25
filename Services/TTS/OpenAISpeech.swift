@@ -135,7 +135,9 @@ enum OpenAISpeech {
         for match in number.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
             guard var range = Range(match.range, in: text) else { continue }
             var digits = String(text[range])
-            if let grouped = Range(match.range(at: 1), in: text) {
+            // 3.142 is a decimal unless the language groups digits with points
+            let isDecimal = digits.filter { !$0.isNumber } == "." && speller?.groupsWithPoints != true
+            if !isDecimal, let grouped = Range(match.range(at: 1), in: text) {
                 digits = text[grouped].filter(\.isNumber)
                     + (Range(match.range(at: 3), in: text).map { String(text[$0]) } ?? "")
             }
@@ -204,6 +206,7 @@ enum OpenAISpeech {
     /// Writes numbers in words of the language of a text.
     private struct NumberSpeller {
         private let formatter = NumberFormatter()
+        var groupsWithPoints: Bool { formatter.locale.groupingSeparator == "." }
         /// Words such as "million" and "万", largest first
         private let scales: [(word: String, amount: Decimal)]
 
