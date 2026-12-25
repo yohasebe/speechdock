@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On macOS 27.3 and later, the permission setup shows the new permission name, System & App Protection Override, and tells you when only some apps are allowed.
 
 ### Fixed
+- OpenAI translation asks OpenAI not to store the text, whatever the logging setting of your OpenAI project.
 - On macOS 27.3 and later, inserting text into an app you have not allowed, or reading its selected text, asks for access to that app.
 - The word count in the speech panels counts words in Japanese, Chinese and other text written without spaces.
 - Texts that still appeared in English are translated: the input and output device names in the speech panels and Settings, the macOS voice and model names, the subtitle position, the speed hints, the OCR selection instructions and the floating mic button's spoken state.

@@ -306,7 +306,7 @@ Note: Only one panel (STT or TTS) can be open at a time. Opening one will close 
 
 - **API Keys**: Stored securely in macOS Keychain, never transmitted except to the respective provider
 - **macOS Native**: Audio processed entirely on-device, no data sent externally
-- **Cloud Providers**: Audio sent to provider APIs (OpenAI, Google, ElevenLabs, Grok) for processing according to their privacy policies
+- **Cloud Providers**: Audio to transcribe and text to read aloud or translate are sent to provider APIs (OpenAI, Google, ElevenLabs, Grok) for processing according to their privacy policies
 - **No Telemetry**: SpeechDock does not collect or transmit usage data
 
 ## License

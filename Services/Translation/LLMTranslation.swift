@@ -136,6 +136,7 @@ final class LLMTranslation: TranslationServiceProtocol {
 
         var requestBody: [String: Any] = [
             "model": self.model,
+            "store": false,
             "messages": [
                 ["role": "system", "content": systemPrompt],
                 ["role": "user", "content": text]

@@ -207,7 +207,7 @@ For real-time playback, speed is controlled locally via audio processing for pro
 ## Privacy Considerations
 
 When using cloud providers:
-- Audio data is sent to the respective provider's API for processing
+- Audio to transcribe and text to read aloud or translate are sent to the respective provider's API for processing
 - Each provider has its own privacy policy and data retention rules
 - For maximum privacy, use macOS native providers (all processing on-device)
 - API keys are stored in macOS Keychain and never shared between providers

@@ -293,6 +293,7 @@ final class LLMContextualTranslator: ContextualTranslator {
 
         var body: [String: Any] = [
             "model": modelId,
+            "store": false,
             "messages": [
                 ["role": "user", "content": prompt]
             ]
