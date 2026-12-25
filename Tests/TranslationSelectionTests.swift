@@ -12,6 +12,15 @@ final class TranslationSelectionTests: XCTestCase {
         }
     }
 
+    func testAKeyThatCannotBeReadIsNotCalledUnset() {
+        func reason(isSet: Bool) -> String? {
+            TranslationSelection.resolve(preferred: .grok, target: .japanese, savedModel: "", macOSAvailable: true,
+                                         hasAPIKey: { _ in false }, isAPIKeySet: { _ in isSet }).fallbackReason
+        }
+        XCTAssertEqual(reason(isSet: true), NSLocalizedString("API key could not be read", comment: ""))
+        XCTAssertEqual(reason(isSet: false), NSLocalizedString("API key not set", comment: ""))
+    }
+
     func testAvailablePreferenceAndModelArePreserved() {
         let model = TranslationProvider.gemini.availableModels.last!.id
         let selection = TranslationSelection.resolve(preferred: .gemini, target: .japanese,

@@ -441,9 +441,7 @@ enum RealtimeSTTError: LocalizedError {
         switch self {
         case .permissionDenied(let msg): return "Permission denied: \(msg)"
         case .serviceUnavailable(let msg): return "Service unavailable: \(msg)"
-        case .audioError(let msg): return "Audio error: \(msg)"
-        case .connectionError(let msg): return "Connection error: \(msg)"
-        case .apiError(let msg): return "API error: \(msg)"
+        case .audioError(let msg), .connectionError(let msg), .apiError(let msg): return msg
         }
     }
 }

@@ -11,10 +11,8 @@ enum TranslationError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .apiError(let message):
-            return "API Error: \(message)"
-        case .networkError(let message):
-            return "Network Error: \(message)"
+        case .apiError(let message), .networkError(let message):
+            return message
         case .noTextProvided:
             return "No text provided for translation"
         case .languageNotSupported(let language):
@@ -117,10 +115,14 @@ enum TranslationFactory {
     static func selection(for targetLanguage: LanguageCode, preferredProvider: TranslationProvider?,
                           savedModel: String = "") -> TranslationSelection {
         TranslationSelection.resolve(preferred: preferredProvider, target: targetLanguage,
-                                     savedModel: savedModel, macOSAvailable: isMacOSTranslationAvailable) { provider in
+                                     savedModel: savedModel, macOSAvailable: isMacOSTranslationAvailable, hasAPIKey: { provider in
             guard let key = provider.envKeyName else { return true }
             return APIKeyManager.shared.hasAPIKey(for: key)
-        }
+        }, isAPIKeySet: { provider in
+            guard let key = provider.envKeyName else { return true }
+            if case .notSet = APIKeyManager.shared.keyStatus(for: key) { return false }
+            return true
+        })
     }
 
 }
@@ -183,16 +185,7 @@ enum TranslationAPIHelper {
         }
 
         if let statusCode = lastStatusCode {
-            let userMessage: String
-            switch statusCode {
-            case 429:
-                userMessage = "Rate limit exceeded. Please wait and try again."
-            case 503:
-                userMessage = "Service temporarily unavailable."
-            default:
-                userMessage = "HTTP \(statusCode): \(lastResponseBody ?? "Unknown error")"
-            }
-            throw TranslationError.apiError(userMessage)
+            throw TranslationError.apiError(ServiceStatusMessage.text(for: statusCode, body: lastResponseBody))
         }
 
         if let error = lastError {

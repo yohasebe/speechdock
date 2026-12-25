@@ -11,10 +11,8 @@ enum TTSError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .apiError(let message): return "API Error: \(message)"
-        case .audioError(let message): return "Audio Error: \(message)"
-        case .networkError(let message): return "Network Error: \(message)"
-        case .misread(let message): return message
+        case .apiError(let message), .audioError(let message), .networkError(let message), .misread(let message):
+            return message
         case .noTextProvided: return "No text provided for speech"
         }
     }
@@ -277,18 +275,7 @@ enum TTSAPIHelper {
 
         // All retries exhausted
         if let statusCode = lastStatusCode {
-            let userMessage: String
-            switch statusCode {
-            case 429:
-                userMessage = "Rate limit exceeded. Please wait a moment and try again."
-            case 503:
-                userMessage = "Service temporarily unavailable. Please try again later."
-            case 500, 502, 504:
-                userMessage = "Server error. Please try again later."
-            default:
-                userMessage = "HTTP \(statusCode): \(lastResponseBody ?? "Unknown error")"
-            }
-            throw TTSError.apiError(userMessage)
+            throw TTSError.apiError(ServiceStatusMessage.text(for: statusCode, body: lastResponseBody))
         }
 
         if let error = lastError {

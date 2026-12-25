@@ -493,6 +493,10 @@
 
 /* Interface and permission guidance */
 "API key not set" = "Clé API non définie";
+"API key could not be read" = "Clé API illisible";
+"Rate limit exceeded. Please wait a moment and try again." = "Limite de requêtes dépassée. Patientez un instant, puis réessayez.";
+"Service temporarily unavailable. Please try again later." = "Le service est temporairement indisponible. Réessayez plus tard.";
+"Server error. Please try again later." = "Erreur du serveur. Réessayez plus tard.";
 "Permission to control other apps is needed to insert text into another app. You can still copy and paste manually." = "L’autorisation de contrôler d’autres apps est nécessaire pour insérer du texte dans une autre app. Vous pouvez toujours copier et coller manuellement.";
 "Permission to control other apps is used to capture selected text" = "L’autorisation de contrôler d’autres apps sert à capturer le texte sélectionné";
 "Allow" = "Autoriser";

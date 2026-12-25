@@ -495,6 +495,10 @@
 "The file could not be read as text. Save plain text as UTF-8, or use a valid RTF file." = "The file could not be read as text. Save plain text as UTF-8, or use a valid RTF file.";
 "Could Not Import Text" = "Could Not Import Text";
 "API key not set" = "API key not set";
+"API key could not be read" = "API key could not be read";
+"Rate limit exceeded. Please wait a moment and try again." = "Rate limit exceeded. Please wait a moment and try again.";
+"Service temporarily unavailable. Please try again later." = "Service temporarily unavailable. Please try again later.";
+"Server error. Please try again later." = "Server error. Please try again later.";
 "Language not supported" = "Language not supported";
 
 "Allow only the features you need. Text to speech works without microphone access." = "Allow only the features you need. Text to speech works without microphone access.";

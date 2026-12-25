@@ -495,6 +495,10 @@
 "The file could not be read as text. Save plain text as UTF-8, or use a valid RTF file." = "テキストとして読み込めませんでした。プレーンテキストは UTF-8 で保存するか、有効な RTF ファイルを使用してください。";
 "Could Not Import Text" = "テキストを読み込めませんでした";
 "API key not set" = "API キー未設定";
+"API key could not be read" = "API キーを読み取れません";
+"Rate limit exceeded. Please wait a moment and try again." = "利用回数の上限を超えました。少し待ってから、もう一度お試しください。";
+"Service temporarily unavailable. Please try again later." = "サービスが一時的に利用できません。しばらくしてから、もう一度お試しください。";
+"Server error. Please try again later." = "サーバーでエラーが起きました。しばらくしてから、もう一度お試しください。";
 "Language not supported" = "未対応の言語";
 
 "Allow only the features you need. Text to speech works without microphone access." = "必要な機能の権限だけを許可してください。読み上げはマイクの許可なしで使用できます。";

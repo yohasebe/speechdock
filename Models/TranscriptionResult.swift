@@ -27,9 +27,9 @@ enum STTError: LocalizedError {
         case .invalidAPIKey:
             return "API key is missing or invalid. Please check your settings."
         case .networkError(let error):
-            return "Network error: \(error.localizedDescription)"
+            return error.localizedDescription
         case .apiError(let message):
-            return "API error: \(message)"
+            return message
         case .unsupportedFormat:
             return "Audio format is not supported."
         case .emptyResponse:

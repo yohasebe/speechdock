@@ -7,7 +7,8 @@ struct TranslationSelection {
     let fallbackReason: String?
 
     static func resolve(preferred: TranslationProvider?, target: LanguageCode, savedModel: String,
-                        macOSAvailable: Bool, hasAPIKey: (TranslationProvider) -> Bool) -> Self {
+                        macOSAvailable: Bool, hasAPIKey: (TranslationProvider) -> Bool,
+                        isAPIKeySet: (TranslationProvider) -> Bool = { _ in false }) -> Self {
         func available(_ provider: TranslationProvider) -> Bool {
             provider.supportsLanguage(target) && (provider == .macOS ? macOSAvailable : hasAPIKey(provider))
         }
@@ -16,7 +17,10 @@ struct TranslationSelection {
         let reason: String?
         if let preferred, preferred != provider {
             if preferred.requiresAPIKey && !hasAPIKey(preferred) {
-                reason = NSLocalizedString("API key not set", comment: "Translation fallback reason")
+                // A 1Password reference that failed is set but gives no key
+                reason = isAPIKeySet(preferred)
+                    ? NSLocalizedString("API key could not be read", comment: "Translation fallback reason")
+                    : NSLocalizedString("API key not set", comment: "Translation fallback reason")
             } else if preferred == .macOS && !macOSAvailable {
                 reason = NSLocalizedString("Requires macOS 26+", comment: "Translation fallback reason")
             } else {

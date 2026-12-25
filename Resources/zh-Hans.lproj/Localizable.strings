@@ -492,6 +492,10 @@
 
 /* Interface and permission guidance */
 "API key not set" = "未设置 API 密钥";
+"API key could not be read" = "无法读取 API 密钥";
+"Rate limit exceeded. Please wait a moment and try again." = "已超出请求限制。请稍等片刻后重试。";
+"Service temporarily unavailable. Please try again later." = "服务暂时不可用。请稍后重试。";
+"Server error. Please try again later." = "服务器错误。请稍后重试。";
 "Permission to control other apps is needed to insert text into another app. You can still copy and paste manually." = "向其他应用插入文本需要控制其他应用的权限。您仍可手动复制和粘贴。";
 "Permission to control other apps is used to capture selected text" = "获取所选文本需要使用控制其他应用的权限";
 "Allow" = "允许";
