@@ -44,7 +44,7 @@ final class OpenAISTTClient: STTAPIClient {
         body.append("--\(boundary)--\r\n")
 
         guard let url = URL(string: endpoint) else {
-            throw STTError.apiError("Invalid API endpoint URL")
+            throw STTError.apiError(ServiceStatusMessage.requestNotPrepared)
         }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -121,8 +121,7 @@ enum STTAPIHelper {
                     }
                 }
 
-                let errorMessage = String(data: data, encoding: .utf8) ?? "Unknown error"
-                throw STTError.apiError("\(providerName) API Error (\(httpResponse.statusCode)): \(errorMessage)")
+                throw STTError.apiError(ServiceStatusMessage.text(for: httpResponse.statusCode, body: String(data: data, encoding: .utf8)))
 
             } catch let error as STTError {
                 throw error

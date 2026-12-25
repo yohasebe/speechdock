@@ -65,7 +65,7 @@ final class TTSAudioPlaybackController: NSObject {
             .appendingPathComponent("tts_\(UUID().uuidString).\(fileExtension)")
 
         guard let tempURL = tempFileURL else {
-            throw TTSError.audioError("Failed to create temp file URL")
+            throw TTSError.notGenerated
         }
 
         do {

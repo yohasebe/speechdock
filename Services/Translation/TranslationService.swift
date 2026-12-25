@@ -11,17 +11,27 @@ enum TranslationError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .apiError(let message), .networkError(let message):
+        case .apiError(let message), .networkError(let message), .translationUnavailable(let message):
             return message
         case .noTextProvided:
-            return "No text provided for translation"
+            return NSLocalizedString("There is no text to translate.", comment: "Translation error")
         case .languageNotSupported(let language):
-            return "Language not supported: \(language.displayName)"
-        case .translationUnavailable(let reason):
-            return "Translation unavailable: \(reason)"
+            return String(format: NSLocalizedString("This language is not supported: %@", comment: "Translation error"), language.displayName)
         case .cancelled:
-            return "Translation cancelled"
+            return NSLocalizedString("The translation was cancelled.", comment: "Translation error")
         }
+    }
+
+    static func alreadyInTarget(_ languageName: String) -> TranslationError {
+        .translationUnavailable(String(format: NSLocalizedString("The text is already in %@. Choose a different target language.", comment: "Translation error"), languageName))
+    }
+
+    static var languagePackMissing: TranslationError {
+        .translationUnavailable(NSLocalizedString("The language pack is not installed. Download it in System Settings > General > Language & Region > Translation Languages.", comment: "Translation error"))
+    }
+
+    static var notAvailable: TranslationError {
+        .translationUnavailable(NSLocalizedString("Translation is not available. Please try again.", comment: "Translation error"))
     }
 }
 
@@ -137,15 +147,13 @@ enum TranslationAPIHelper {
     /// Perform an API request with automatic retry for transient errors
     static func performRequest(_ request: URLRequest, providerName: String) async throws -> (Data, HTTPURLResponse) {
         var lastError: Error?
-        var lastStatusCode: Int?
-        var lastResponseBody: String?
 
         for attempt in 0..<maxRetries {
             do {
                 let (data, response) = try await URLSession.shared.data(for: request)
 
                 guard let httpResponse = response as? HTTPURLResponse else {
-                    throw TranslationError.networkError("Invalid response")
+                    throw TranslationError.networkError(ServiceStatusMessage.unexpectedResponse)
                 }
 
                 APIKeyManager.shared.noteResponse(statusCode: httpResponse.statusCode, providerName: providerName)
@@ -156,9 +164,6 @@ enum TranslationAPIHelper {
                 }
 
                 if retryableStatusCodes.contains(httpResponse.statusCode) {
-                    lastStatusCode = httpResponse.statusCode
-                    lastResponseBody = String(data: data, encoding: .utf8)
-
                     if attempt < maxRetries - 1 {
                         let delay = UInt64(pow(2.0, Double(attempt))) * 1_000_000_000
                         try await Task.sleep(nanoseconds: delay)
@@ -168,8 +173,7 @@ enum TranslationAPIHelper {
                     }
                 }
 
-                let errorMessage = String(data: data, encoding: .utf8) ?? "Unknown error"
-                throw TranslationError.apiError("HTTP \(httpResponse.statusCode): \(errorMessage)")
+                throw TranslationError.apiError(ServiceStatusMessage.text(for: httpResponse.statusCode, body: String(data: data, encoding: .utf8)))
 
             } catch let error as TranslationError {
                 throw error
@@ -184,14 +188,10 @@ enum TranslationAPIHelper {
             }
         }
 
-        if let statusCode = lastStatusCode {
-            throw TranslationError.apiError(ServiceStatusMessage.text(for: statusCode, body: lastResponseBody))
-        }
-
         if let error = lastError {
             throw TranslationError.networkError(error.localizedDescription)
         }
 
-        throw TranslationError.networkError("Request failed after \(maxRetries) attempts")
+        throw TranslationError.networkError(ServiceStatusMessage.connectionLost)
     }
 }

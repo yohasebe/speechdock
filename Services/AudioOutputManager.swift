@@ -257,9 +257,9 @@ enum AudioOutputError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .deviceNotFound:
-            return "Audio output device not found"
+            return NSLocalizedString("The selected audio output device was not found. Choose another one.", comment: "Audio device error")
         case .failedToSetDevice(let status):
-            return "Failed to set audio output device (error: \(status))"
+            return String(format: NSLocalizedString("The audio output device could not be used (error %d).", comment: "Audio device error"), status)
         }
     }
 }

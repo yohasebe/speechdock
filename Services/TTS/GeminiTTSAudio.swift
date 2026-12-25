@@ -113,5 +113,8 @@ enum GeminiTTSAudio {
         withUnsafeBytes(of: value.littleEndian) { data.append(contentsOf: $0) }
     }
 
-    private static func invalid(_ message: String) -> TTSError { .audioError(message) }
+    private static func invalid(_ detail: String) -> TTSError {
+        dprint("Gemini TTS: \(detail)")
+        return .audioError(ServiceStatusMessage.unexpectedResponse)
+    }
 }

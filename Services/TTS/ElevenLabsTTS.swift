@@ -114,7 +114,7 @@ final class ElevenLabsTTS: NSObject, TTSService {
         // Use streaming endpoint with PCM format (24kHz, mono, 16-bit)
         let urlString = "\(endpoint)/\(voiceId)/stream?output_format=pcm_24000"
         guard let url = URL(string: urlString) else {
-            throw TTSError.apiError("Invalid API endpoint URL")
+            throw TTSError.apiError(ServiceStatusMessage.requestNotPrepared)
         }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -155,7 +155,7 @@ final class ElevenLabsTTS: NSObject, TTSService {
         // Check response status
         guard let httpResponse = response as? HTTPURLResponse else {
             streamingPlayer.stop()
-            throw TTSError.apiError("Invalid response type")
+            throw TTSError.apiError(ServiceStatusMessage.unexpectedResponse)
         }
 
         APIKeyManager.shared.noteResponse(statusCode: httpResponse.statusCode, providerName: "ElevenLabs")
@@ -168,8 +168,7 @@ final class ElevenLabsTTS: NSObject, TTSService {
                 errorData.append(byte)
                 if errorData.count > 1024 { break }
             }
-            let errorMessage = String(data: errorData, encoding: .utf8) ?? "Unknown error"
-            throw TTSError.apiError("HTTP \(httpResponse.statusCode): \(errorMessage)")
+            throw TTSError.apiError(ServiceStatusMessage.text(for: httpResponse.statusCode, body: String(data: errorData, encoding: .utf8)))
         }
 
         // Process streaming bytes
@@ -233,7 +232,7 @@ final class ElevenLabsTTS: NSObject, TTSService {
         let voiceId = selectedVoice.isEmpty ? "21m00Tcm4TlvDq8ikWAM" : selectedVoice
         let urlString = "\(endpoint)/\(voiceId)?output_format=mp3_44100_128"
         guard let url = URL(string: urlString) else {
-            throw TTSError.apiError("Invalid API endpoint URL")
+            throw TTSError.apiError(ServiceStatusMessage.requestNotPrepared)
         }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"

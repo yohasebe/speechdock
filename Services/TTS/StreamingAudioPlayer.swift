@@ -93,7 +93,7 @@ final class StreamingAudioPlayer {
     /// Start streaming playback - call before appending data
     func startStreaming() throws {
         guard state == .idle else {
-            throw TTSError.audioError("Already streaming")
+            throw TTSError.notGenerated
         }
 
         generation = UUID()

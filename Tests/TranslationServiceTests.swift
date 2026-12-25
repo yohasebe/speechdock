@@ -7,15 +7,12 @@ final class TranslationServiceTests: XCTestCase {
 
     func testTranslationError_NoTextProvided() {
         let error = TranslationError.noTextProvided
-        XCTAssertNotNil(error.errorDescription)
-        XCTAssertTrue(error.errorDescription!.lowercased().contains("text"))
+        XCTAssertEqual(error.errorDescription, NSLocalizedString("There is no text to translate.", comment: ""))
     }
 
     func testTranslationError_LanguageNotSupported() {
         let error = TranslationError.languageNotSupported(.japanese)
-        XCTAssertNotNil(error.errorDescription)
-        XCTAssertTrue(error.errorDescription!.contains("Japanese") ||
-                     error.errorDescription!.lowercased().contains("support"))
+        XCTAssertEqual(error.errorDescription?.contains(LanguageCode.japanese.displayName), true)
     }
 
     func testTranslationError_TranslationUnavailable() {

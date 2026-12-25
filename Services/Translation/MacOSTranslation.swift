@@ -49,9 +49,7 @@ final class MacOSTranslation: TranslationServiceProtocol {
                 // Don't translate if source and target are the same
                 if detectedLocale.languageCode == targetLocale.languageCode {
                     let sourceName = Locale.current.localizedString(forLanguageCode: detectedLocale.languageCode?.identifier ?? "") ?? "Unknown"
-                    throw TranslationError.translationUnavailable(
-                        "Text is already in \(sourceName). Please select a different target language."
-                    )
+                    throw TranslationError.alreadyInTarget(sourceName)
                 }
                 sourceLocale = detectedLocale
             } else {
@@ -78,13 +76,11 @@ final class MacOSTranslation: TranslationServiceProtocol {
             // Language is supported but needs download
             dprint("MacOSTranslation: Language pack needs to be downloaded")
 
-            throw TranslationError.translationUnavailable(
-                "Language pack not installed. Please go to System Settings > General > Language & Region > Translation Languages to download the required language pack."
-            )
+            throw TranslationError.languagePackMissing
         case .unsupported:
             throw TranslationError.languageNotSupported(targetLanguage)
         @unknown default:
-            throw TranslationError.translationUnavailable("Unknown language status")
+            throw TranslationError.notAvailable
         }
 
         // The caller may have given up while availability was checked.
@@ -136,9 +132,7 @@ final class MacOSTranslation: TranslationServiceProtocol {
                    errorString.contains("TranslationErrorDomain") ||
                    errorString.contains("Code=16") ||
                    errorString.contains("Code=2") {
-                    throw TranslationError.translationUnavailable(
-                        "Language pack not available. Please go to System Settings > General > Language & Region > Translation Languages."
-                    )
+                    throw TranslationError.languagePackMissing
                 }
 
                 throw TranslationError.apiError(errorDescription)
@@ -146,7 +140,7 @@ final class MacOSTranslation: TranslationServiceProtocol {
         }
 
         guard let task = currentTask else {
-            throw TranslationError.apiError("Translation task failed to start")
+            throw TranslationError.notAvailable
         }
         return try await task.value
     }
@@ -232,7 +226,7 @@ final class MacOSTranslationFallback: TranslationServiceProtocol {
         from sourceLanguage: LanguageCode?
     ) async throws -> TranslationResult {
         throw TranslationError.translationUnavailable(
-            "macOS Translation requires macOS 26.0 or later. Please use OpenAI or Gemini for translation."
+            NSLocalizedString("macOS translation requires macOS 26 or later. Choose another provider.", comment: "Translation error")
         )
     }
 

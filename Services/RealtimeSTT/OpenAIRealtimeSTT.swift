@@ -133,13 +133,13 @@ final class OpenAIRealtimeSTT: NSObject, RealtimeSTTService {
             // For external source, prepare the output format and converter
             // SystemAudioCaptureService outputs 16kHz float mono, we need 24kHz int16 mono
             guard let outFormat = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: sampleRate, channels: 1, interleaved: true) else {
-                throw RealtimeSTTError.audioError("Failed to create output format")
+                throw RealtimeSTTError.recordingNotStarted
             }
             outputFormat = outFormat
 
             // Create input format matching SystemAudioCaptureService (16kHz float mono)
             guard let inputFormat = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 16000, channels: 1, interleaved: false) else {
-                throw RealtimeSTTError.audioError("Failed to create input format")
+                throw RealtimeSTTError.recordingNotStarted
             }
 
             // Create converter for resampling 16kHz -> 24kHz
@@ -306,7 +306,7 @@ final class OpenAIRealtimeSTT: NSObject, RealtimeSTTService {
         // instead." So we use the transcription intent URL and supply the transcription
         // model inside session.update's `audio.input.transcription.model`.
         guard let url = URL(string: "wss://api.openai.com/v1/realtime?intent=transcription") else {
-            throw RealtimeSTTError.apiError("Invalid WebSocket URL")
+            throw RealtimeSTTError.apiError(ServiceStatusMessage.requestNotPrepared)
         }
         dprint("OpenAIRealtimeSTT: Connecting to \(url.absoluteString)")
 
@@ -337,12 +337,12 @@ final class OpenAIRealtimeSTT: NSObject, RealtimeSTTService {
         while !sessionCreated {
             // Check if WebSocket was closed or cancelled
             if webSocketTask == nil || webSocketTask?.state == .completed || webSocketTask?.state == .canceling {
-                throw RealtimeSTTError.connectionError("WebSocket connection closed unexpectedly")
+                throw RealtimeSTTError.connectionError(ServiceStatusMessage.connectionLost)
             }
 
             // Check timeout
             if Date().timeIntervalSince(startTime) > timeout {
-                throw RealtimeSTTError.connectionError("Connection timeout: server did not respond within \(Int(timeout)) seconds")
+                throw RealtimeSTTError.connectionError(ServiceStatusMessage.timedOut)
             }
 
             // Poll every 50ms
@@ -403,7 +403,7 @@ final class OpenAIRealtimeSTT: NSObject, RealtimeSTTService {
 
         guard let jsonData = try? JSONSerialization.data(withJSONObject: config),
               let jsonString = String(data: jsonData, encoding: .utf8) else {
-            throw RealtimeSTTError.apiError("Failed to serialize session config")
+            throw RealtimeSTTError.apiError(ServiceStatusMessage.requestNotPrepared)
         }
         dprint("OpenAIRealtimeSTT: Sending session config: \(jsonString)")
 
@@ -457,7 +457,7 @@ final class OpenAIRealtimeSTT: NSObject, RealtimeSTTService {
             if !accumulatedText.isEmpty {
                 delegate?.realtimeSTT(self, didReceivePartialResult: accumulatedText)
             }
-            let error = RealtimeSTTError.connectionError("Connection lost after \(maxReconnectAttempts) reconnect attempts")
+            let error = RealtimeSTTError.connectionError(ServiceStatusMessage.connectionLost)
             delegate?.realtimeSTT(self, didFailWithError: error)
             return
         }
@@ -601,7 +601,7 @@ final class OpenAIRealtimeSTT: NSObject, RealtimeSTTService {
 
 
         case "error":
-            let errorMessage = (json["error"] as? [String: Any])?["message"] as? String ?? "Unknown error"
+            let errorMessage = (json["error"] as? [String: Any])?["message"] as? String ?? ServiceStatusMessage.unexpectedResponse
             dprint("OpenAIRealtimeSTT: Error: \(errorMessage)")
 
             delegate?.realtimeSTT(self, didFailWithError: RealtimeSTTError.apiError(errorMessage))
@@ -620,7 +620,7 @@ final class OpenAIRealtimeSTT: NSObject, RealtimeSTTService {
     private func startAudioCapture() async throws {
         audioEngine = AVAudioEngine()
         guard let audioEngine = audioEngine else {
-            throw RealtimeSTTError.audioError("Failed to create audio engine")
+            throw RealtimeSTTError.recordingNotStarted
         }
 
         // Set audio input device if specified
@@ -634,7 +634,7 @@ final class OpenAIRealtimeSTT: NSObject, RealtimeSTTService {
 
         // Prepare output format (24kHz, mono, 16-bit PCM for OpenAI)
         guard let outFormat = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: sampleRate, channels: 1, interleaved: true) else {
-            throw RealtimeSTTError.audioError("Failed to create output format")
+            throw RealtimeSTTError.recordingNotStarted
         }
         outputFormat = outFormat
 

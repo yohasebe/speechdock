@@ -1432,7 +1432,7 @@ final class AppState {
         isSavingAudio = true
 
         // Create a new TTS service for synthesis (don't disturb current playback state)
-        let saveService = TTSFactory.makeService(for: selectedTTSProvider)
+        let saveService = ttsServiceFactory(selectedTTSProvider)
         saveService.selectedVoice = selectedTTSVoice
         if !selectedTTSModel.isEmpty {
             saveService.selectedModel = selectedTTSModel
@@ -1462,37 +1462,27 @@ final class AppState {
                 // Synthesize audio (this will start playback, but we'll stop it immediately)
                 try await saveService.speak(text: processedText)
 
-                // Check if cancelled
-                if Task.isCancelled {
-                    self.isSavingAudio = false
-                    return
-                }
+                // Whoever cancelled this save set `isSavingAudio`, which may
+                // already belong to the next one.
+                guard !Task.isCancelled else { return }
+                self.isSavingAudio = false
 
                 // Stop playback immediately - we only want the audio data, not playback
                 saveService.stop()
 
                 // Check if TTS window is still open before showing save panel
-                guard self.showTTSWindow else {
-                    self.isSavingAudio = false
-                    return
-                }
+                guard self.showTTSWindow else { return }
 
                 // Get the audio data
                 if let audioData = saveService.lastAudioData, !audioData.isEmpty {
-                    // Update cache for potential reuse
-                    self.isSavingAudio = false
                     self.showSavePanel(with: audioData, fileExtension: saveService.audioFileExtension)
                 } else {
-                    self.isSavingAudio = false
-                    self.ttsState = .error("Failed to generate audio")
+                    self.ttsState = .error(TTSError.notGenerated.localizedDescription)
                 }
             } catch {
-                if !Task.isCancelled {
-                    self.isSavingAudio = false
-                    self.ttsState = .error(error.localizedDescription)
-                } else {
-                    self.isSavingAudio = false
-                }
+                guard !Task.isCancelled else { return }
+                self.isSavingAudio = false
+                self.ttsState = .error(error.localizedDescription)
             }
         }
     }
@@ -1684,7 +1674,7 @@ final class AppState {
                 } else {
                     dprint("Translation: No result returned")
 
-                    translationState = .error("Translation returned no result")
+                    translationState = .error(TranslationError.notAvailable.localizedDescription)
                 }
             } catch {
                 dprint("Translation: Error = \(error.localizedDescription)")

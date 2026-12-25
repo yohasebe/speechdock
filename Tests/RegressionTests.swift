@@ -90,6 +90,37 @@ final class RegressionTests: XCTestCase {
     }
 
     @MainActor
+    func testCancelledAudioSaveLeavesTheNextOneInProgress() async {
+        let app = AppState(startServices: false)
+        let first = DelayedTTS(), second = DelayedTTS()
+        let firstStarted = expectation(description: "first save started")
+        let secondStarted = expectation(description: "second save started")
+        let firstFinished = expectation(description: "first save cleaned up")
+        first.started = { firstStarted.fulfill() }
+        second.started = { secondStarted.fulfill() }
+        first.onClearCache = { firstFinished.fulfill() }
+        var services = [first, second]
+        app.ttsServiceFactory = { _ in services.removeFirst() }
+
+        app.synthesizeAndSaveTTSAudio("first text")
+        await fulfillment(of: [firstStarted], timeout: 1)
+        app.cancelSaveAudio()
+        XCTAssertFalse(app.isSavingAudio)
+        app.synthesizeAndSaveTTSAudio("second text")
+        await fulfillment(of: [secondStarted], timeout: 1)
+
+        first.complete()
+        await fulfillment(of: [firstFinished], timeout: 1)
+        XCTAssertTrue(app.isSavingAudio)
+
+        let secondFinished = expectation(description: "second save cleaned up")
+        second.onClearCache = { secondFinished.fulfill() }
+        second.complete()
+        await fulfillment(of: [secondFinished], timeout: 1)
+        XCTAssertFalse(app.isSavingAudio)
+    }
+
+    @MainActor
     func testOldAudioPlayerCallbacksDoNotFinishCurrentController() async throws {
         let controller = TTSAudioPlaybackController()
         let old = try AVAudioPlayer(data: AudioConverter.createWAVFromPCM(Data(repeating: 0, count: 4800)))
@@ -340,7 +371,8 @@ private final class DelayedTTS: TTSService {
     var onResume: (() -> Void)?
     func resume() { onResume?() }
     func setPlaybackRate(_ rate: Float) {}
-    func clearAudioCache() { lastAudioData = nil }
+    var onClearCache: (() -> Void)?
+    func clearAudioCache() { lastAudioData = nil; onClearCache?() }
     func availableVoices() -> [TTSVoice] { [] }
     func availableModels() -> [TTSModelInfo] { [] }
     func speedRange() -> ClosedRange<Double> { 0.5...2 }

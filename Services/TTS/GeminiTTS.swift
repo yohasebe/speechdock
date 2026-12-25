@@ -84,7 +84,7 @@ final class GeminiTTS: NSObject, TTSService {
         let modelId = selectedModel.isEmpty ? defaultModelId : selectedModel
         let urlString = "\(baseURL)/\(modelId):generateContent"
         guard let url = URL(string: urlString) else {
-            throw TTSError.apiError("Invalid API endpoint URL")
+            throw TTSError.apiError(ServiceStatusMessage.requestNotPrepared)
         }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -135,7 +135,7 @@ final class GeminiTTS: NSObject, TTSService {
             // or content rejections.
             let snippet = String(data: data.prefix(500), encoding: .utf8) ?? "<non-utf8 \(data.count) bytes>"
             dprint("Gemini TTS: Invalid response format. Raw body (first 500 bytes): \(snippet)")
-            throw TTSError.apiError("Invalid response format")
+            throw TTSError.apiError(ServiceStatusMessage.unexpectedResponse)
         }
 
         // Normalize each container separately before joining; embedded RIFF headers

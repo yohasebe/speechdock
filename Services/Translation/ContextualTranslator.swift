@@ -128,9 +128,7 @@ final class MacOSContextualTranslator: ContextualTranslator {
             // Check availability
             let status = await self.languageAvailability.status(from: actualSourceLocale, to: targetLocale)
             guard status == .installed else {
-                throw TranslationError.translationUnavailable(
-                    "Language pack not installed. Please check System Settings > Translation Languages."
-                )
+                throw TranslationError.languagePackMissing
             }
 
             let session = TranslationSession(installedSource: actualSourceLocale, target: targetLocale)
@@ -144,7 +142,7 @@ final class MacOSContextualTranslator: ContextualTranslator {
         }
 
         guard let task = currentTask else {
-            throw TranslationError.apiError("Translation task failed to start")
+            throw TranslationError.notAvailable
         }
         return try await task.value
     }
@@ -222,7 +220,7 @@ final class LLMContextualTranslator: ContextualTranslator {
             case .grok:
                 result = try await self.callGrok(prompt: prompt, targetLanguage: targetLanguage)
             default:
-                throw TranslationError.translationUnavailable("Unsupported provider: \(self.provider)")
+                throw TranslationError.notAvailable
             }
 
             if Task.isCancelled { throw TranslationError.cancelled }
@@ -230,7 +228,7 @@ final class LLMContextualTranslator: ContextualTranslator {
         }
 
         guard let task = currentTask else {
-            throw TranslationError.apiError("Translation task failed to start")
+            throw TranslationError.notAvailable
         }
         return try await task.value
     }
@@ -283,7 +281,7 @@ final class LLMContextualTranslator: ContextualTranslator {
 
         let modelId = model ?? provider.defaultModelId
         guard let url = URL(string: "https://api.openai.com/v1/chat/completions") else {
-            throw TranslationError.apiError("Invalid OpenAI API endpoint URL")
+            throw TranslationError.apiError(ServiceStatusMessage.requestNotPrepared)
         }
 
         var request = URLRequest(url: url)
@@ -309,7 +307,7 @@ final class LLMContextualTranslator: ContextualTranslator {
         guard let choices = json?["choices"] as? [[String: Any]],
               let message = choices.first?["message"] as? [String: Any],
               let content = message["content"] as? String else {
-            throw TranslationError.apiError("Invalid OpenAI response format")
+            throw TranslationError.apiError(ServiceStatusMessage.unexpectedResponse)
         }
 
         return content
@@ -322,7 +320,7 @@ final class LLMContextualTranslator: ContextualTranslator {
 
         let modelId = model ?? provider.defaultModelId
         guard let url = URL(string: "https://generativelanguage.googleapis.com/v1beta/models/\(modelId):generateContent") else {
-            throw TranslationError.apiError("Failed to construct Gemini API URL")
+            throw TranslationError.apiError(ServiceStatusMessage.requestNotPrepared)
         }
 
         var request = URLRequest(url: url)
@@ -350,7 +348,7 @@ final class LLMContextualTranslator: ContextualTranslator {
               let content = candidates.first?["content"] as? [String: Any],
               let parts = content["parts"] as? [[String: Any]],
               let text = parts.first?["text"] as? String else {
-            throw TranslationError.apiError("Invalid Gemini response format")
+            throw TranslationError.apiError(ServiceStatusMessage.unexpectedResponse)
         }
 
         return text
@@ -363,7 +361,7 @@ final class LLMContextualTranslator: ContextualTranslator {
 
         let modelId = model ?? provider.defaultModelId
         guard let url = URL(string: "https://api.x.ai/v1/chat/completions") else {
-            throw TranslationError.apiError("Invalid Grok API endpoint URL")
+            throw TranslationError.apiError(ServiceStatusMessage.requestNotPrepared)
         }
 
         var request = URLRequest(url: url)
@@ -387,7 +385,7 @@ final class LLMContextualTranslator: ContextualTranslator {
         guard let choices = json?["choices"] as? [[String: Any]],
               let message = choices.first?["message"] as? [String: Any],
               let content = message["content"] as? String else {
-            throw TranslationError.apiError("Invalid Grok response format")
+            throw TranslationError.apiError(ServiceStatusMessage.unexpectedResponse)
         }
 
         return content

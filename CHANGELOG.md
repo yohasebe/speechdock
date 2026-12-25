@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - The menu bar icon stays readable on any menu bar colour while recording or speaking: it keeps the menu bar's black or white and shows a red or blue dot.
 - The Allow and Open Settings buttons in the permission setup appear in the selected language.
+- When a cloud service is busy or failing, the panels show the translated explanation instead of the service's raw answer.
+- The remaining error messages in the panels, such as a lost connection or a recording that could not start, are translated and say what to do.
+- Saving audio again right after cancelling a save keeps showing the save in progress.
 
 ## [0.1.42] - 2026-12-25
 

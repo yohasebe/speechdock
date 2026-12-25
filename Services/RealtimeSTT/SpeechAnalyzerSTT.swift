@@ -166,7 +166,7 @@ final class SpeechAnalyzerSTT: NSObject, RealtimeSTTService {
 
         // Get the best available audio format for the transcriber
         guard let analyzerFormat = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]) else {
-            throw RealtimeSTTError.audioError("Failed to get analyzer audio format")
+            throw RealtimeSTTError.recordingNotStarted
         }
 
         // Prewarm model resources before start — documented pattern to cut
@@ -330,7 +330,7 @@ final class SpeechAnalyzerSTT: NSObject, RealtimeSTTService {
         audioEngine = AVAudioEngine()
 
         guard let audioEngine = audioEngine else {
-            throw RealtimeSTTError.audioError("Failed to create audio engine")
+            throw RealtimeSTTError.recordingNotStarted
         }
 
         // Set audio input device if specified
@@ -495,7 +495,7 @@ final class SpeechAnalyzerSTT: NSObject, RealtimeSTTService {
         let outputFrameCapacity = AVAudioFrameCount(Double(buffer.frameLength) * sampleRateRatio)
 
         guard let outputBuffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: outputFrameCapacity) else {
-            throw RealtimeSTTError.audioError("Failed to create output buffer")
+            throw RealtimeSTTError.audioError(NSLocalizedString("The audio could not be processed.", comment: "Audio processing error"))
         }
 
         var error: NSError?
@@ -505,7 +505,7 @@ final class SpeechAnalyzerSTT: NSObject, RealtimeSTTService {
         }
 
         if let error = error {
-            throw RealtimeSTTError.audioError("Audio conversion failed: \(error.localizedDescription)")
+            throw RealtimeSTTError.audioError(NSLocalizedString("The audio could not be processed.", comment: "Audio processing error"))
         }
 
         return outputBuffer

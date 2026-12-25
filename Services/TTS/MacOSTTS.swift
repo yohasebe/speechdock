@@ -150,7 +150,7 @@ final class MacOSTTS: NSObject, TTSService, @unchecked Sendable {
         try? FileManager.default.removeItem(at: tempTextFile)
 
         guard terminationStatus == 0 else {
-            throw TTSError.audioError("Failed to generate audio file")
+            throw TTSError.notGenerated
         }
 
         // Convert AIFF to M4A (AAC) for smaller file size
@@ -186,7 +186,7 @@ final class MacOSTTS: NSObject, TTSService, @unchecked Sendable {
                 try playWithAudioPlayer(url: audioFile)
             }
         } catch {
-            throw TTSError.audioError("Failed to play audio: \(error.localizedDescription)")
+            throw TTSError.audioError(String(format: NSLocalizedString("The audio could not be played: %@", comment: "Text-to-speech error"), error.localizedDescription))
         }
     }
 
@@ -201,7 +201,7 @@ final class MacOSTTS: NSObject, TTSService, @unchecked Sendable {
         actualDuration = audioPlayer?.duration ?? 0
 
         guard actualDuration > 0 else {
-            throw TTSError.audioError("Audio file has zero duration")
+            throw TTSError.notGenerated
         }
 
         speechStartTime = Date()
@@ -229,7 +229,7 @@ final class MacOSTTS: NSObject, TTSService, @unchecked Sendable {
         actualDuration = Double(file.length) / file.processingFormat.sampleRate
 
         guard actualDuration > 0 else {
-            throw TTSError.audioError("Audio file has zero duration")
+            throw TTSError.notGenerated
         }
 
         // Connect: playerNode → timePitch → mainMixer

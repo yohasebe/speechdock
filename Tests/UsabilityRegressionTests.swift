@@ -95,6 +95,18 @@ final class UsabilityRegressionTests: XCTestCase {
         }
     }
 
+    func testEveryLocaleHasTheSameTexts() throws {
+        let resources = try XCTUnwrap(Bundle(for: AppDelegate.self).resourceURL)
+        func keys(_ locale: String) throws -> Set<String> {
+            let file = resources.appendingPathComponent("\(locale).lproj/Localizable.strings")
+            return Set(try XCTUnwrap(NSDictionary(contentsOf: file) as? [String: String]).keys)
+        }
+        let english = try keys("en")
+        for locale in ["ja", "de", "fr", "ko", "zh-Hans"] {
+            XCTAssertEqual(try keys(locale).symmetricDifference(english), [], locale)
+        }
+    }
+
     func testHotKeyReportsDuplicateRegistration() {
         let first = RegisteredHotKey(keyCode: 122, modifiers: 0x1000 | 0x0800 | 0x0200 | 0x0100)
         XCTAssertEqual(first.status, 0)

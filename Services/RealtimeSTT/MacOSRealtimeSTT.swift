@@ -63,14 +63,14 @@ final class MacOSRealtimeSTT: NSObject, RealtimeSTTService {
         }
 
         guard authStatus == .authorized else {
-            throw RealtimeSTTError.permissionDenied("Speech recognition permission denied")
+            throw RealtimeSTTError.permissionDenied(NSLocalizedString("Speech recognition is not allowed. Allow SpeechDock in System Settings > Privacy & Security > Speech Recognition.", comment: "Speech recognition error"))
         }
 
         // Create recognizer with selected language
         speechRecognizer = createRecognizer()
 
         guard let recognizer = speechRecognizer, recognizer.isAvailable else {
-            throw RealtimeSTTError.serviceUnavailable("Speech recognizer not available")
+            throw RealtimeSTTError.recognizerUnavailable
         }
 
         // Stop any existing session (but don't clear accumulated text if restarting)
@@ -90,7 +90,7 @@ final class MacOSRealtimeSTT: NSObject, RealtimeSTTService {
         if audioSource == .microphone && !isRestarting {
             audioEngine = AVAudioEngine()
             guard let audioEngine = audioEngine else {
-                throw RealtimeSTTError.audioError("Failed to create audio engine")
+                throw RealtimeSTTError.recordingNotStarted
             }
 
             // Set audio input device if specified
@@ -105,7 +105,7 @@ final class MacOSRealtimeSTT: NSObject, RealtimeSTTService {
 
             // Validate format (can be invalid with sampleRate 0 when no input device is available)
             guard recordingFormat.sampleRate > 0, recordingFormat.channelCount > 0 else {
-                throw RealtimeSTTError.audioError("Invalid audio input format (no input device available)")
+                throw RealtimeSTTError.recordingNotStarted
             }
 
             inputNode.installTap(onBus: 0, bufferSize: 1024, format: recordingFormat) { [weak self] buffer, _ in
@@ -278,11 +278,11 @@ final class MacOSRealtimeSTT: NSObject, RealtimeSTTService {
     /// Start listening using the already-created recognition request (for seamless restart)
     private func startListeningWithExistingRequest() async throws {
         guard let recognizer = speechRecognizer, recognizer.isAvailable else {
-            throw RealtimeSTTError.serviceUnavailable("Speech recognizer not available")
+            throw RealtimeSTTError.recognizerUnavailable
         }
 
         guard let recognitionRequest = recognitionRequest else {
-            throw RealtimeSTTError.audioError("Recognition request not available")
+            throw RealtimeSTTError.recordingNotStarted
         }
 
         // Start recognition task with unique ID
@@ -439,9 +439,18 @@ enum RealtimeSTTError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .permissionDenied(let msg): return "Permission denied: \(msg)"
-        case .serviceUnavailable(let msg): return "Service unavailable: \(msg)"
-        case .audioError(let msg), .connectionError(let msg), .apiError(let msg): return msg
+        case .permissionDenied(let msg), .serviceUnavailable(let msg), .audioError(let msg),
+             .connectionError(let msg), .apiError(let msg):
+            return msg
         }
+    }
+
+    /// The microphone, or the audio format a recording needs, could not be set up.
+    static var recordingNotStarted: RealtimeSTTError {
+        .audioError(NSLocalizedString("Recording could not start. Check the audio input device and try again.", comment: "Speech recognition error"))
+    }
+
+    static var recognizerUnavailable: RealtimeSTTError {
+        .serviceUnavailable(NSLocalizedString("Speech recognition is not available for this language right now.", comment: "Speech recognition error"))
     }
 }

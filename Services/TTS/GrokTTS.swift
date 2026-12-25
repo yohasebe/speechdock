@@ -80,7 +80,7 @@ final class GrokTTS: NSObject, TTSService {
         try synthesis.check(generation)
 
         guard let url = URL(string: Self.ttsRestEndpoint) else {
-            throw TTSError.apiError("Invalid Grok TTS endpoint URL")
+            throw TTSError.apiError(ServiceStatusMessage.requestNotPrepared)
         }
 
         var request = URLRequest(url: url)
@@ -116,7 +116,7 @@ final class GrokTTS: NSObject, TTSService {
             try synthesis.check(generation)
 
             guard !data.isEmpty else {
-                throw TTSError.audioError("No audio data in response")
+                throw TTSError.notGenerated
             }
 
             lastAudioData = data

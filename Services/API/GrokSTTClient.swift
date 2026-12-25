@@ -30,7 +30,7 @@ final class GrokSTTClient: STTAPIClient {
         )
 
         guard let url = URL(string: endpoint) else {
-            throw STTError.apiError("Invalid API endpoint URL")
+            throw STTError.apiError(ServiceStatusMessage.requestNotPrepared)
         }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"

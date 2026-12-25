@@ -121,13 +121,13 @@ final class GrokRealtimeSTT: NSObject, RealtimeSTTService {
             // For external source, prepare the output format and converter
             // SystemAudioCaptureService outputs 16kHz float mono, we need 24kHz int16 mono
             guard let outFormat = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: sampleRate, channels: 1, interleaved: true) else {
-                throw RealtimeSTTError.audioError("Failed to create output format")
+                throw RealtimeSTTError.recordingNotStarted
             }
             outputFormat = outFormat
 
             // Create input format matching SystemAudioCaptureService (16kHz float mono)
             guard let inputFormat = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 16000, channels: 1, interleaved: false) else {
-                throw RealtimeSTTError.audioError("Failed to create input format")
+                throw RealtimeSTTError.recordingNotStarted
             }
 
             // Create converter for resampling 16kHz -> 24kHz
@@ -271,7 +271,7 @@ final class GrokRealtimeSTT: NSObject, RealtimeSTTService {
         // there is no separate session.update message and no way to re-configure
         // post-connect, so adaptive parameters must be computed here.
         guard var components = URLComponents(string: "wss://api.x.ai/v1/stt") else {
-            throw RealtimeSTTError.apiError("Invalid WebSocket URL")
+            throw RealtimeSTTError.apiError(ServiceStatusMessage.requestNotPrepared)
         }
         // External audio (videos, etc.) tends to have continuous background sound;
         // shorten the silence window so segments finalize despite no real silence.
@@ -293,7 +293,7 @@ final class GrokRealtimeSTT: NSObject, RealtimeSTTService {
         }
         components.queryItems = items
         guard let url = components.url else {
-            throw RealtimeSTTError.apiError("Invalid WebSocket URL")
+            throw RealtimeSTTError.apiError(ServiceStatusMessage.requestNotPrepared)
         }
         dprint("GrokRealtimeSTT: Connecting to \(url.absoluteString)")
 
@@ -321,10 +321,10 @@ final class GrokRealtimeSTT: NSObject, RealtimeSTTService {
         let startTime = Date()
         while !serverReady {
             if webSocketTask == nil || webSocketTask?.state == .completed || webSocketTask?.state == .canceling {
-                throw RealtimeSTTError.connectionError("WebSocket connection closed unexpectedly")
+                throw RealtimeSTTError.connectionError(ServiceStatusMessage.connectionLost)
             }
             if Date().timeIntervalSince(startTime) > timeout {
-                throw RealtimeSTTError.connectionError("Connection timeout: server did not respond within \(Int(timeout)) seconds")
+                throw RealtimeSTTError.connectionError(ServiceStatusMessage.timedOut)
             }
             try await Task.sleep(nanoseconds: 50_000_000)
         }
@@ -379,7 +379,7 @@ final class GrokRealtimeSTT: NSObject, RealtimeSTTService {
                 if !accumulatedText.isEmpty {
                     delegate?.realtimeSTT(self, didReceivePartialResult: accumulatedText)
                 }
-                let error = RealtimeSTTError.connectionError("Connection lost after \(maxReconnectAttempts) reconnect attempts")
+                let error = RealtimeSTTError.connectionError(ServiceStatusMessage.connectionLost)
                 delegate?.realtimeSTT(self, didFailWithError: error)
             }
             return
@@ -491,7 +491,7 @@ final class GrokRealtimeSTT: NSObject, RealtimeSTTService {
             transcriptDoneReceived = true
 
         case "error":
-            let errorMessage = (json["message"] as? String) ?? "Unknown error"
+            let errorMessage = (json["message"] as? String) ?? ServiceStatusMessage.unexpectedResponse
             dprint("GrokRealtimeSTT: Error: \(errorMessage)")
             delegate?.realtimeSTT(self, didFailWithError: RealtimeSTTError.apiError(errorMessage))
 
@@ -507,7 +507,7 @@ final class GrokRealtimeSTT: NSObject, RealtimeSTTService {
     private func startAudioCapture() async throws {
         audioEngine = AVAudioEngine()
         guard let audioEngine = audioEngine else {
-            throw RealtimeSTTError.audioError("Failed to create audio engine")
+            throw RealtimeSTTError.recordingNotStarted
         }
 
         // Set audio input device if specified
@@ -521,7 +521,7 @@ final class GrokRealtimeSTT: NSObject, RealtimeSTTService {
 
         // Prepare output format (24kHz, mono, 16-bit PCM)
         guard let outFormat = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: sampleRate, channels: 1, interleaved: true) else {
-            throw RealtimeSTTError.audioError("Failed to create output format")
+            throw RealtimeSTTError.recordingNotStarted
         }
         outputFormat = outFormat
 

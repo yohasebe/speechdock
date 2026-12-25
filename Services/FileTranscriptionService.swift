@@ -261,7 +261,7 @@ final class FileTranscriptionService {
     private func transcribeWithSFSpeechRecognizer(fileURL: URL, locale: Locale) async throws -> TranscriptionResult {
         guard let recognizer = SFSpeechRecognizer(locale: locale), recognizer.isAvailable else {
             throw FileTranscriptionError.transcriptionFailed(
-                NSError(domain: "FileTranscription", code: -4, userInfo: [NSLocalizedDescriptionKey: "Speech recognition is not available for \(locale.identifier)"])
+                NSError(domain: "FileTranscription", code: -4, userInfo: [NSLocalizedDescriptionKey: RealtimeSTTError.recognizerUnavailable.localizedDescription])
             )
         }
 
@@ -391,7 +391,7 @@ final class FileTranscriptionService {
             fullText = try await resultsTask.value
         } catch is CancellationError {
             throw FileTranscriptionError.transcriptionFailed(
-                NSError(domain: "FileTranscription", code: -1, userInfo: [NSLocalizedDescriptionKey: "Transcription cancelled"])
+                NSError(domain: "FileTranscription", code: -1, userInfo: [NSLocalizedDescriptionKey: NSLocalizedString("The transcription was cancelled.", comment: "File transcription error")])
             )
         } catch {
             throw FileTranscriptionError.transcriptionFailed(error)
@@ -429,7 +429,7 @@ final class FileTranscriptionService {
             let framesToRead = min(bufferSize, totalFrames - framesRead)
             guard let readBuffer = AVAudioPCMBuffer(pcmFormat: fileFormat, frameCapacity: framesToRead) else {
                 bufferError = FileTranscriptionError.readError(
-                    NSError(domain: "FileTranscription", code: -2, userInfo: [NSLocalizedDescriptionKey: "Failed to allocate audio buffer"])
+                    NSError(domain: "FileTranscription", code: -2, userInfo: [NSLocalizedDescriptionKey: NSLocalizedString("The audio could not be processed.", comment: "Audio processing error")])
                 )
                 break
             }
@@ -448,7 +448,7 @@ final class FileTranscriptionService {
                 let outputFrameCapacity = AVAudioFrameCount(Double(readBuffer.frameLength) * sampleRateRatio)
                 guard let outputBuffer = AVAudioPCMBuffer(pcmFormat: analyzerFormat, frameCapacity: outputFrameCapacity) else {
                     bufferError = FileTranscriptionError.readError(
-                        NSError(domain: "FileTranscription", code: -3, userInfo: [NSLocalizedDescriptionKey: "Failed to allocate conversion buffer"])
+                        NSError(domain: "FileTranscription", code: -3, userInfo: [NSLocalizedDescriptionKey: NSLocalizedString("The audio could not be processed.", comment: "Audio processing error")])
                     )
                     break
                 }

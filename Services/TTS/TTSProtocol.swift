@@ -13,8 +13,12 @@ enum TTSError: LocalizedError {
         switch self {
         case .apiError(let message), .audioError(let message), .networkError(let message), .misread(let message):
             return message
-        case .noTextProvided: return "No text provided for speech"
+        case .noTextProvided: return NSLocalizedString("There is no text to read aloud.", comment: "Text-to-speech error")
         }
+    }
+
+    static var notGenerated: TTSError {
+        .audioError(NSLocalizedString("The audio could not be generated. Please try again.", comment: "Text-to-speech error"))
     }
 }
 
@@ -219,15 +223,13 @@ enum TTSAPIHelper {
     /// - Throws: TTSError if all retries fail
     static func performRequest(_ request: URLRequest, providerName: String) async throws -> (Data, HTTPURLResponse) {
         var lastError: Error?
-        var lastStatusCode: Int?
-        var lastResponseBody: String?
 
         for attempt in 0..<maxRetries {
             do {
                 let (data, response) = try await URLSession.shared.data(for: request)
 
                 guard let httpResponse = response as? HTTPURLResponse else {
-                    throw TTSError.networkError("Invalid response")
+                    throw TTSError.networkError(ServiceStatusMessage.unexpectedResponse)
                 }
 
                 // Success
@@ -239,9 +241,6 @@ enum TTSAPIHelper {
 
                 // Check if we should retry
                 if retryableStatusCodes.contains(httpResponse.statusCode) {
-                    lastStatusCode = httpResponse.statusCode
-                    lastResponseBody = String(data: data, encoding: .utf8)
-
                     // Don't sleep on the last attempt
                     if attempt < maxRetries - 1 {
                         // Exponential backoff: 1s, 2s, 4s
@@ -254,8 +253,7 @@ enum TTSAPIHelper {
                 }
 
                 // Non-retryable error or max retries exceeded
-                let errorMessage = String(data: data, encoding: .utf8) ?? "Unknown error"
-                throw TTSError.apiError("HTTP \(httpResponse.statusCode): \(errorMessage)")
+                throw TTSError.apiError(ServiceStatusMessage.text(for: httpResponse.statusCode, body: String(data: data, encoding: .utf8)))
 
             } catch let error as TTSError {
                 throw error
@@ -273,15 +271,10 @@ enum TTSAPIHelper {
             }
         }
 
-        // All retries exhausted
-        if let statusCode = lastStatusCode {
-            throw TTSError.apiError(ServiceStatusMessage.text(for: statusCode, body: lastResponseBody))
-        }
-
         if let error = lastError {
             throw TTSError.networkError(error.localizedDescription)
         }
 
-        throw TTSError.networkError("Request failed after \(maxRetries) attempts")
+        throw TTSError.networkError(ServiceStatusMessage.connectionLost)
     }
 }

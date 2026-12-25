@@ -314,7 +314,7 @@ final class SubtitleTranslationService {
 
         do {
             guard let translator = translator else {
-                throw TranslationError.translationUnavailable("Translator not available")
+                throw TranslationError.notAvailable
             }
             dprint("SubtitleTranslation: Translating '\(text.prefix(40))...' to \(appState.translationTargetLanguage.displayName)")
 

@@ -41,15 +41,11 @@ final class LLMTranslation: TranslationServiceProtocol {
             if let detectedLanguage = detectLanguage(text),
                detectedLanguage == targetLanguage {
                 let languageName = targetLanguage.displayName
-                throw TranslationError.translationUnavailable(
-                    "Text is already in \(languageName). Please select a different target language."
-                )
+                throw TranslationError.alreadyInTarget(languageName)
             }
         } else if sourceLanguage == targetLanguage {
             let languageName = targetLanguage.displayName
-            throw TranslationError.translationUnavailable(
-                "Source and target languages are both \(languageName). Please select a different target language."
-            )
+            throw TranslationError.alreadyInTarget(languageName)
         }
 
         // Reading the key can wait for 1Password approval; if the caller gave up
@@ -88,7 +84,7 @@ final class LLMTranslation: TranslationServiceProtocol {
                     apiKey: apiKey
                 )
             case .macOS:
-                throw TranslationError.translationUnavailable("LLMTranslation does not support macOS provider. Use MacOSTranslation instead.")
+                throw TranslationError.notAvailable
             }
 
             if Task.isCancelled {
@@ -105,7 +101,7 @@ final class LLMTranslation: TranslationServiceProtocol {
         }
 
         guard let task = currentTask else {
-            throw TranslationError.apiError("Translation task failed to start")
+            throw TranslationError.notAvailable
         }
         return try await task.value
     }
@@ -146,7 +142,7 @@ final class LLMTranslation: TranslationServiceProtocol {
         requestBody.merge(Self.openAISamplingParameters(model: self.model)) { $1 }
 
         guard let url = URL(string: endpoint) else {
-            throw TranslationError.apiError("Invalid OpenAI API endpoint URL")
+            throw TranslationError.apiError(ServiceStatusMessage.requestNotPrepared)
         }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -161,11 +157,6 @@ final class LLMTranslation: TranslationServiceProtocol {
         dprint("OpenAI Translation: Response status = \(httpResponse.statusCode)")
 
 
-        guard httpResponse.statusCode == 200 else {
-            let errorBody = String(data: data, encoding: .utf8) ?? "Unknown error"
-            throw TranslationError.apiError("OpenAI API Error (\(httpResponse.statusCode)): \(errorBody)")
-        }
-
         // Parse response
         guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               let choices = json["choices"] as? [[String: Any]],
@@ -174,7 +165,7 @@ final class LLMTranslation: TranslationServiceProtocol {
               let content = message["content"] as? String else {
             dprint("OpenAI Translation: Invalid response format")
 
-            throw TranslationError.apiError("Invalid response format from OpenAI")
+            throw TranslationError.apiError(ServiceStatusMessage.unexpectedResponse)
         }
         dprint("OpenAI Translation: Success, content length = \(content.count)")
 
@@ -210,7 +201,7 @@ final class LLMTranslation: TranslationServiceProtocol {
         ]
 
         guard let url = URL(string: endpoint) else {
-            throw TranslationError.apiError("Invalid Gemini API endpoint URL")
+            throw TranslationError.apiError(ServiceStatusMessage.requestNotPrepared)
         }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -225,11 +216,6 @@ final class LLMTranslation: TranslationServiceProtocol {
         dprint("Gemini Translation: Response status = \(httpResponse.statusCode)")
 
 
-        guard httpResponse.statusCode == 200 else {
-            let errorBody = String(data: data, encoding: .utf8) ?? "Unknown error"
-            throw TranslationError.apiError("Gemini API Error (\(httpResponse.statusCode)): \(errorBody)")
-        }
-
         // Parse response. Gemini 3.x can return multiple parts where some are thoughts
         // (`"thought": true`) and others are the actual answer. Skip thought parts and
         // concatenate any remaining text — `parts.first?["text"]` would otherwise return
@@ -239,7 +225,7 @@ final class LLMTranslation: TranslationServiceProtocol {
               let content = candidates.first?["content"] as? [String: Any],
               let parts = content["parts"] as? [[String: Any]] else {
             dprint("Gemini Translation: Invalid response format")
-            throw TranslationError.apiError("Invalid response format from Gemini")
+            throw TranslationError.apiError(ServiceStatusMessage.unexpectedResponse)
         }
 
         let answerText = parts
@@ -248,7 +234,7 @@ final class LLMTranslation: TranslationServiceProtocol {
             .joined()
         guard !answerText.isEmpty else {
             dprint("Gemini Translation: No non-thought text parts in response")
-            throw TranslationError.apiError("Invalid response format from Gemini")
+            throw TranslationError.apiError(ServiceStatusMessage.unexpectedResponse)
         }
         dprint("Gemini Translation: Success, content length = \(answerText.count)")
 
@@ -278,7 +264,7 @@ final class LLMTranslation: TranslationServiceProtocol {
         requestBody.merge(Self.grokSamplingParameters(model: self.model)) { _, new in new }
 
         guard let url = URL(string: endpoint) else {
-            throw TranslationError.apiError("Invalid Grok API endpoint URL")
+            throw TranslationError.apiError(ServiceStatusMessage.requestNotPrepared)
         }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -293,11 +279,6 @@ final class LLMTranslation: TranslationServiceProtocol {
         dprint("Grok Translation: Response status = \(httpResponse.statusCode)")
 
 
-        guard httpResponse.statusCode == 200 else {
-            let errorBody = String(data: data, encoding: .utf8) ?? "Unknown error"
-            throw TranslationError.apiError("Grok API Error (\(httpResponse.statusCode)): \(errorBody)")
-        }
-
         // Parse response (OpenAI-compatible format)
         guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               let choices = json["choices"] as? [[String: Any]],
@@ -306,7 +287,7 @@ final class LLMTranslation: TranslationServiceProtocol {
               let content = message["content"] as? String else {
             dprint("Grok Translation: Invalid response format")
 
-            throw TranslationError.apiError("Invalid response format from Grok")
+            throw TranslationError.apiError(ServiceStatusMessage.unexpectedResponse)
         }
         dprint("Grok Translation: Success, content length = \(content.count)")
 

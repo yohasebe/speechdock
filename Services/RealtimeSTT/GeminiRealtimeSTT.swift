@@ -237,7 +237,7 @@ final class GeminiRealtimeSTT: NSObject, RealtimeSTTService {
     private func connectWebSocket(apiKey: String) async throws {
         // Gemini Live API WebSocket endpoint (using v1beta)
         guard let url = URL(string: "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=\(apiKey)") else {
-            throw RealtimeSTTError.apiError("Invalid WebSocket URL")
+            throw RealtimeSTTError.apiError(ServiceStatusMessage.requestNotPrepared)
         }
         dprint("GeminiRealtimeSTT: Connecting to WebSocket...")
 
@@ -264,7 +264,7 @@ final class GeminiRealtimeSTT: NSObject, RealtimeSTTService {
 
         while !isWebSocketConnected {
             if Date().timeIntervalSince(startTime) > timeout {
-                throw RealtimeSTTError.apiError("WebSocket connection timeout")
+                throw RealtimeSTTError.connectionError(ServiceStatusMessage.timedOut)
             }
             try await Task.sleep(nanoseconds: 100_000_000)  // 0.1 second
         }
@@ -280,7 +280,7 @@ final class GeminiRealtimeSTT: NSObject, RealtimeSTTService {
 
         while !isSetupComplete {
             if Date().timeIntervalSince(startTime) > timeout {
-                throw RealtimeSTTError.apiError("Setup complete timeout")
+                throw RealtimeSTTError.connectionError(ServiceStatusMessage.timedOut)
             }
             try await Task.sleep(nanoseconds: 100_000_000)  // 0.1 second
         }
@@ -335,7 +335,7 @@ final class GeminiRealtimeSTT: NSObject, RealtimeSTTService {
 
         guard let jsonData = try? JSONSerialization.data(withJSONObject: setup),
               let jsonString = String(data: jsonData, encoding: .utf8) else {
-            throw RealtimeSTTError.apiError("Failed to serialize setup message")
+            throw RealtimeSTTError.apiError(ServiceStatusMessage.requestNotPrepared)
         }
         dprint("GeminiRealtimeSTT: Sending setup: \(jsonString)")
 
@@ -390,7 +390,7 @@ final class GeminiRealtimeSTT: NSObject, RealtimeSTTService {
                 if !accumulatedText.isEmpty {
                     delegate?.realtimeSTT(self, didReceivePartialResult: accumulatedText)
                 }
-                let error = RealtimeSTTError.connectionError("Connection lost after \(maxReconnectAttempts) reconnect attempts")
+                let error = RealtimeSTTError.connectionError(ServiceStatusMessage.connectionLost)
                 delegate?.realtimeSTT(self, didFailWithError: error)
             }
             return
@@ -508,7 +508,7 @@ final class GeminiRealtimeSTT: NSObject, RealtimeSTTService {
 
         // Check for errors
         if let error = json["error"] as? [String: Any] {
-            let message = error["message"] as? String ?? "Unknown error"
+            let message = error["message"] as? String ?? ServiceStatusMessage.unexpectedResponse
             dprint("GeminiRealtimeSTT: Error: \(message)")
 
             delegate?.realtimeSTT(self, didFailWithError: RealtimeSTTError.apiError(message))
@@ -520,7 +520,7 @@ final class GeminiRealtimeSTT: NSObject, RealtimeSTTService {
     private func startAudioCapture() async throws {
         audioEngine = AVAudioEngine()
         guard let audioEngine = audioEngine else {
-            throw RealtimeSTTError.audioError("Failed to create audio engine")
+            throw RealtimeSTTError.recordingNotStarted
         }
 
         // Set audio input device if specified
@@ -534,7 +534,7 @@ final class GeminiRealtimeSTT: NSObject, RealtimeSTTService {
 
         // Prepare output format (16kHz, mono, 16-bit PCM for Gemini)
         guard let outFormat = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: sampleRate, channels: 1, interleaved: true) else {
-            throw RealtimeSTTError.audioError("Failed to create output format")
+            throw RealtimeSTTError.recordingNotStarted
         }
         outputFormat = outFormat
 

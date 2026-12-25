@@ -178,7 +178,7 @@ final class ElevenLabsRealtimeSTT: NSObject, RealtimeSTTService {
         let vadSilenceSecs = (audioSource == .external) ? "0.5" : "0.8"
 
         guard var urlComponents = URLComponents(string: "wss://api.elevenlabs.io/v1/speech-to-text/realtime") else {
-            throw RealtimeSTTError.apiError("Invalid WebSocket URL")
+            throw RealtimeSTTError.apiError(ServiceStatusMessage.requestNotPrepared)
         }
         urlComponents.queryItems = [
             URLQueryItem(name: "model_id", value: model),
@@ -194,7 +194,7 @@ final class ElevenLabsRealtimeSTT: NSObject, RealtimeSTTService {
         }
 
         guard let url = urlComponents.url else {
-            throw RealtimeSTTError.apiError("Invalid WebSocket URL")
+            throw RealtimeSTTError.apiError(ServiceStatusMessage.requestNotPrepared)
         }
         dprint("ElevenLabsRealtimeSTT: Connecting to \(url.absoluteString)")
         dprint("ElevenLabsRealtimeSTT: Language code = '\(selectedLanguage)' (empty = auto-detect)")
@@ -227,12 +227,12 @@ final class ElevenLabsRealtimeSTT: NSObject, RealtimeSTTService {
         while !sessionStarted {
             // Check if WebSocket was closed or cancelled
             if webSocketTask == nil || webSocketTask?.state == .completed || webSocketTask?.state == .canceling {
-                throw RealtimeSTTError.connectionError("WebSocket connection closed unexpectedly")
+                throw RealtimeSTTError.connectionError(ServiceStatusMessage.connectionLost)
             }
 
             // Check timeout
             if Date().timeIntervalSince(startTime) > timeout {
-                throw RealtimeSTTError.connectionError("Connection timeout: server did not respond within \(Int(timeout)) seconds")
+                throw RealtimeSTTError.connectionError(ServiceStatusMessage.timedOut)
             }
 
             // Poll every 50ms
@@ -290,7 +290,7 @@ final class ElevenLabsRealtimeSTT: NSObject, RealtimeSTTService {
                 if !fullText.isEmpty {
                     delegate?.realtimeSTT(self, didReceivePartialResult: fullText)
                 }
-                let error = RealtimeSTTError.connectionError("Connection lost after \(maxReconnectAttempts) reconnect attempts")
+                let error = RealtimeSTTError.connectionError(ServiceStatusMessage.connectionLost)
                 delegate?.realtimeSTT(self, didFailWithError: error)
             }
             return
@@ -433,7 +433,7 @@ final class ElevenLabsRealtimeSTT: NSObject, RealtimeSTTService {
     private func startAudioCapture() async throws {
         audioEngine = AVAudioEngine()
         guard let audioEngine = audioEngine else {
-            throw RealtimeSTTError.audioError("Failed to create audio engine")
+            throw RealtimeSTTError.recordingNotStarted
         }
 
         // Set audio input device if specified
@@ -447,7 +447,7 @@ final class ElevenLabsRealtimeSTT: NSObject, RealtimeSTTService {
 
         // Prepare output format (16kHz, mono, 16-bit PCM)
         guard let outFormat = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: sampleRate, channels: 1, interleaved: true) else {
-            throw RealtimeSTTError.audioError("Failed to create output format")
+            throw RealtimeSTTError.recordingNotStarted
         }
         outputFormat = outFormat
 

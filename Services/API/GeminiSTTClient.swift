@@ -42,7 +42,7 @@ final class GeminiSTTClient: STTAPIClient {
         ]
 
         guard let url = URL(string: endpoint(for: model)) else {
-            throw STTError.apiError("Invalid Gemini API endpoint URL")
+            throw STTError.apiError(ServiceStatusMessage.requestNotPrepared)
         }
 
         var request = URLRequest(url: url)
@@ -52,7 +52,7 @@ final class GeminiSTTClient: STTAPIClient {
         let body = try JSONSerialization.data(withJSONObject: requestBody)
         // Inline data is limited by the size of the whole request.
         guard body.count <= Self.maxInlineRequestBytes else {
-            throw STTError.apiError("Audio is too large for Gemini (\(body.count / 1_000_000) MB request; limit 20 MB)")
+            throw STTError.apiError(String(format: NSLocalizedString("The audio is too large for Gemini (%d MB; the limit is 20 MB).", comment: "File transcription error"), body.count / 1_000_000))
         }
         request.httpBody = body
         request.timeoutInterval = 60

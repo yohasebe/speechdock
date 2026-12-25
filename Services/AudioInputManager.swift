@@ -221,9 +221,9 @@ enum AudioInputError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .audioUnitNotFound:
-            return "Audio unit not found"
+            return RealtimeSTTError.recordingNotStarted.errorDescription
         case .failedToSetDevice(let status):
-            return "Failed to set audio device (error: \(status))"
+            return String(format: NSLocalizedString("The audio input device could not be used (error %d).", comment: "Audio device error"), status)
         }
     }
 }

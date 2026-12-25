@@ -432,16 +432,13 @@ private class AudioStreamOutput: NSObject, SCStreamOutput {
 enum SystemAudioCaptureError: LocalizedError {
     case noDisplayAvailable
     case applicationNotFound(String)
-    case captureNotSupported
 
     var errorDescription: String? {
         switch self {
         case .noDisplayAvailable:
-            return "No display available for capture"
+            return NSLocalizedString("No display is available for capturing audio.", comment: "Audio capture error")
         case .applicationNotFound(let bundleID):
-            return "Application not found: \(bundleID)"
-        case .captureNotSupported:
-            return "Audio capture is not supported on this system"
+            return String(format: NSLocalizedString("The app to capture audio from is not running: %@", comment: "Audio capture error"), bundleID)
         }
     }
 }
