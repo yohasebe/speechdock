@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Permission to control other apps is shown as optional, like the others, and the menu no longer highlights missing access to other apps or Screen Recording.
-- Without that permission, inserting text explains it once per launch and then leaves the text on the clipboard, and the empty text-to-speech panel says where to allow reading selected text.
+- Without that permission, inserting text explains it once per launch and leaves the text on the clipboard with a notice that it was not pasted, and the empty text-to-speech panel says where to allow reading selected text.
 
 ### Fixed
 - The menu bar icon stays readable on any menu bar colour while recording or speaking: it keeps the menu bar's black or white and shows a red or blue dot.

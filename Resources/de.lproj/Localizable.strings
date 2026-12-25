@@ -523,6 +523,7 @@
 "Some apps only" = "Nur einige Apps";
 "Not requested" = "Noch nicht angefragt";
 "Paste could not be verified. You can paste the copied text manually." = "Das Einfügen konnte nicht bestätigt werden. Sie können den kopierten Text manuell einfügen.";
+"Not pasted, because SpeechDock is not allowed to control this app. You can paste the copied text manually." = "Nicht eingefügt, da SpeechDock diese App nicht steuern darf. Sie können den kopierten Text manuell einfügen.";
 "Permissions..." = "Berechtigungen …";
 "Preparing speech recognition..." = "Spracherkennung wird vorbereitet …";
 "Recording %@ — click or %@ to stop" = "Aufnahme %@ — klicken oder %@ zum Stoppen";

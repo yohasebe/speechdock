@@ -544,6 +544,7 @@
 "Maximum 100 MB · No duration limit" = "最大100 MB・長さの上限なし";
 "No speech could be recognized." = "音声を認識できませんでした。";
 "Paste could not be verified. You can paste the copied text manually." = "貼り付けを確認できませんでした。コピー済みのテキストを手動で貼り付けられます。";
+"Not pasted, because SpeechDock is not allowed to control this app. You can paste the copied text manually." = "このアプリを制御する許可がないため、貼り付けていません。コピーしたテキストを手動で貼り付けられます。";
 "Preparing speech recognition..." = "音声認識を準備中…";
 "Recording %@ — click or %@ to stop" = "録音中 %@ — クリックまたは%@で停止";
 "Select the language you will speak. macOS recognition uses this language." = "話す言語を選択してください。macOSの音声認識にはこの言語を使います。";

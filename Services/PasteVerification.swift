@@ -49,7 +49,8 @@ final class ClipboardNotice {
     private var panel: NSPanel?
     private var dismissTask: Task<Void, Never>?
 
-    func showCopied() {
+    /// `wasPasted` is false when the text was not sent because access is missing.
+    func showCopied(wasPasted: Bool = true) {
         dismissTask?.cancel()
         panel?.orderOut(nil)
         let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 400, height: 70),
@@ -57,7 +58,10 @@ final class ClipboardNotice {
         panel.title = NSLocalizedString("Copied to Clipboard", comment: "Unverified paste status")
         panel.level = .floating
         panel.isReleasedWhenClosed = false
-        let label = NSTextField(wrappingLabelWithString: NSLocalizedString("Paste could not be verified. You can paste the copied text manually.", comment: "Unverified paste guidance"))
+        let message = wasPasted
+            ? NSLocalizedString("Paste could not be verified. You can paste the copied text manually.", comment: "Unverified paste guidance")
+            : NSLocalizedString("Not pasted, because SpeechDock is not allowed to control this app. You can paste the copied text manually.", comment: "Paste without permission guidance")
+        let label = NSTextField(wrappingLabelWithString: message)
         label.frame = NSRect(x: 16, y: 12, width: 368, height: 46)
         panel.contentView?.addSubview(label)
         panel.center()

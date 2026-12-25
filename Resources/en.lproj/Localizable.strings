@@ -544,6 +544,7 @@
 "Maximum 100 MB · No duration limit" = "Maximum 100 MB · No duration limit";
 "No speech could be recognized." = "No speech could be recognized.";
 "Paste could not be verified. You can paste the copied text manually." = "Paste could not be verified. You can paste the copied text manually.";
+"Not pasted, because SpeechDock is not allowed to control this app. You can paste the copied text manually." = "Not pasted, because SpeechDock is not allowed to control this app. You can paste the copied text manually.";
 "Preparing speech recognition..." = "Preparing speech recognition...";
 "Recording %@ — click or %@ to stop" = "Recording %@ — click or %@ to stop";
 "Select the language you will speak. macOS recognition uses this language." = "Select the language you will speak. macOS recognition uses this language.";
