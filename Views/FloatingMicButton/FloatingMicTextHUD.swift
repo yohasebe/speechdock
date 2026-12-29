@@ -315,7 +315,6 @@ final class FloatingMicTextHUD {
 struct FloatingMicTextHUDView: View {
     let manager: FloatingMicTextHUD
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     /// When non-nil the HUD shows this error instead of transcription text
     var errorMessage: String?
     @State private var text: String = ""
@@ -348,10 +347,9 @@ struct FloatingMicTextHUDView: View {
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color.black.opacity(reduceTransparency ? 1 : 0.85))
+            RoundedRectangle(cornerRadius: 12).fill(Palette.card)
         )
-        .shadow(color: .black.opacity(0.3), radius: 10, x: 0, y: 5)
+        .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.line) }
         .contentShape(Rectangle())
         .gesture(
             DragGesture(minimumDistance: 3)
@@ -381,17 +379,16 @@ struct FloatingMicTextHUDView: View {
             HStack(spacing: 6) {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .font(.system(size: 12))
-                    .foregroundColor(.orange)
+                    .foregroundStyle(Palette.recording)
                 Text("Transcription failed")
                     .font(.system(size: 12, weight: .medium))
-                    .foregroundColor(.white.opacity(0.8))
+                    .foregroundStyle(.secondary)
                 Spacer()
             }
 
             ScrollView(.vertical, showsIndicators: false) {
                 Text(message)
                     .font(.system(size: fontSize))
-                    .foregroundColor(.white.opacity(0.9))
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .textSelection(.enabled)
@@ -404,30 +401,32 @@ struct FloatingMicTextHUDView: View {
         VStack(alignment: .leading, spacing: 8) {
             // Header with recording indicator and stop shortcut
             HStack(spacing: 6) {
-                Circle()
-                    .fill(AppState.shared.isRecording ? Color.red : Color.orange)
-                    .frame(width: 8, height: 8)
-                Text(AppState.shared.isRecording ? NSLocalizedString("Recording...", comment: "Quick microphone state") : NSLocalizedString("Preparing speech recognition...", comment: "Quick microphone state"))
-                    .font(.system(size: 12))
-                    .foregroundColor(.white.opacity(0.8))
-                Text(String(format: NSLocalizedString("%@ to stop", comment: "Stop shortcut"), shortcutString))
-                    .font(.system(size: 12))
-                    .foregroundColor(.white.opacity(0.8))
+                if AppState.shared.isRecording {
+                    RecordingWaveform(barCount: 18)
+                } else {
+                    ProgressView().controlSize(.small)
+                    Text(AppState.shared.transcriptionState == .preparing ? "Preparing speech recognition..." : "Pasting...")
+                        .foregroundStyle(.secondary)
+                }
                 Spacer()
+                if AppState.shared.isRecordingActive {
+                    KeyCap(keys: shortcutString)
+                    Text("Stop").foregroundStyle(.secondary)
+                }
             }
+            .font(.system(size: 12))
 
             // Scrollable transcription text area
             if text.isEmpty {
                 Text(AppState.shared.recordingPreparationMessage ?? NSLocalizedString("Listening...", comment: "Quick microphone state"))
                     .font(.system(size: fontSize))
-                    .foregroundColor(.white.opacity(0.8))
+                    .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 ScrollViewReader { proxy in
                     ScrollView(.vertical, showsIndicators: false) {
                         Text(text)
                             .font(.system(size: fontSize, weight: .medium))
-                            .foregroundColor(.white.opacity(0.9))
                             .multilineTextAlignment(.leading)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .id("hudText")

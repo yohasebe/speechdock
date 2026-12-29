@@ -1,31 +1,9 @@
-/* Localizable.strings - English */
-
 /* ===== Menu Bar ===== */
 "Recording" = "Recording";
-"Processing" = "Processing";
-"Speaking" = "Speaking";
-"Speech-to-Text" = "Speech-to-Text";
-"Text-to-Speech" = "Text-to-Speech";
-"Microphone access required" = "Microphone access required";
-"Accessibility access required" = "Accessibility access required";
 "Stop" = "Stop";
 "Transcription" = "Transcription";
-"Subtitle Mode" = "Subtitle Mode";
-"On" = "On";
-"Off" = "Off";
-"Floating Mic Button" = "Floating Mic Button";
 "Transcribe Audio File..." = "Transcribe Audio File...";
 "Provider" = "Provider";
-"Provider:" = "Provider:";
-"Language:" = "Language:";
-"Input:" = "Input:";
-"Output:" = "Output:";
-"Model:" = "Model:";
-"Voice:" = "Voice:";
-"Speed:" = "Speed:";
-"Text to Speech" = "Text to Speech";
-"OCR Region to TTS" = "OCR Region to TTS";
-"Help & Documentation" = "Help & Documentation";
 "About SpeechDock" = "About SpeechDock";
 "Settings..." = "Settings...";
 "Quit SpeechDock" = "Quit SpeechDock";
@@ -35,28 +13,16 @@
 "System Audio" = "System Audio";
 "App Audio" = "App Audio";
 "App" = "App";
-"No microphones detected" = "No microphones detected";
-"No apps detected" = "No apps detected";
 "Recent" = "Recent";
 "Refresh Apps" = "Refresh Apps";
 "System Default" = "System Default";
-"No output devices detected" = "No output devices detected";
 
 /* ===== STT Panel ===== */
 "Starting..." = "Starting...";
 "Recording..." = "Recording...";
-"Transcribing File..." = "Transcribing File...";
-"Processing..." = "Processing...";
-"Error" = "Error";
 "Listening..." = "Listening...";
 "Transcribing..." = "Transcribing...";
-"Subtitle" = "Subtitle";
 "Panel" = "Panel";
-"Target:" = "Target:";
-"None" = "None";
-"Paste Target:" = "Paste Target:";
-"No window selected" = "No window selected";
-"Use arrow keys to preview" = "Use arrow keys to preview";
 "No Preview" = "No Preview";
 "Paste" = "Paste";
 "Record" = "Record";
@@ -64,14 +30,9 @@
 "Copy" = "Copy";
 "Copied!" = "Copied!";
 "Cancel" = "Cancel";
-"Press keys..." = "Press keys...";
 
 /* STT Panel - Placeholder */
-"Press Record (%@) to start transcription" = "Press Record (%@) to start transcription";
-"Or drop an audio file here" = "Or drop an audio file here";
-"Switch to OpenAI, Gemini, ElevenLabs, or Grok for file transcription" = "Switch to OpenAI, Gemini, ElevenLabs, or Grok for file transcription";
 "Transcribing file..." = "Transcribing file...";
-"Drop audio file to transcribe" = "Drop audio file to transcribe";
 
 /* STT Panel - Save Panel */
 "Save Transcription" = "Save Transcription";
@@ -81,42 +42,22 @@
 "File Transcription" = "File Transcription";
 
 /* ===== TTS Panel ===== */
-"Text-to-Speech" = "Text-to-Speech";
-"Speaking..." = "Speaking...";
-"Paused" = "Paused";
 "Generating audio..." = "Generating audio...";
-"Type text here, or:" = "Type text here, or:";
-"OCR" = "OCR";
 "Speak" = "Speak";
 "Save Audio" = "Save Audio";
 "Pause" = "Pause";
 "Resume" = "Resume";
-"Playback Speed" = "Playback Speed";
-
-/* TTS Panel - Placeholder */
-"• Select text elsewhere and press %@" = "• Select text elsewhere and press %@";
-"• Use OCR (%@) to capture screen text" = "• Use OCR (%@) to capture screen text";
 
 /* ===== Subtitle Overlay ===== */
-"(%@ to stop)" = "(%@ to stop)";
 "Loading..." = "Loading...";
 "No languages available" = "No languages available";
 
 /* ===== Translation Controls ===== */
 "Translate" = "Translate";
-"Original" = "Original";
-"Translating..." = "Translating...";
-"Select..." = "Select...";
 "Download Languages..." = "Download Languages...";
 "Refresh Status" = "Refresh Status";
 "Select a target language" = "Select a target language";
 "Translate to %@" = "Translate to %@";
-"Revert to original text" = "Revert to original text";
-"Cancel translation" = "Cancel translation";
-"Target language: %@" = "Target language: %@";
-"Cannot change during translation" = "Cannot change during translation";
-"Translation provider: %@" = "Translation provider: %@";
-"Translation model: %@" = "Translation model: %@";
 
 /* Translation - Language Pack Alerts */
 "Language Pack Required" = "Language Pack Required";
@@ -136,31 +77,7 @@
 "About" = "About";
 
 /* Settings - Section Headers */
-"Provider & Model" = "Provider & Model";
 "Audio Input" = "Audio Input";
-"Recording & Panel" = "Recording & Panel";
-"Provider & Voice" = "Provider & Voice";
-"Playback" = "Playback";
-"Language & Output" = "Language & Output";
-"Panel Translation" = "Panel Translation";
-"Subtitle Translation" = "Subtitle Translation";
-"Translation provider and model used by the Translate button in the STT and TTS panels." = "Translation provider and model used by the Translate button in the STT and TTS panels.";
-"Real-time translation for subtitle mode (STT). Active only when subtitle mode is enabled." = "Real-time translation for subtitle mode (STT). Active only when subtitle mode is enabled.";
-"Panel Appearance" = "Panel Appearance";
-
-/* Settings - General - STT */
-"STT Provider" = "STT Provider";
-"TTS Provider" = "TTS Provider";
-"Set API keys in the API Keys tab to enable more providers" = "Set API keys in the API Keys tab to enable more providers";
-"Set API keys in the API Keys section to enable more providers" = "Set API keys in the API Keys section to enable more providers";
-
-/* Settings - STT Provider Descriptions */
-"Apple Speech (offline, realtime, no time limit)" = "Apple Speech (offline, realtime, no time limit)";
-"Apple Speech (offline, fast)" = "Apple Speech (offline, fast)";
-"OpenAI Realtime API (high quality)" = "OpenAI Realtime API (high quality)";
-"Gemini Live API (multimodal)" = "Gemini Live API (multimodal)";
-"ElevenLabs Scribe (low latency)" = "ElevenLabs Scribe (low latency)";
-"Grok Voice Agent (low latency)" = "Grok Voice Agent (low latency)";
 
 /* File Transcription Descriptions */
 "OpenAI API (max 25MB)" = "OpenAI API (max 25MB)";
@@ -168,176 +85,60 @@
 "Gemini API (max 14MB)" = "Gemini API (max 14MB)";
 "Scribe v3 (max 25MB, ~2h audio)" = "Scribe v3 (max 25MB, ~2h audio)";
 "Realtime only" = "Realtime only";
-"Apple Speech (offline, max 500MB)" = "Apple Speech (offline, max 500MB)";
-
-/* Settings - TTS Provider Descriptions */
-"Local (offline, fast)" = "Local (offline, fast)";
-"OpenAI TTS (high quality)" = "OpenAI TTS (high quality)";
-"Gemini TTS (multilingual)" = "Gemini TTS (multilingual)";
-"ElevenLabs (natural voices)" = "ElevenLabs (natural voices)";
-"Grok TTS (5 voices)" = "Grok TTS (5 voices)";
 
 /* Settings - Translation Provider Descriptions */
-"On-device, no API key" = "On-device, no API key";
 "Requires macOS 26+" = "Requires macOS 26+";
-"Gemini 3 Flash (default), high quality" = "Gemini 3 Flash (default), high quality";
-"Grok 3 Fast, high quality" = "Grok 3 Fast, high quality";
 "Language" = "Language";
 "Model" = "Model";
 "Voice" = "Voice";
 "Speed" = "Speed";
-"Audio Source" = "Audio Source";
 
-/* Settings - General - STT Language Help */
-"Auto uses system locale. Select a specific language for better accuracy." = "Auto uses system locale. Select a specific language for better accuracy.";
-"Auto detects the language. Specifying a language can improve accuracy." = "Auto detects the language. Specifying a language can improve accuracy.";
-"Auto detects the language. Note: Portuguese is not supported." = "Auto detects the language. Note: Portuguese is not supported.";
-
-/* Settings - General - Audio Source */
 /* Settings - Audio Source Descriptions */
 "Record from microphone" = "Record from microphone";
 "Capture all system audio output" = "Capture all system audio output";
 "Capture audio from a specific app" = "Capture audio from a specific app";
 
-"System Audio requires Screen Recording permission." = "System Audio requires Screen Recording permission.";
-"App-specific audio capture is available in the menu bar and STT panel." = "App-specific audio capture is available in the menu bar and STT panel.";
-"Select the microphone device for speech recognition." = "Select the microphone device for speech recognition.";
 "Audio Output" = "Audio Output";
-"Select the audio output device for speech playback." = "Select the audio output device for speech playback.";
-
-/* Settings - General - VAD */
-"Auto-Stop Settings" = "Auto-Stop Settings";
-"Min. recording time" = "Min. recording time";
-"Silence duration" = "Silence duration";
-"Recording must reach this duration before auto-stop activates." = "Recording must reach this duration before auto-stop activates.";
-"Duration of silence required to trigger auto-stop." = "Duration of silence required to trigger auto-stop.";
-"Reset to Defaults" = "Reset to Defaults";
-
-/* Settings - General - STT Panel Behavior */
-"Panel Behavior" = "Panel Behavior";
-"Auto-start recording" = "Auto-start recording";
-"When enabled, recording starts automatically when the STT panel opens." = "When enabled, recording starts automatically when the STT panel opens.";
-"Close panel after paste" = "Close panel after paste";
-"When enabled, the STT panel closes automatically after pasting text." = "When enabled, the STT panel closes automatically after pasting text.";
-
-/* Settings - General - TTS Panel Behavior */
-"Auto-speak on panel open" = "Auto-speak on panel open";
-"When enabled, TTS starts speaking automatically when the panel opens with text." = "When enabled, TTS starts speaking automatically when the panel opens with text.";
 
 /* Settings - General - TTS Speed */
-"Slow" = "Slow";
-"Fast" = "Fast";
-"Reset" = "Reset";
-"Adjust playback speed (0.25x–4.0x)" = "Adjust playback speed (0.25x–4.0x)";
-"Gemini uses prompt-based pacing (approximate adjustment)" = "Gemini uses prompt-based pacing (approximate adjustment)";
-"Adjust playback speed (actual range: 0.7x–1.2x)" = "Adjust playback speed (actual range: 0.7x–1.2x)";
-"Adjust playback speed" = "Adjust playback speed";
 "macOS built-in speech recognition" = "macOS built-in speech recognition";
 "macOS built-in TTS" = "macOS built-in TTS";
-"Use the playback controls to change speed. Saved audio retains the original pace." = "Use the playback controls to change speed. Saved audio retains the original pace.";
-"Speed changes playback only. Saved audio retains the original pace." = "Speed changes playback only. Saved audio retains the original pace.";
-"Speed control not available. Wrap text with <slow> or <fast> for pacing effects." = "Speed control not available. Wrap text with <slow> or <fast> for pacing effects.";
-"Change speed using the playback controls" = "Change speed using the playback controls";
-"Adjust local playback speed (0.5x–2.0x); saved audio stays at 1.0x" = "Adjust local playback speed (0.5x–2.0x); saved audio stays at 1.0x";
-"Grok TTS does not support speed control" = "Grok TTS does not support speed control";
 "Drag to select OCR region" = "Drag to select OCR region";
 "Press ESC to cancel" = "Press ESC to cancel";
-"Gemini uses natural language pace control (approximate)." = "Gemini uses natural language pace control (approximate).";
-"ElevenLabs has limited speed range (0.7x-1.2x mapped)." = "ElevenLabs has limited speed range (0.7x-1.2x mapped).";
-"Grok Voice Agent does not support speed control." = "Grok Voice Agent does not support speed control.";
-"Grok Voice Agent does not support speed control" = "Grok Voice Agent does not support speed control";
-
-/* Settings - General - TTS Language */
-"Specifies the output language for speech synthesis." = "Specifies the output language for speech synthesis.";
 
 /* Settings - General - Translation */
 "Translation" = "Translation";
 
 /* Settings - General - Appearance */
 "Appearance" = "Appearance";
-"Text Font Size" = "Text Font Size";
-"Font size for text in STT and TTS panels." = "Font size for text in STT and TTS panels.";
-"Panel Style" = "Panel Style";
 "Floating" = "Floating";
 "Standard Window" = "Standard Window";
-"Floating: Always-on-top borderless panels. Standard Window: Regular windows with title bar. Only one panel (STT or TTS) can be open at a time." = "Floating: Always-on-top borderless panels. Standard Window: Regular windows with title bar. Only one panel (STT or TTS) can be open at a time.";
 
 /* Settings - General - Subtitle Mode */
-"Enable Subtitle Mode" = "Enable Subtitle Mode";
-"Display real-time transcription as subtitles during recording." = "Display real-time transcription as subtitles during recording.";
 "Position" = "Position";
-"Font Size" = "Font Size";
 "Text Opacity" = "Text Opacity";
 "Background Opacity" = "Background Opacity";
-"Max Lines" = "Max Lines";
-"%lld lines" = "%lld lines";
-"Hide STT Panel when active" = "Hide STT Panel when active";
-"Temporarily hide the STT panel when subtitle mode is active." = "Temporarily hide the STT panel when subtitle mode is active.";
-
-/* Settings - General - Subtitle Translation */
-"Real-Time Translation" = "Real-Time Translation";
-"Enable Real-Time Translation" = "Enable Real-Time Translation";
-"Translate subtitles to target language in real-time." = "Translate subtitles to target language in real-time.";
-"Requires macOS 26+ for on-device translation, or set up API keys." = "Requires macOS 26+ for on-device translation, or set up API keys.";
-"Target Language" = "Target Language";
-"Only languages with installed language packs are shown. Install more in System Settings > General > Language & Region > Translation Languages." = "Only languages with installed language packs are shown. Install more in System Settings > General > Language & Region > Translation Languages.";
-"Show Original Text" = "Show Original Text";
-"Display original text above the translation." = "Display original text above the translation.";
-
-/* Subtitle translation provider descriptions */
-"Fast on-device translation. Requires macOS 26+." = "Fast on-device translation. Requires macOS 26+.";
-"OpenAI translation (100+ languages). Higher latency." = "OpenAI translation (100+ languages). Higher latency.";
-"Gemini translation (100+ languages). Higher latency." = "Gemini translation (100+ languages). Higher latency.";
-"Grok translation (100+ languages). Higher latency." = "Grok translation (100+ languages). Higher latency.";
-
-/* Settings - General - Startup */
-"Startup" = "Startup";
-"Launch at Login" = "Launch at Login";
-"SpeechDock will start automatically when you log in" = "SpeechDock will start automatically when you log in";
-"Launch at login requires macOS 13 or later" = "Launch at login requires macOS 13 or later";
 
 /* ===== Settings - Shortcuts ===== */
-"Global Hotkeys" = "Global Hotkeys";
-"Toggle STT Panel" = "Toggle STT Panel";
-"Toggle TTS Panel" = "Toggle TTS Panel";
-"Toggle Subtitle Mode" = "Toggle Subtitle Mode";
 "Show Shortcuts" = "Show Shortcuts";
-"Quick Transcription" = "Quick Transcription";
-"Click on a shortcut and press a new key combination to change it. Shortcuts must include at least one modifier key (⌘, ⌥, ⌃, or ⇧)." = "Click on a shortcut and press a new key combination to change it. Shortcuts must include at least one modifier key (⌘, ⌥, ⌃, or ⇧).";
-"STT Panel Shortcuts" = "STT Panel Shortcuts";
-"Shortcuts available when the STT transcription panel is open." = "Shortcuts available when the STT transcription panel is open.";
-"TTS Panel Shortcuts" = "TTS Panel Shortcuts";
-"Shortcuts available when the TTS panel is open. STT and TTS panels are mutually exclusive, so they can share the same shortcuts." = "Shortcuts available when the TTS panel is open. STT and TTS panels are mutually exclusive, so they can share the same shortcuts.";
-"Common Shortcuts" = "Common Shortcuts";
-"Shortcuts available in both STT and TTS panels." = "Shortcuts available in both STT and TTS panels.";
 "Press shortcut..." = "Press shortcut...";
-"Reset Global Hotkeys" = "Reset Global Hotkeys";
-"Reset Panel Shortcuts" = "Reset Panel Shortcuts";
 "Reset to default" = "Reset to default";
 
 /* Settings - Shortcuts - Action Names */
 "Stop Recording" = "Stop Recording";
-"Select Target" = "Select Target";
+"Select Target" = "Choose Paste Destination";
 "Stop Speaking" = "Stop Speaking";
 "Close" = "Close";
-"Increase Font Size" = "Increase Font Size";
-"Decrease Font Size" = "Decrease Font Size";
-"Reset Font Size" = "Reset Font Size";
+"Increase Font Size" = "Larger Text";
+"Decrease Font Size" = "Smaller Text";
+"Reset Font Size" = "Default Text Size";
 
 /* ===== Settings - Text Replacement ===== */
 "URLs" = "URLs";
 "Email Addresses" = "Email Addresses";
 "File Paths" = "File Paths";
-"Built-in Patterns" = "Built-in Patterns";
-"Automatically replace common patterns like URLs and emails." = "Automatically replace common patterns like URLs and emails.";
-"Custom Rules" = "Custom Rules";
-"%lld rules" = "%lld rules";
-"No custom rules" = "No custom rules";
-"Add rules for specific text replacements." = "Add rules for specific text replacements.";
-"Add Rule" = "Add Rule";
 "Find" = "Find";
 "Replace With" = "Replace With";
-"Replace" = "Replace";
 "Replacement" = "Replacement";
 "Add" = "Add";
 "Import..." = "Import...";
@@ -350,48 +151,24 @@
 
 /* ===== Settings - API Keys ===== */
 "API Key" = "API Key";
-"Validating..." = "Validating...";
-"Save to Keychain" = "Save to Keychain";
-"Save Reference" = "Save Reference";
-"Remove" = "Remove";
-"From Environment" = "From Environment";
-"From Keychain" = "From Keychain";
 "Not Set" = "Not Set";
-"Valid ✓ Saved!" = "Valid ✓ Saved!";
 "Could not verify (saved anyway)" = "Could not verify (saved anyway)";
-"Removed" = "Removed";
 
 /* ===== About View ===== */
-"Version %@ (%@)" = "Version %@ (%@)";
-"Speech-to-Text and Text-to-Speech\nfor macOS" = "Speech-to-Text and Text-to-Speech\nfor macOS";
-"Created by" = "Created by";
-"GitHub Repository" = "GitHub Repository";
 "Documentation" = "Documentation";
 "Check for Updates..." = "Check for Updates...";
 
 /* ===== Shortcut HUD ===== */
 "Keyboard Shortcuts" = "Keyboard Shortcuts";
-"Press ESC or %@ to dismiss" = "Press ESC or %@ to dismiss";
 "STT Panel" = "STT Panel";
 "TTS Panel" = "TTS Panel";
 "Common" = "Common";
 "Click to execute" = "Click to execute";
 
-/* ===== Floating Mic Button / Quick Input ===== */
-"Click or %@ to start dictation" = "Click or %@ to start dictation";
-
 /* ===== AppDelegate - Permission Alert ===== */
-"Permissions Required" = "Permissions Required";
-"SpeechDock needs the following permissions to work properly:" = "SpeechDock needs the following permissions to work properly:";
-"For speech recognition" = "For speech recognition";
-"For global keyboard shortcuts and text insertion" = "For global keyboard shortcuts and text insertion";
-"For window thumbnails in target selection" = "For window thumbnails in target selection";
 "Accessibility" = "Accessibility";
 "System & App Protection Override" = "System & App Protection Override";
 "Screen Recording" = "Screen Recording";
-"Click \"Open Settings & Quit\" to open System Settings. SpeechDock will quit so you can grant permissions without interruption. After granting them, relaunch SpeechDock." = "Click \"Open Settings & Quit\" to open System Settings. SpeechDock will quit so you can grant permissions without interruption. After granting them, relaunch SpeechDock.";
-"Open Settings & Quit" = "Open Settings & Quit";
-"Later" = "Later";
 
 /* AppDelegate - Duplicate Instance */
 "SpeechDock is already running" = "SpeechDock is already running";
@@ -401,7 +178,6 @@
 /* ===== AppState ===== */
 "Select Audio File" = "Select Audio File";
 "Choose a location to save the audio file" = "Choose a location to save the audio file";
-"Choose an audio file to transcribe" = "Choose an audio file to transcribe";
 
 /* ===== FloatingWindowManager ===== */
 "Paste Destination Unavailable" = "Paste Destination Unavailable";
@@ -409,23 +185,11 @@
 "The window \"%@\" has been closed. Please select another destination." = "The window \"%@\" has been closed. Please select another destination.";
 
 /* ===== Spell Check ===== */
-"✓ No spelling errors" = "✓ No spelling errors";
-"No spelling errors" = "No spelling errors";
 "Spell Check Complete" = "Spell Check Complete";
 "No spelling errors found." = "No spelling errors found.";
-"Spell Check" = "Spell Check";
 "Clear Text" = "Clear Text";
-"Press Original to edit" = "Press Original to edit";
 
 /* ===== Tool Tips ===== */
-"Decrease Font Size (%@)" = "Decrease Font Size (%@)";
-"Reset Font Size (%@)" = "Reset Font Size (%@)";
-"Increase Font Size (%@)" = "Increase Font Size (%@)";
-"Close (⌘W)" = "Close (⌘W)";
-"Subtitle Mode: On (⌃⌥S)" = "Subtitle Mode: On (⌃⌥S)";
-"Subtitle Mode: Off (⌃⌥S)" = "Subtitle Mode: Off (⌃⌥S)";
-"Capture text with OCR (%@)" = "Capture text with OCR (%@)";
-"Refresh voice list" = "Refresh voice list";
 "Refresh voice list from API" = "Refresh voice list from API";
 "Hide controls" = "Hide controls";
 "Show controls" = "Show controls";
@@ -433,8 +197,6 @@
 "Enable translation" = "Enable translation";
 "Disable translation" = "Disable translation";
 "Translation provider" = "Translation provider";
-"Click to adjust playback speed" = "Click to adjust playback speed";
-"Click to set playback speed" = "Click to set playback speed";
 
 /* ===== File Transcription Errors ===== */
 "Audio file not found" = "Audio file not found";
@@ -453,26 +215,14 @@
 
 /* ===== Transcription History ===== */
 "Transcription History" = "Transcription History";
-"No history" = "No history";
-"Clear History" = "Clear History";
 
 /* ===== TTS File Drop ===== */
-"Drop text file to load" = "Drop text file to load";
-"Unsupported File" = "Unsupported File";
-"Only text files are supported: .txt, .md, .text, .rtf" = "Only text files are supported: .txt, .md, .text, .rtf";
-"File Too Large" = "File Too Large";
 "Maximum file size is 1MB." = "Maximum file size is 1MB.";
 
 /* ===== Target App Unavailable ===== */
 "The target application" = "The target application";
 "Target App Unavailable" = "Target App Unavailable";
 "'%@' is no longer running. The transcribed text has been saved to your clipboard. You can paste it manually with ⌘V." = "'%@' is no longer running. The transcribed text has been saved to your clipboard. You can paste it manually with ⌘V.";
-"Paste Failed" = "Paste Failed";
-"Could not paste the text automatically. The transcribed text has been saved to your clipboard. You can paste it manually with ⌘V." = "Could not paste the text automatically. The transcribed text has been saved to your clipboard. You can paste it manually with ⌘V.";
-"• Drop a text file (.txt, .md)" = "• Drop a text file (.txt, .md)";
-"Or drop a text file here" = "Or drop a text file here";
-"Not a Text File" = "Not a Text File";
-"This file appears to be a binary file, not a text file." = "This file appears to be a binary file, not a text file.";
 
 /* ===== Donation ===== */
 "Thank you for using SpeechDock" = "Thank you for using SpeechDock";
@@ -488,7 +238,6 @@
 "── Premium ──" = "── Premium ──";
 "── Enhanced ──" = "── Enhanced ──";
 "── Standard ──" = "── Standard ──";
-"N/A" = "N/A";
 
 "Supported text files: %@" = "Supported text files: %@";
 "The file could not be read as text. Save plain text as UTF-8, or use a valid RTF file." = "The file could not be read as text. Save plain text as UTF-8, or use a valid RTF file.";
@@ -525,16 +274,6 @@
 "macOS translation requires macOS 26 or later. Choose another provider." = "macOS translation requires macOS 26 or later. Choose another provider.";
 "Language not supported" = "Language not supported";
 
-"Allow only the features you need. Text to speech works without microphone access." = "Allow only the features you need. Text to speech works without microphone access.";
-
-"For inserting text into other apps and reading selected text" = "For inserting text into other apps and reading selected text";
-"Open Settings" = "Open Settings";
-"• Select text elsewhere and press %@ (allow it in Permissions... in the menu)" = "• Select text elsewhere and press %@ (allow it in Permissions... in the menu)";
-
-"For OCR, system/app audio capture and window thumbnails" = "For OCR, system/app audio capture and window thumbnails";
-
-"If Screen Recording is enabled in System Settings but still unavailable here, restart SpeechDock." = "If Screen Recording is enabled in System Settings but still unavailable here, restart SpeechDock.";
-
 "Microphone access is needed to record speech. You can still use text to speech without it." = "Microphone access is needed to record speech. You can still use text to speech without it.";
 
 "Screen Recording access is needed to capture system or app audio." = "Screen Recording access is needed to capture system or app audio.";
@@ -554,10 +293,6 @@
 "Not granted" = "Not granted";
 "Some apps only" = "Some apps only";
 
-"Allow" = "Allow";
-"Permissions..." = "Permissions...";
-"Continue" = "Continue";
-
 /* Interface and permission guidance */
 "Also used by: %@" = "Also used by: %@";
 "Click or %@ to dictate; drag to move" = "Click or %@ to dictate; drag to move";
@@ -572,20 +307,15 @@
 "Not pasted, because SpeechDock is not allowed to control this app. You can paste the copied text manually." = "Not pasted, because SpeechDock is not allowed to control this app. You can paste the copied text manually.";
 "Preparing speech recognition..." = "Preparing speech recognition...";
 "Recording %@ — click or %@ to stop" = "Recording %@ — click or %@ to stop";
-"Select the language you will speak. macOS recognition uses this language." = "Select the language you will speak. macOS recognition uses this language.";
 "Shortcut conflicts" = "Shortcut conflicts";
 "Shortcut could not be registered (error %d). Choose another combination." = "Shortcut could not be registered (error %d). Choose another combination.";
 "SpeechDock Settings" = "SpeechDock Settings";
 "Close subtitles" = "Close subtitles";
 "Stopped" = "Stopped";
-"%@ to stop" = "%@ to stop";
 "No limit" = "No limit";
 "~10 min" = "~10 min";
 "~2 hours" = "~2 hours";
 "On-device speech recognition (macOS 26+)" = "On-device speech recognition (macOS 26+)";
-
-/* Translation row */
-"Translation:" = "Translation:";
 
 /* API keys: 1Password references */
 "1Password CLI (op) was not found" = "1Password CLI (op) was not found";
@@ -596,18 +326,6 @@
 "1Password reference could not be read" = "1Password reference could not be read";
 "%@ API key: %@" = "%@ API key: %@";
 "%@ API key not found" = "%@ API key not found";
-"About API Keys" = "About API Keys";
-"Each field takes the key itself or a 1Password reference (op://vault/item/field). A reference is read with the 1Password CLI (op) when Settings opens or a key is first needed; only the reference is stored in the keychain." = "Each field takes the key itself or a 1Password reference (op://vault/item/field). A reference is read with the 1Password CLI (op) when Settings opens or a key is first needed; only the reference is stored in the keychain.";
-"SpeechDock works without API keys using macOS built-in STT/TTS. Cloud providers below are optional and offer additional voices, models, and languages." = "SpeechDock works without API keys using macOS built-in STT/TTS. Cloud providers below are optional and offer additional voices, models, and languages.";
-"Enables STT (GPT Realtime Whisper, GPT Live Transcribe, GPT Transcribe), TTS (GPT Audio 1.5), and translation. Optional — macOS built-in works without this." = "Enables STT (GPT Realtime Whisper, GPT Live Transcribe, GPT Transcribe), TTS (GPT Audio 1.5), and translation. Optional — macOS built-in works without this.";
-"Enables STT (Gemini Live, Gemini 3.8 Flash), TTS (Gemini 3.8 Flash / Flash-Lite TTS), and translation. Optional — macOS built-in works without this." = "Enables STT (Gemini Live, Gemini 3.8 Flash), TTS (Gemini 3.8 Flash / Flash-Lite TTS), and translation. Optional — macOS built-in works without this.";
-"Enables STT (Scribe v3) and TTS (Eleven v3). Optional — macOS built-in works without this." = "Enables STT (Scribe v3) and TTS (Eleven v3). Optional — macOS built-in works without this.";
-"Enables STT (Grok STT), TTS (Grok TTS), and translation. Optional — macOS built-in works without this." = "Enables STT (Grok STT), TTS (Grok TTS), and translation. Optional — macOS built-in works without this.";
-"Reload from 1Password" = "Reload from 1Password";
-"From Environment (%@, older name)" = "From Environment (%@, older name)";
-"From Environment (%@)" = "From Environment (%@)";
-"1Password reference: read" = "1Password reference: read";
-"1Password reference: read when first used" = "1Password reference: read when first used";
 "Use the form op://vault/item/field" = "Use the form op://vault/item/field";
 "1Password CLI (op) could not be verified" = "1Password CLI (op) could not be verified";
 "The audio input changed, so recording stopped. Start recording again." = "The audio input changed, so recording stopped. Start recording again.";
@@ -619,22 +337,150 @@
 "On-device, ~18 languages" = "On-device, ~18 languages";
 "100+ languages, high quality" = "100+ languages, high quality";
 "Apple Speech (offline, max 100MB)" = "Apple Speech (offline, max 100MB)";
-"Shows HUD while recording" = "Shows HUD while recording";
-"Pastes text when done" = "Pastes text when done";
-"Hide Mic Button" = "Hide Mic Button";
 "Transcription failed" = "Transcription failed";
-"Reference" = "Reference";
 "Unsupported file format: .%@\n\nSupported formats: %@" = "Unsupported file format: .%@\n\nSupported formats: %@";
 "Save Failed" = "Save Failed";
-"Screen Recording permission required" = "Screen Recording permission required";
 "SpeechDock Permissions" = "SpeechDock Permissions";
-"Optional" = "Optional";
-"The provider and target language apply to both the panel Translate button and subtitle translation. The model applies to the panel; subtitles use the provider's default model for speed." = "The provider and target language apply to both the panel Translate button and subtitle translation. The model applies to the panel; subtitles use the provider's default model for speed.";
 "Enter at least %d characters to translate" = "Enter at least %d characters to translate";
-"STT language is the same as translation target" = "STT language is the same as translation target";
-"Show Key" = "Show Key";
-"Hide Key" = "Hide Key";
+"The spoken language is already the target language" = "The spoken language is already the target language";
 "Invalid API key" = "Invalid API key";
 "Speech stopped because the audio output changed." = "Speech stopped because the audio output changed.";
 "Part of the text was left out because the voice did not read it as written." = "Part of the text was left out because the voice did not read it as written.";
 "The voice did not read the text as written. Please try again." = "The voice did not read the text as written. Please try again.";
+
+/* ===== Menu ===== */
+"Allow Microphone Access..." = "Allow Microphone Access...";
+"Record with Floating Mic" = "Record with Floating Mic";
+"Show Floating Mic" = "Show Floating Mic";
+"Speak Selected Text" = "Speak Selected Text";
+"Speak Text on Screen..." = "Speak Text on Screen...";
+"Subtitles" = "Subtitles";
+
+/* ===== Speech panels ===== */
+"Speech" = "Speech";
+"Sound of This Mac" = "Sound of This Mac";
+"More" = "More";
+"Text Size" = "Text Size";
+"Larger" = "Larger";
+"Smaller" = "Smaller";
+"Default Size" = "Default Size";
+"Check Spelling" = "Check Spelling";
+"Save Text..." = "Save Text...";
+"Save Audio..." = "Save Audio...";
+"Capture Text on Screen" = "Capture Text on Screen";
+"Voice Tags for Expression" = "Voice Tags for Expression";
+"Preparing the audio file..." = "Preparing the audio file...";
+"Record More" = "Record More";
+"Copied" = "Copied";
+"Stop and Paste" = "Stop and Paste";
+"Paste into %@" = "Paste into %@";
+"Paste Destination" = "Paste Destination";
+"Choose with Preview..." = "Choose with Preview...";
+"Use This Window" = "Use This Window";
+"Update List" = "Update List";
+"Translate to" = "Translate to";
+"Show Original" = "Show Original";
+"Cancel Translation" = "Cancel Translation";
+
+/* ===== Settings pages ===== */
+"Providers without an API key are not listed. Add keys under API Keys." = "Providers without an API key are not listed. Add keys under API Keys.";
+"Automatic Stop" = "Automatic Stop";
+"Stop After Silence Of" = "Stop After Silence Of";
+"Record for at Least" = "Record for at Least";
+"Start recording when the panel opens" = "Start recording when the panel opens";
+"Close the panel after pasting" = "Close the panel after pasting";
+"Saved audio keeps its original speed." = "Saved audio keeps its original speed.";
+"ElevenLabs speaks at 0.7× to 1.2×." = "ElevenLabs speaks at 0.7× to 1.2×.";
+"Start speaking when the panel opens with text" = "Start speaking when the panel opens with text";
+"Languages appear here once downloaded in System Settings > General > Language & Region > Translation Languages." = "Languages appear here once downloaded in System Settings > General > Language & Region > Translation Languages.";
+"Translate subtitles" = "Translate subtitles";
+"Show the original above the translation" = "Show the original above the translation";
+"Show subtitles while recording" = "Show subtitles while recording";
+"Hide the transcription panel meanwhile" = "Hide the transcription panel meanwhile";
+"Lines" = "Lines";
+"Restore Defaults" = "Restore Defaults";
+"Window Style" = "Window Style";
+"Transcription and Speech Panels" = "Transcription and Speech Panels";
+"A floating panel stays in front of other apps. A new style applies the next time a panel opens." = "A floating panel stays in front of other apps. A new style applies the next time a panel opens.";
+"Permissions" = "Permissions";
+"Open at Login" = "Open at Login";
+"Allow only what you use. You can change this later in Settings > General." = "Allow only what you use. You can change this later in Settings > General.";
+"Done" = "Done";
+"Transcribing what you say" = "Transcribing what you say";
+"Pasting into other apps and speaking text selected in them" = "Pasting into other apps and speaking text selected in them";
+"Speaking text on the screen, recording the sound of this Mac and previewing windows" = "Speaking text on the screen, recording the sound of this Mac and previewing windows";
+"Allow..." = "Allow...";
+"Open System Settings..." = "Open System Settings...";
+"If Screen Recording still does not work after you allow it, quit and reopen SpeechDock." = "If Screen Recording still does not work after you allow it, quit and reopen SpeechDock.";
+"Try Again" = "Try Again";
+"Edit..." = "Edit...";
+"Edit %@ API Key" = "Edit %@ API Key";
+"%@ API Key" = "%@ API Key";
+"Transcription, speech and translation work without a key by using macOS. A key adds the provider's voices, models and languages, and the provider charges for their use." = "Transcription, speech and translation work without a key by using macOS. A key adds the provider's voices, models and languages, and the provider charges for their use.";
+"Environment variable %@" = "Environment variable %@";
+"Keychain" = "Keychain";
+"1Password" = "1Password";
+"Show key" = "Show key";
+"Enter the key, or a 1Password reference such as op://vault/item/field. It is stored in the keychain." = "Enter the key, or a 1Password reference such as op://vault/item/field. It is stored in the keychain.";
+"Remove Key" = "Remove Key";
+"Checking..." = "Checking...";
+"Save" = "Save";
+"In Any App" = "In Any App";
+"In the Transcription Panel" = "In the Transcription Panel";
+"In the Speech Panel" = "In the Speech Panel";
+"In Both Panels" = "In Both Panels";
+"Click a shortcut, then press the new keys. Include at least one of ⌘, ⌥, ⌃ and ⇧." = "Click a shortcut, then press the new keys. Include at least one of ⌘, ⌥, ⌃ and ⇧.";
+"Speak Text on Screen" = "Speak Text on Screen";
+"Restore Default App Shortcuts" = "Restore Shortcuts for Any App";
+"Restore Default Panel Shortcuts" = "Restore Shortcuts for the Panels";
+"Your Replacements" = "Your Replacements";
+"Replaced when text is read aloud, copied or pasted." = "Replaced when text is read aloud, copied or pasted.";
+"Version %@" = "Version %@";
+"Release Notes" = "Release Notes";
+"Subtitles use the provider's default model instead of the one chosen here." = "Subtitles use the provider's default model instead of the one chosen here.";
+
+/* ===== Panel prompts and controls ===== */
+"Turn speech into text" = "Turn speech into text";
+"starts recording" = "starts recording";
+"You can also drop an audio file here." = "You can also drop an audio file here.";
+"Listen to any text" = "Listen to any text";
+"speaks text selected in another app" = "speaks text selected in another app";
+"You can also type here or drop a text file." = "You can also type here or drop a text file.";
+"To use it, allow it in Settings > General. You can also type here or drop a text file." = "To use it, allow it in Settings > General. You can also type here or drop a text file.";
+"From Screen" = "From Screen";
+"Translation Settings" = "Translation Settings";
+"Add Key..." = "Add Key...";
+"Transcription Panel" = "Transcription Panel";
+"Speech Panel" = "Speech Panel";
+"Both Panels" = "Both Panels";
+"Hide Floating Mic" = "Hide Floating Mic";
+
+/* ===== Transcription history ===== */
+"Available after the transcription ends" = "Available after the transcription ends";
+"Clear History..." = "Clear History...";
+"Saved transcriptions to be deleted: %d. This cannot be undone." = "Saved transcriptions to be deleted: %d. This cannot be undone.";
+
+/* ===== Transcription history ===== */
+"Delete saved transcriptions?" = "Delete saved transcriptions?";
+"Transcriptions to Keep" = "Transcriptions to Keep";
+"Do Not Save" = "Do Not Save";
+"Last %d" = "Last %d";
+"Saved on this Mac. Open them from Transcription History in the menu bar menu." = "Saved on this Mac. Open them from Transcription History in the menu bar menu.";
+
+/* ===== Transcription history ===== */
+"History" = "History";
+"Delete" = "Delete";
+
+/* ===== Recording, history and accessibility ===== */
+"Pasting..." = "Pasting...";
+"When you stop, the text is pasted into the app you were using." = "When you stop, the text is pasted into the app you were using.";
+"Could Not Delete Transcriptions" = "Could Not Delete Transcriptions";
+"Transcription and speech work without a key by using macOS. A key adds translation and the provider's voices, models and languages, and the provider charges for their use." = "Transcription and speech work without a key by using macOS. A key adds translation and the provider's voices, models and languages, and the provider charges for their use.";
+"Fewer Lines" = "Fewer Lines";
+"More Lines" = "More Lines";
+"char" = "char";
+"word" = "word";
+
+/* ===== Transcription history and translation ===== */
+"Could Not Save to the History" = "Could Not Save to the History";
+"Translates with %1$@. %2$@: %3$@" = "Translates with %1$@. %2$@: %3$@";

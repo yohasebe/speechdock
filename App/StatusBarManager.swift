@@ -1,6 +1,4 @@
 import AppKit
-import SwiftUI
-import Combine
 
 /// Manages the menu bar status item with dynamic icon colors and pulse animation
 @MainActor
@@ -8,23 +6,11 @@ final class StatusBarManager: NSObject {
     static let shared = StatusBarManager()
 
     private var statusItem: NSStatusItem?
-    private var panel: NSPanel?
-    private var hostingView: NSHostingView<AnyView>?
-    private var cancellables = Set<AnyCancellable>()
+    private var statusMenu: StatusMenu?
     private var observationTask: Task<Void, Never>?
     private var animationTask: Task<Void, Never>?
     private var appearanceObservation: NSKeyValueObservation?
     private weak var appState: AppState?
-
-    /// Whether the menu bar panel is currently visible
-    var isPanelVisible: Bool {
-        panel?.isVisible ?? false
-    }
-
-    /// Event monitor for clicks outside the panel
-    private var globalEventMonitor: Any?
-    private var localEventMonitor: Any?
-    private var keyEventMonitor: Any?
 
     /// Animation phase for pulsing effect (0.0 to 1.0)
     private var animationPhase: Double = 0.0
@@ -44,14 +30,9 @@ final class StatusBarManager: NSObject {
         // Set initial icon
         updateIcon(for: appState, animated: false)
 
-        // Setup button action
-        if let button = statusItem?.button {
-            button.action = #selector(togglePanel)
-            button.target = self
-        }
-
-        // Create panel
-        createPanel(appState: appState)
+        let statusMenu = StatusMenu(appState: appState)
+        statusItem?.menu = statusMenu.menu
+        self.statusMenu = statusMenu
 
         // Redraw a steady icon when the menu bar appearance changes; a pulsing one is redrawn anyway
         appearanceObservation = statusItem?.button?.observe(\.effectiveAppearance, options: [.new]) { [weak self] _, _ in
@@ -65,37 +46,6 @@ final class StatusBarManager: NSObject {
 
         // Observe state changes (observation-based, no polling)
         startObservingState(appState: appState)
-    }
-
-    private func createPanel(appState: AppState) {
-        // Create a borderless panel that can receive keyboard events
-        let panel = KeyablePanel(
-            contentRect: NSRect(x: 0, y: 0, width: 320, height: 500),
-            styleMask: [.borderless, .nonactivatingPanel],
-            backing: .buffered,
-            defer: true
-        )
-
-        panel.isOpaque = false
-        panel.backgroundColor = .clear
-        panel.hasShadow = true
-        panel.level = .popUpMenu
-        panel.collectionBehavior = ToolWindowPolicy.currentSpace
-        panel.isMovableByWindowBackground = false
-        panel.hidesOnDeactivate = false
-
-        // Create SwiftUI content with rounded background
-        let contentView = MenuBarPanelContainer {
-            MenuBarView().environment(appState)
-        }
-
-        let hostingView = NSHostingView(rootView: AnyView(contentView))
-        hostingView.frame = panel.contentView?.bounds ?? .zero
-        hostingView.autoresizingMask = [.width, .height]
-
-        panel.contentView = hostingView
-        self.hostingView = hostingView
-        self.panel = panel
     }
 
     private func startObservingState(appState: AppState) {
@@ -231,126 +181,9 @@ final class StatusBarManager: NSObject {
         return newImage
     }
 
-    // MARK: - Panel Toggle
-
-    @objc private func togglePanel() {
-        guard let panel = panel else { return }
-
-        if panel.isVisible {
-            closePanel()
-        } else {
-            showPanel()
-        }
-    }
-
-    private func showPanel() {
-        guard let panel = panel, let button = statusItem?.button else { return }
-
-        // Get the button's screen position
-        guard let buttonWindow = button.window else { return }
-        let buttonRect = button.convert(button.bounds, to: nil)
-        let screenRect = buttonWindow.convertToScreen(buttonRect)
-
-        // Position panel below the menu bar icon, centered
-        let panelWidth = panel.frame.width
-        let panelX = screenRect.midX - panelWidth / 2
-        let panelY = screenRect.minY - panel.frame.height - 4
-
-        // Update level dynamically so this panel appears above other panels
-        panel.level = .floating
-
-        panel.setFrameOrigin(NSPoint(x: panelX, y: panelY))
-        panel.makeKeyAndOrderFront(nil)
-
-        // Remove initial focus from first button
-        panel.makeFirstResponder(nil)
-
-        // Add event monitors to close when clicking outside
-        addEventMonitors()
-    }
-
-    func closePanel() {
-        panel?.orderOut(nil)
-        removeEventMonitors()
-    }
-
-    // Alias for compatibility
-    func closePopover() {
-        closePanel()
-    }
-
-    // MARK: - Event Monitors
-
-    private func addEventMonitors() {
-        // Monitor for clicks outside the panel (global)
-        globalEventMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
-            self?.closePanel()
-        }
-
-        // Monitor for clicks inside our app but outside the panel
-        localEventMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] event in
-            guard let self = self, let panel = self.panel else { return event }
-
-            // Check if click is inside the panel
-            if let contentView = panel.contentView {
-                let locationInWindow = event.locationInWindow
-                let locationInPanel = contentView.convert(locationInWindow, from: nil)
-                if !contentView.bounds.contains(locationInPanel) {
-                    // Click is outside panel but inside app - close if not on status item
-                    if event.window != self.statusItem?.button?.window {
-                        self.closePanel()
-                    }
-                }
-            }
-            return event
-        }
-
-        // Monitor for ⌘, to open Settings (panel is nonactivatingPanel so app menu shortcuts don't work)
-        keyEventMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            if event.modifierFlags.contains(.command) && event.charactersIgnoringModifiers == "," {
-                self?.closePanel()
-                WindowManager.shared.openSettingsWindow()
-                return nil // consume the event
-            }
-            return event
-        }
-    }
-
-    private func removeEventMonitors() {
-        if let monitor = globalEventMonitor {
-            NSEvent.removeMonitor(monitor)
-            globalEventMonitor = nil
-        }
-        if let monitor = localEventMonitor {
-            NSEvent.removeMonitor(monitor)
-            localEventMonitor = nil
-        }
-        if let monitor = keyEventMonitor {
-            NSEvent.removeMonitor(monitor)
-            keyEventMonitor = nil
-        }
-    }
-
     deinit {
         observationTask?.cancel()
         animationTask?.cancel()
-        // Clean up event monitors - must be done on main thread
-        let globalMonitor = globalEventMonitor
-        let localMonitor = localEventMonitor
-        let keyMonitor = keyEventMonitor
-        if globalMonitor != nil || localMonitor != nil || keyMonitor != nil {
-            DispatchQueue.main.async {
-                if let monitor = globalMonitor {
-                    NSEvent.removeMonitor(monitor)
-                }
-                if let monitor = localMonitor {
-                    NSEvent.removeMonitor(monitor)
-                }
-                if let monitor = keyMonitor {
-                    NSEvent.removeMonitor(monitor)
-                }
-            }
-        }
     }
 }
 
@@ -392,68 +225,5 @@ private final class ObservationParking: @unchecked Sendable {
         } onCancel: {
             resume()
         }
-    }
-}
-
-// MARK: - Keyable Panel
-
-/// NSPanel subclass that can become key to receive keyboard events
-private class KeyablePanel: NSPanel {
-    override var canBecomeKey: Bool { true }
-}
-
-// MARK: - Panel Container View
-
-/// Container view for menu bar panel with rounded corners and shadow
-struct MenuBarPanelContainer<Content: View>: View {
-    let content: Content
-
-    init(@ViewBuilder content: () -> Content) {
-        self.content = content()
-    }
-
-    var body: some View {
-        #if compiler(>=6.1)
-        if #available(macOS 26, *) {
-            content
-                .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 12))
-        } else {
-            legacyStyledContent
-        }
-        #else
-        legacyStyledContent
-        #endif
-    }
-
-    private var legacyStyledContent: some View {
-        content
-            .background(
-                PanelSurface()
-            )
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(Color.primary.opacity(0.1), lineWidth: 0.5)
-            )
-            .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 4)
-    }
-}
-
-/// NSVisualEffectView wrapper for menu bar panel
-private struct MenuBarVisualEffectBlur: NSViewRepresentable {
-    var material: NSVisualEffectView.Material
-    var blendingMode: NSVisualEffectView.BlendingMode
-
-    func makeNSView(context: Context) -> NSVisualEffectView {
-        let view = NSVisualEffectView()
-        view.material = material
-        view.blendingMode = blendingMode
-        view.state = .active
-        return view
-    }
-
-    func updateNSView(_ nsView: NSVisualEffectView, context: Context) {
-        nsView.material = material
-        nsView.blendingMode = blendingMode
     }
 }

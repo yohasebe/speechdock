@@ -1,164 +1,97 @@
 import SwiftUI
 
-/// Permission setup view displayed as a checklist with real-time status updates.
-/// Every permission is optional until its associated feature is used.
 @Observable
 final class PermissionSetupReason { var message: String? }
+
+/// Shown at first launch, and when a feature needs a permission it does not have.
 struct PermissionSetupView: View {
-    var permissionService = PermissionService.shared
     var reason = PermissionSetupReason()
-    var onContinue: () -> Void
-    var onLater: () -> Void
+    var onDone: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
-            // Header
-            VStack(spacing: 8) {
-                Image(systemName: "lock.shield")
-                    .font(.system(size: 36))
-                    .foregroundColor(.accentColor)
-
-                Text("SpeechDock Permissions")
-                    .font(.title2.bold())
-
-                Text(reason.message ?? NSLocalizedString("Allow only the features you need. Text to speech works without microphone access.", comment: "Permission setup introduction"))
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-            }
-            .padding(.top, 24)
-            .padding(.bottom, 20)
-            .padding(.horizontal, 24)
-
-            Divider()
-                .padding(.horizontal, 24)
-
-            // Permission rows
-            VStack(spacing: 0) {
-                permissionRow(
-                    icon: "mic.fill",
-                    name: NSLocalizedString("Microphone", comment: "Permission name"),
-                    description: NSLocalizedString("For speech recognition", comment: "Microphone permission description"),
-                    status: permissionService.microphoneStatus,
-                    action: {
-                        if permissionService.microphoneStatus == .notRequested {
-                            Task { await permissionService.requestMicrophone() }
-                        } else { permissionService.openMicrophoneSettings() }
-                    }
-                )
-
-                Divider()
-                    .padding(.horizontal, 32)
-
-                permissionRow(
-                    icon: "hand.raised.fill",
-                    name: AppControlAccess.settingName,
-                    description: NSLocalizedString("For inserting text into other apps and reading selected text", comment: "Accessibility permission description"),
-                    status: permissionService.accessibilityStatus,
-                    action: { permissionService.openAccessibilitySettings() }
-                )
-
-                Divider()
-                    .padding(.horizontal, 32)
-
-                permissionRow(
-                    icon: "rectangle.dashed.badge.record",
-                    name: NSLocalizedString("Screen Recording", comment: "Permission name"),
-                    description: NSLocalizedString("For OCR, system/app audio capture and window thumbnails", comment: "Screen recording permission description"),
-                    status: permissionService.screenRecordingGranted ? .granted : .notGranted,
-                    action: { permissionService.openScreenRecordingSettings() }
-                )
-            }
-            .padding(.vertical, 12)
-
-            Text("If Screen Recording is enabled in System Settings but still unavailable here, restart SpeechDock.")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 28)
-
-            Spacer()
-
-            Divider()
-                .padding(.horizontal, 24)
-
-            // Footer buttons
-            HStack(spacing: 12) {
-                Button(action: onLater) {
-                    Text("Later")
-                        .frame(width: 80)
+            Form {
+                Section {
+                    PermissionRows()
+                } header: {
+                    Text(reason.message ?? NSLocalizedString("Allow only what you use. You can change this later in Settings > General.", comment: "Permission setup introduction"))
+                        .font(.body)
+                        .fontWeight(.regular)
+                        .foregroundStyle(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.bottom, 6)
+                } footer: {
+                    PermissionNote()
                 }
-                .buttonStyle(.bordered)
-                .controlSize(.large)
-
-                Button(action: onContinue) {
-                    Text("Continue")
-                        .frame(width: 100)
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
             }
-            .padding(.vertical, 16)
+            .formStyle(.grouped)
+            .scrollDisabled(true)
+            HStack {
+                Spacer()
+                Button("Done", action: onDone)
+                    .tint(Palette.accent)
+                    .keyboardShortcut(.defaultAction)
+            }
+            .padding(EdgeInsets(top: 0, leading: 20, bottom: 20, trailing: 20))
         }
-        .frame(width: 540, height: 530)
-        .animation(.snappy, value: permissionService.microphoneGranted)
-        .animation(.snappy, value: permissionService.accessibilityStatus)
-        .animation(.snappy, value: permissionService.screenRecordingGranted)
+        .frame(width: 520)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// What each permission is for, and the way to allow it.
+struct PermissionRows: View {
+    var service = PermissionService.shared
+
+    var body: some View {
+        row("mic.fill", Palette.recording, NSLocalizedString("Microphone", comment: "Permission name"),
+            use: NSLocalizedString("Transcribing what you say", comment: "Microphone permission use"),
+            status: service.microphoneStatus) {
+            if service.microphoneStatus == .notRequested {
+                Task { await service.requestMicrophone() }
+            } else {
+                service.openMicrophoneSettings()
+            }
+        }
+        row("macwindow.on.rectangle", Palette.accent, AppControlAccess.settingName,
+            use: NSLocalizedString("Pasting into other apps and speaking text selected in them", comment: "Accessibility permission use"),
+            status: service.accessibilityStatus, action: service.openAccessibilitySettings)
+        row("rectangle.dashed.badge.record", Palette.violet, NSLocalizedString("Screen Recording", comment: "Permission name"),
+            use: NSLocalizedString("Speaking text on the screen, recording the sound of this Mac and previewing windows", comment: "Screen recording permission use"),
+            status: service.screenRecordingGranted ? .granted : .notGranted, action: service.openScreenRecordingSettings)
     }
 
-    // MARK: - Permission Row
-
-    @ViewBuilder
-    private func permissionRow(
-        icon: String,
-        name: String,
-        description: String,
-        status: PermissionAccessStatus,
-        action: @escaping () -> Void
-    ) -> some View {
-        HStack(spacing: 12) {
-            // Icon
-            Image(systemName: icon)
-                .font(.title3)
-                .foregroundColor(status == .granted ? .green : .accentColor)
-                .frame(width: 28)
-
-            // Name and description
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Text(name)
-                        .font(.body.weight(.medium))
-
-                    Text("Optional")
-                        .font(.callout.weight(.medium))
-                        .labelBadge(foreground: .secondary, background: Color.secondary.opacity(0.15))
+    private func row(_ symbol: String, _ color: Color, _ name: String, use: String, status: PermissionAccessStatus, action: @escaping () -> Void) -> some View {
+        SettingsRow {
+            HStack(spacing: 11) {
+                SymbolTile(symbol: symbol, color: color)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: name)
+                    Text(verbatim: use).font(.callout).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-
-                Text(description)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
             }
-
-            Spacer()
-
-            // Status indicator
+        } control: {
             if status == .granted {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.title3)
-                    .foregroundStyle(.green)
+                HStack(spacing: 5) {
+                    Image(systemName: "checkmark").foregroundStyle(Palette.ready)
+                    Text(verbatim: status.label).foregroundStyle(.secondary)
+                }
             } else {
-                VStack(alignment: .trailing, spacing: 4) {
-                    Text(status.label).font(.callout).foregroundStyle(.secondary)
-                    Button(action: action) {
-                        (status == .notRequested ? Text("Allow") : Text("Open Settings"))
-                            .font(.callout)
+                HStack(spacing: 10) {
+                    if status != .notRequested, status != .notGranted {
+                        Text(verbatim: status.label).foregroundStyle(.secondary)
                     }
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
+                    Button(status == .notRequested ? "Allow..." : "Open System Settings...", action: action)
+                        .fixedSize()
                 }
             }
         }
-        .padding(.horizontal, 28)
-        .padding(.vertical, 10)
-        .contentShape(Rectangle())
+    }
+}
+
+struct PermissionNote: View {
+    var body: some View {
+        SettingsNote("If Screen Recording still does not work after you allow it, quit and reopen SpeechDock.")
     }
 }

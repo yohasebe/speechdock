@@ -12,116 +12,92 @@ struct ShortcutSettingsView: View {
     @StateObject private var shortcutManager = ShortcutSettingsManager.shared
 
     var body: some View {
-        ScrollView {
-            Form {
-                if let service = appState.hotKeyService, !service.registrationErrors.isEmpty {
-                    Section("Shortcut conflicts") {
-                        ForEach(service.registrationErrors.keys.sorted(), id: \.self) { key in
-                            Text("\(NSLocalizedString(key, comment: "Shortcut action")): \(service.registrationErrors[key] ?? "")")
-                                .foregroundStyle(.red)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                }
-
-                Section {
-                    ShortcutRecorderView(title: NSLocalizedString("Toggle STT Panel", comment: "Hotkey"), keyCombo: $sttKeyCombo)
-                        .onChange(of: sttKeyCombo) { _, newValue in
-                            appState.hotKeyService?.sttKeyCombo = newValue
-                        }
-
-                    ShortcutRecorderView(title: NSLocalizedString("Toggle TTS Panel", comment: "Hotkey"), keyCombo: $ttsKeyCombo)
-                        .onChange(of: ttsKeyCombo) { _, newValue in
-                            appState.hotKeyService?.ttsKeyCombo = newValue
-                        }
-
-                    ShortcutRecorderView(title: NSLocalizedString("OCR Region to TTS", comment: "Hotkey"), keyCombo: $ocrKeyCombo)
-                        .onChange(of: ocrKeyCombo) { _, newValue in
-                            appState.hotKeyService?.ocrKeyCombo = newValue
-                        }
-
-                    ShortcutRecorderView(title: NSLocalizedString("Toggle Subtitle Mode", comment: "Hotkey"), keyCombo: $subtitleKeyCombo)
-                        .onChange(of: subtitleKeyCombo) { _, newValue in
-                            appState.hotKeyService?.subtitleKeyCombo = newValue
-                        }
-
-                    ShortcutRecorderView(title: NSLocalizedString("Show Shortcuts", comment: "Hotkey"), keyCombo: $shortcutHUDKeyCombo)
-                        .onChange(of: shortcutHUDKeyCombo) { _, newValue in
-                            appState.hotKeyService?.shortcutHUDKeyCombo = newValue
-                        }
-
-                    ShortcutRecorderView(title: NSLocalizedString("Quick Transcription", comment: "Hotkey"), keyCombo: $quickTranscriptionKeyCombo)
-                        .onChange(of: quickTranscriptionKeyCombo) { _, newValue in
-                            appState.hotKeyService?.quickTranscriptionKeyCombo = newValue
-                        }
-                } header: {
-                    Text("Global Hotkeys")
-                } footer: {
-                    Text("Click on a shortcut and press a new key combination to change it. Shortcuts must include at least one modifier key (\u{2318}, \u{2325}, \u{2303}, or \u{21E7}).")
-                        .font(.callout)
-                        .foregroundColor(.secondary)
-                }
-
-                Section {
-                    ForEach(ShortcutAction.allCases.filter { $0.category == "STT Panel" }, id: \.self) { action in
-                        PanelShortcutRow(action: action, manager: shortcutManager)
-                    }
-                } header: {
-                    Text("STT Panel Shortcuts")
-                } footer: {
-                    Text("Shortcuts available when the STT transcription panel is open.")
-                        .font(.callout)
-                        .foregroundColor(.secondary)
-                }
-
-                Section {
-                    ForEach(ShortcutAction.allCases.filter { $0.category == "TTS Panel" }, id: \.self) { action in
-                        PanelShortcutRow(action: action, manager: shortcutManager)
-                    }
-                } header: {
-                    Text("TTS Panel Shortcuts")
-                } footer: {
-                    Text("Shortcuts available when the TTS panel is open. STT and TTS panels are mutually exclusive, so they can share the same shortcuts.")
-                        .font(.callout)
-                        .foregroundColor(.secondary)
-                }
-
-                Section {
-                    ForEach(ShortcutAction.allCases.filter { $0.category == "Common" }, id: \.self) { action in
-                        PanelShortcutRow(action: action, manager: shortcutManager)
-                    }
-                } header: {
-                    Text("Common Shortcuts")
-                } footer: {
-                    Text("Shortcuts available in both STT and TTS panels.")
-                        .font(.callout)
-                        .foregroundColor(.secondary)
-                }
-
-                Section {
-                    Button("Reset Global Hotkeys") {
-                        sttKeyCombo = .sttDefault
-                        ttsKeyCombo = .ttsDefault
-                        ocrKeyCombo = .ocrDefault
-                        subtitleKeyCombo = .subtitleDefault
-                        shortcutHUDKeyCombo = .shortcutHUDDefault
-                        quickTranscriptionKeyCombo = .quickTranscriptionDefault
-                        appState.hotKeyService?.sttKeyCombo = .sttDefault
-                        appState.hotKeyService?.ttsKeyCombo = .ttsDefault
-                        appState.hotKeyService?.ocrKeyCombo = .ocrDefault
-                        appState.hotKeyService?.subtitleKeyCombo = .subtitleDefault
-                        appState.hotKeyService?.shortcutHUDKeyCombo = .shortcutHUDDefault
-                        appState.hotKeyService?.quickTranscriptionKeyCombo = .quickTranscriptionDefault
-                    }
-
-                    Button("Reset Panel Shortcuts") {
-                        shortcutManager.resetAllShortcuts()
+        SettingsPage {
+            if let service = appState.hotKeyService, !service.registrationErrors.isEmpty {
+                Section("Shortcut conflicts") {
+                    ForEach(service.registrationErrors.keys.sorted(), id: \.self) { key in
+                        Text("\(NSLocalizedString(key, comment: "Shortcut action")): \(service.registrationErrors[key] ?? "")")
+                            .foregroundStyle(.red)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
-            .formStyle(.grouped)
+
+            Section {
+                ShortcutRecorderView(title: NSLocalizedString("Transcription", comment: "Hotkey"), keyCombo: $sttKeyCombo)
+                    .onChange(of: sttKeyCombo) { _, newValue in
+                        appState.hotKeyService?.sttKeyCombo = newValue
+                    }
+
+                ShortcutRecorderView(title: NSLocalizedString("Speak Selected Text", comment: "Hotkey"), keyCombo: $ttsKeyCombo)
+                    .onChange(of: ttsKeyCombo) { _, newValue in
+                        appState.hotKeyService?.ttsKeyCombo = newValue
+                    }
+
+                ShortcutRecorderView(title: NSLocalizedString("Speak Text on Screen", comment: "Hotkey"), keyCombo: $ocrKeyCombo)
+                    .onChange(of: ocrKeyCombo) { _, newValue in
+                        appState.hotKeyService?.ocrKeyCombo = newValue
+                    }
+
+                ShortcutRecorderView(title: NSLocalizedString("Subtitles", comment: "Hotkey"), keyCombo: $subtitleKeyCombo)
+                    .onChange(of: subtitleKeyCombo) { _, newValue in
+                        appState.hotKeyService?.subtitleKeyCombo = newValue
+                    }
+
+                ShortcutRecorderView(title: NSLocalizedString("Show Shortcuts", comment: "Hotkey"), keyCombo: $shortcutHUDKeyCombo)
+                    .onChange(of: shortcutHUDKeyCombo) { _, newValue in
+                        appState.hotKeyService?.shortcutHUDKeyCombo = newValue
+                    }
+
+                ShortcutRecorderView(title: NSLocalizedString("Record with Floating Mic", comment: "Hotkey"), keyCombo: $quickTranscriptionKeyCombo)
+                    .onChange(of: quickTranscriptionKeyCombo) { _, newValue in
+                        appState.hotKeyService?.quickTranscriptionKeyCombo = newValue
+                    }
+            } header: {
+                Text("In Any App")
+            } footer: {
+                SettingsNote("Click a shortcut, then press the new keys. Include at least one of ⌘, ⌥, ⌃ and ⇧.")
+            }
+
+            Section("In the Transcription Panel") {
+                ForEach(ShortcutAction.allCases.filter { $0.category == "STT Panel" }, id: \.self) { action in
+                    PanelShortcutRow(action: action, manager: shortcutManager)
+                }
+            }
+
+            Section("In the Speech Panel") {
+                ForEach(ShortcutAction.allCases.filter { $0.category == "TTS Panel" }, id: \.self) { action in
+                    PanelShortcutRow(action: action, manager: shortcutManager)
+                }
+            }
+
+            Section("In Both Panels") {
+                ForEach(ShortcutAction.allCases.filter { $0.category == "Common" }, id: \.self) { action in
+                    PanelShortcutRow(action: action, manager: shortcutManager)
+                }
+            }
+
+            Section {
+                Button("Restore Default App Shortcuts") {
+                    sttKeyCombo = .sttDefault
+                    ttsKeyCombo = .ttsDefault
+                    ocrKeyCombo = .ocrDefault
+                    subtitleKeyCombo = .subtitleDefault
+                    shortcutHUDKeyCombo = .shortcutHUDDefault
+                    quickTranscriptionKeyCombo = .quickTranscriptionDefault
+                    appState.hotKeyService?.sttKeyCombo = .sttDefault
+                    appState.hotKeyService?.ttsKeyCombo = .ttsDefault
+                    appState.hotKeyService?.ocrKeyCombo = .ocrDefault
+                    appState.hotKeyService?.subtitleKeyCombo = .subtitleDefault
+                    appState.hotKeyService?.shortcutHUDKeyCombo = .shortcutHUDDefault
+                    appState.hotKeyService?.quickTranscriptionKeyCombo = .quickTranscriptionDefault
+                }
+
+                Button("Restore Default Panel Shortcuts") {
+                    shortcutManager.resetAllShortcuts()
+                }
+            }
         }
-        .scrollIndicators(.visible)
         .onAppear {
             if let service = appState.hotKeyService {
                 sttKeyCombo = service.sttKeyCombo
@@ -165,7 +141,6 @@ struct PanelShortcutRow: View {
                     manager.setShortcut(newShortcut, for: action)
                 }
             )
-            .frame(width: 120)
 
             Button(action: {
                 manager.resetShortcut(for: action)
@@ -189,15 +164,10 @@ struct PanelShortcutRecorder: View {
         Button(action: {
             isRecording = true
         }) {
-            Text(isRecording ? "Press keys..." : shortcut.displayString)
-                .font(.system(.body, design: .monospaced))
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .background(isRecording ? Color.accentColor.opacity(0.2) : Color.secondary.opacity(0.1))
-                .cornerRadius(6)
+            Text(isRecording ? NSLocalizedString("Press shortcut...", comment: "Shortcut recorder") : shortcut.displayString)
+                .frame(minWidth: 120)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.bordered)
         .focusable()
         .onKeyPress { keyPress in
             guard isRecording else { return .ignored }

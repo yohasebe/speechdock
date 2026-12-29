@@ -27,16 +27,11 @@ final class PermissionSetupController: NSObject, NSWindowDelegate {
         }
 
         // Start monitoring permissions
-        PermissionService.shared.startMonitoring()
+        PermissionService.shared.startMonitoring(for: .setupWindow)
 
         let setupView = PermissionSetupView(
             reason: setupReason,
-            onContinue: { [weak self] in
-                self?.dismiss()
-            },
-            onLater: { [weak self] in
-                self?.dismiss()
-            }
+            onDone: { [weak self] in self?.dismiss() }
         )
 
         let hostingController = NSHostingController(rootView: setupView)
@@ -46,7 +41,6 @@ final class PermissionSetupController: NSObject, NSWindowDelegate {
         window.identifier = NSUserInterfaceItemIdentifier("permissionSetup")
         window.styleMask = [.titled, .closable]
         window.isReleasedWhenClosed = false
-        window.setContentSize(NSSize(width: 540, height: 530))
         window.center()
         window.delegate = self
 
@@ -79,7 +73,7 @@ final class PermissionSetupController: NSObject, NSWindowDelegate {
     func windowWillClose(_ notification: Notification) {
         PermissionService.shared.completeSetup()
         window = nil
-        PermissionService.shared.stopMonitoring()
+        PermissionService.shared.stopMonitoring(for: .setupWindow)
         if let closedWindow = notification.object as? NSWindow {
             ActivationPolicyCoordinator.shared.windowDidHide(closedWindow)
         }

@@ -149,7 +149,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 SubtitleOverlayManager.shared.hide()
                 WindowManager.shared.closeSettingsWindow()
                 PermissionSetupController.shared.dismiss()
-                StatusBarManager.shared.closePanel()
 
                 return .terminateCancel
             }

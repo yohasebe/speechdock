@@ -3,58 +3,42 @@ import SwiftUI
 struct ShortcutHUDView: View {
     let hotKeyService: HotKeyService?
     let shortcutManager: ShortcutSettingsManager
-    let dismissShortcutString: String
     let globalActions: [String: () -> Void]
 
     var body: some View {
         VStack(spacing: 20) {
-            // Header: App icon + name + title
-            HStack(spacing: 10) {
-                if let appIcon = NSApp.applicationIconImage {
-                    Image(nsImage: appIcon)
-                        .resizable()
-                        .frame(width: 32, height: 32)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("SpeechDock")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundColor(.white)
-                    Text("Keyboard Shortcuts")
-                        .font(.system(size: 12))
-                        .foregroundColor(.white.opacity(0.7))
-                }
-                Spacer()
-            }
-
-            Divider()
-                .overlay(Color.white.opacity(0.2))
+            Text("Keyboard Shortcuts")
+                .font(.system(size: 19, weight: .semibold))
+                .frame(maxWidth: .infinity, alignment: .leading)
 
             // Two-column layout
             HStack(alignment: .top, spacing: 32) {
                 // Left column: Global + STT Panel
                 VStack(alignment: .leading, spacing: 16) {
-                    ShortcutSection(title: NSLocalizedString("Global Hotkeys", comment: "Shortcut HUD section"), items: globalShortcuts)
-                    ShortcutSection(title: NSLocalizedString("STT Panel", comment: "Shortcut HUD section"), items: sttPanelShortcuts)
+                    ShortcutSection(title: NSLocalizedString("In Any App", comment: "Shortcut HUD section"), items: globalShortcuts)
+                    ShortcutSection(title: NSLocalizedString("Transcription Panel", comment: "Shortcut HUD section"), items: sttPanelShortcuts)
                 }
 
                 // Right column: TTS Panel + Common
                 VStack(alignment: .leading, spacing: 16) {
-                    ShortcutSection(title: NSLocalizedString("TTS Panel", comment: "Shortcut HUD section"), items: ttsPanelShortcuts)
-                    ShortcutSection(title: NSLocalizedString("Common", comment: "Shortcut HUD section"), items: commonShortcuts)
+                    ShortcutSection(title: NSLocalizedString("Speech Panel", comment: "Shortcut HUD section"), items: ttsPanelShortcuts)
+                    ShortcutSection(title: NSLocalizedString("Both Panels", comment: "Shortcut HUD section"), items: commonShortcuts)
                 }
             }
 
             // Footer
-            Text("Press ESC or \(dismissShortcutString) to dismiss")
-                .font(.system(size: 12))
-                .foregroundColor(.white.opacity(0.5))
+            HStack(spacing: 7) {
+                KeyCap(keys: "esc")
+                Text("Close")
+            }
+            .font(.system(size: 12))
+            .foregroundStyle(.secondary)
         }
         .padding(24)
         .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(Color.black.opacity(0.75))
+            RoundedRectangle(cornerRadius: 13).fill(Palette.window)
         )
-        .shadow(color: .black.opacity(0.3), radius: 20, x: 0, y: 10)
+        .overlay { RoundedRectangle(cornerRadius: 13).strokeBorder(Palette.line) }
     }
 
     // MARK: - Shortcut Data
@@ -62,11 +46,11 @@ struct ShortcutHUDView: View {
     private var globalShortcuts: [ShortcutItem] {
         guard let service = hotKeyService else { return [] }
         return [
-            ShortcutItem(name: NSLocalizedString("Toggle STT Panel", comment: "Shortcut HUD action"), shortcut: service.sttKeyCombo.displayString, action: globalActions["toggleSTT"]),
-            ShortcutItem(name: NSLocalizedString("Toggle TTS Panel", comment: "Shortcut HUD action"), shortcut: service.ttsKeyCombo.displayString, action: globalActions["toggleTTS"]),
-            ShortcutItem(name: NSLocalizedString("OCR Region to TTS", comment: "Shortcut HUD action"), shortcut: service.ocrKeyCombo.displayString, action: globalActions["ocr"]),
-            ShortcutItem(name: NSLocalizedString("Toggle Subtitle Mode", comment: "Shortcut HUD action"), shortcut: service.subtitleKeyCombo.displayString, action: globalActions["subtitle"]),
-            ShortcutItem(name: NSLocalizedString("Quick Transcription", comment: "Shortcut HUD action"), shortcut: service.quickTranscriptionKeyCombo.displayString, action: globalActions["quickTranscription"]),
+            ShortcutItem(name: NSLocalizedString("Transcription", comment: "Shortcut HUD action"), shortcut: service.sttKeyCombo.displayString, action: globalActions["toggleSTT"]),
+            ShortcutItem(name: NSLocalizedString("Speak Selected Text", comment: "Shortcut HUD action"), shortcut: service.ttsKeyCombo.displayString, action: globalActions["toggleTTS"]),
+            ShortcutItem(name: NSLocalizedString("Speak Text on Screen", comment: "Shortcut HUD action"), shortcut: service.ocrKeyCombo.displayString, action: globalActions["ocr"]),
+            ShortcutItem(name: NSLocalizedString("Subtitles", comment: "Shortcut HUD action"), shortcut: service.subtitleKeyCombo.displayString, action: globalActions["subtitle"]),
+            ShortcutItem(name: NSLocalizedString("Record with Floating Mic", comment: "Shortcut HUD action"), shortcut: service.quickTranscriptionKeyCombo.displayString, action: globalActions["quickTranscription"]),
             ShortcutItem(name: NSLocalizedString("Show Shortcuts", comment: "Shortcut HUD action"), shortcut: service.shortcutHUDKeyCombo.displayString),
         ]
     }
@@ -114,8 +98,8 @@ struct ShortcutSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
             Text(title)
-                .font(.system(size: 12, weight: .bold))
-                .foregroundColor(.white.opacity(0.7))
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(.secondary)
                 .padding(.bottom, 3)
 
             ForEach(items) { item in
@@ -130,39 +114,34 @@ struct ShortcutRow: View {
     @State private var isHovered = false
 
     var body: some View {
+        if let action = item.action {
+            Button(action: action) { row }
+                .buttonStyle(.plain)
+                .onHover { isHovered = $0 }
+                .help("Click to execute")
+        } else {
+            row
+        }
+    }
+
+    private var row: some View {
         HStack(spacing: 14) {
             Text(item.name)
                 .font(.system(size: 13))
-                .foregroundColor(.white.opacity(0.9))
                 .lineLimit(1)
                 .frame(minWidth: 140, alignment: .leading)
 
             Spacer(minLength: 4)
 
-            Text(item.shortcut)
-                .font(.system(size: 12, design: .monospaced))
-                .foregroundColor(.white)
-                .fixedSize()
-                .padding(.horizontal, 7)
-                .padding(.vertical, 3)
-                .background(Color.white.opacity(0.15))
-                .cornerRadius(4)
+            KeyCap(keys: item.shortcut)
         }
         .padding(.horizontal, 7)
         .padding(.vertical, 4)
         .background(
             RoundedRectangle(cornerRadius: 5)
-                .fill(isHovered && item.action != nil ? Color.white.opacity(0.1) : Color.clear)
+                .fill(isHovered ? Palette.control : Color.clear)
         )
-        .onHover { hovering in
-            if item.action != nil {
-                isHovered = hovering
-            }
-        }
-        .onTapGesture {
-            item.action?()
-        }
-        .help(item.action != nil ? "Click to execute" : "")
+        .contentShape(Rectangle())
     }
 }
 

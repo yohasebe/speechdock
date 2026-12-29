@@ -14,10 +14,10 @@ This page covers features that require API keys from cloud providers. These are 
 
 <figure>
   <img src="images/settings-apikeys.svg" alt="API Keys Settings" style="max-width: 720px;">
-  <figcaption>Settings — API Keys tab for configuring cloud provider credentials</figcaption>
+  <figcaption>API Keys — One row for each cloud provider</figcaption>
 </figure>
 
-To use cloud providers, configure API keys in **Settings** > **API Keys**:
+To use cloud providers, open **Settings** > **API Keys** and click **Add Key...** beside the provider:
 
 | Provider | Get API Key | Environment Variable |
 |----------|-------------|---------------------|
@@ -39,10 +39,10 @@ Setup, on each Mac that runs SpeechDock (the CLI is not synced with your 1Passwo
 2. In the 1Password app, turn on **Settings** > **Developer** > **Integrate with 1Password CLI**. SpeechDock reads references through this integration; when it is off, reading usually fails as "not signed in".
 3. To check a reference without showing the key, run in a terminal: `op read "op://Private/OpenAI/credential" >/dev/null && echo OK`
 
-- Paste the reference into the field and click **Save Reference** (or press Return). Quotes around a reference, as 1Password's **Copy Secret Reference** gives it, are removed.
+- Click **Add Key...** (or **Edit...**), paste the reference and click **Save**. Quotes around a reference, as 1Password's **Copy Secret Reference** gives it, are removed.
 - Only the reference is stored in the Keychain. The value it reads to stays in SpeechDock's memory until it quits and is never written to disk or logs.
 - All references are read together, with one approval, when **Settings** > **API Keys** opens or when a key is first needed. Starting SpeechDock (for example at login) does not ask for approval.
-- If a reference cannot be read (op not installed, not signed in, approval declined, item not found), that provider is treated as having no key, and Settings shows the reason. Use **Reload from 1Password** to try again; a declined approval is not asked again until you do.
+- If a reference cannot be read (op not installed, not signed in, approval declined, item not found), that provider is treated as having no key, and Settings shows the reason. Click **Try Again** to read it once more; a declined approval is not asked again until you do.
 - If a provider rejects a key read from a reference (HTTP 401 or 403), the reference is read again the next time the key is used, once.
 - SpeechDock runs `op` only if it is signed by 1Password; otherwise the reference fails with "1Password CLI (op) could not be verified".
 - `op` is started as its own process for macOS privacy purposes, as when you run it in a terminal, so it can reach the 1Password app. On a macOS version where this is not possible, references may fail with "not signed in".
@@ -58,7 +58,7 @@ Cloud providers offer higher accuracy, more language support, and specialized fe
 | **ElevenLabs** | Scribe v3 Live | Low latency, natural punctuation |
 | **Grok** | Grok STT | xAI's dedicated streaming speech-to-text |
 
-Select the provider in **Settings** > **Speech-to-Text**.
+Select the provider in **Settings** > **Transcription**.
 
 ## Cloud TTS Providers
 
@@ -77,7 +77,7 @@ Gemini TTS playback speed can be adjusted from 0.5–2.0x. Saved audio retains i
 
 ### Voice Tags (Expressive Markup)
 
-Some providers support inline voice tags that control delivery (laughter, whispers, pauses, etc.). Tags are typed directly in the TTS panel alongside the text.
+Some providers support inline voice tags that control delivery (laughter, whispers, pauses, etc.). Tags are typed directly in the speech panel alongside the text.
 
 | Provider | Inline tags | Wrapping tags | Example |
 |----------|-------------|---------------|---------|
@@ -85,17 +85,17 @@ Some providers support inline voice tags that control delivery (laughter, whispe
 | **Grok TTS** | `[pause]`, `[long-pause]`, `[laugh]`, `[sigh]`, `[gulp]`, `[inhale]`, `[exhale]` | `<soft>`, `<loud>`, `<slow>`, `<fast>`, `<whisper>`, `<sing>` | `I have <whisper>a secret</whisper>.` |
 | **ElevenLabs v3** | `[laughs]`, `[sighs]`, `[whispers]`, `[excited]`, `[tired]`, etc. | — | `That was hilarious! [laughs]` |
 
-The empty-state TTS panel placeholder includes a "Reference" link to each provider's official tag documentation.
+**Voice Tags for Expression** in the speech panel's "…" menu opens the provider's official tag documentation.
 
 ### Voice and Model Selection
 
 Each provider offers different voices and models. Select them in:
-- **Settings** > **Text-to-Speech** (persistent setting)
-- **TTS Panel** header (quick switch)
+- **Settings** > **Speech** (persistent setting)
+- The top of the speech panel
 
 ### Audio Output Device
 
-Route TTS playback to any audio output device (speakers, headphones, virtual devices). Select in **Settings** > **Text-to-Speech** or the TTS panel.
+Route TTS playback to any audio output device (speakers, headphones, virtual devices). Select in **Settings** > **Speech** or in the speech panel's "…" menu.
 
 ## Audio File Transcription
 
@@ -118,11 +118,11 @@ Transcribe pre-recorded audio files. Available with cloud STT providers and macO
 
 ### How to Transcribe
 
-**Drag & Drop**: Drag an audio file onto the STT panel's text area.
+**Drag & Drop**: Drag an audio file onto the transcription panel's text area.
 
 **Menu Bar**: Select **Transcribe Audio File...** from the SpeechDock menu bar.
 
-The STT panel placeholder displays the supported formats and limits for the currently selected provider.
+Point at **Transcribe Audio File...** to see the formats and limits of the current provider.
 
 ## Translation with External Providers
 
@@ -142,24 +142,24 @@ While macOS on-device translation supports ~18 languages, cloud providers offer:
 
 ### Switching Translation Provider
 
-- **Settings** > **Translation**: Set the default provider and model
-- **Panel**: Click the `⚡` button next to the translation controls for quick switching
+- **Settings** > **Translation**
+- **Panel**: The arrow beside the translate button, under **Provider** and **Model**
 
 ### Translation Provider Selection
 
-The translation provider is independent of STT and TTS. Changing a speech provider does not change the translation provider. Choose it in Settings or the translation controls.
+The translation provider is independent of STT and TTS. Changing a speech provider does not change the translation provider. Choose it in Settings or beside the translate button.
 
-When the saved translation provider cannot be used, the panel and subtitles show and use the same available provider, with a short reason such as “API key not set.” macOS translation hides the cloud model selector. Your saved preference is retained.
+When the saved translation provider cannot be used, the panel and subtitles use another available provider. The translate button names it, and its menu gives the reason, such as “API key not set.” Your saved preference is retained.
 
 ## Subtitle Real-time Translation
 
-When using subtitle mode, you can enable real-time translation that translates speech as you speak. This works with all audio sources (microphone, system audio, app audio).
+Subtitles can be translated as you speak. This works with all audio sources (microphone, system audio, app audio).
 
 ### How It Works
 
-1. Enable subtitle mode (`Ctrl + Option + S`)
-2. Click the globe icon (🌐) in the subtitle header to enable translation
-3. Select your target language and translation provider
+1. Turn on subtitles (`Ctrl + Option + S`)
+2. Click the translate icon at the top of the subtitles
+3. Choose the provider and the target language beside it
 4. Start recording — translations appear in real-time
 
 ### Translation Providers for Subtitles
@@ -178,7 +178,7 @@ When using subtitle mode, you can enable real-time translation that translates s
 - **Caching** — Repeated phrases are translated instantly from cache (up to 200 entries)
 - **Context-aware** — LLM providers use recent sentences as context for better translations
 - **Pause detection** — Automatically triggers translation after 1.5 seconds of silence
-- **Settings sync** — Translation settings sync from the STT panel when subtitle mode starts
+- **Shared settings** — The subtitles and the panels share the provider and the target language
 
 ### Limitations
 
@@ -188,7 +188,7 @@ When using subtitle mode, you can enable real-time translation that translates s
 
 ## Language Selection
 
-Cloud STT supports automatic detection or a supported language selection. Cloud TTS generally detects the language from the text; the manual TTS language picker is available for ElevenLabs.
+Cloud STT detects the language or uses the one you choose. macOS STT needs a chosen language and starts with the language of your Mac. Cloud TTS generally detects the language from the text; the manual TTS language picker is available for ElevenLabs.
 
 ## TTS Speed Control (Save Audio)
 
@@ -202,7 +202,7 @@ When saving audio to a file, speed is controlled differently from real-time play
 | macOS | Words per minute | 50–500 | Based on 175 wpm baseline |
 | Grok | — | — | No speed parameter; wrap text with `<slow>...</slow>` or `<fast>...</fast>` for pacing |
 
-For real-time playback, speed is controlled locally via audio processing for providers that support it, allowing dynamic adjustment during playback. Providers without an API speed parameter (OpenAI, Grok) disable the speed slider in Settings.
+For real-time playback, speed is controlled locally via audio processing for providers that support it, allowing dynamic adjustment during playback.
 
 ## Privacy Considerations
 
@@ -215,15 +215,15 @@ When using cloud providers:
 
 ### Panels, files, and accessibility
 
-Translation is an optional, collapsible section below the text. Speech controls remain separate. Settings can be widened; model descriptions appear below their short names. Tab navigation keeps its focus indication. The quick microphone supports accessibility activation and shows a one-time click/drag hint; Reduce Motion disables its pulse. Panels use a system material, with opaque backgrounds when Reduce Transparency or Increase Contrast is enabled.
+The floating mic supports accessibility activation and shows a one-time hint; Reduce Motion disables its pulse. Panels have opaque backgrounds.
 
-File transcription appends to the existing draft. An empty recognition result leaves it unchanged. The chooser and drop areas accept MP3, WAV, M4A, AAC, AIFF/AIF, WebM, OGG, FLAC, and MP4, except AAC and AIFF/AIF with OpenAI; decoding still depends on the chosen provider. Local macOS transcription allows up to 100 MB with no duration limit. Cloud providers retain their displayed size limits. Speech recognition downloads its initial language model before opening the microphone, shows progress separately, and can be cancelled.
+File transcription appends to the text already in the panel. An empty recognition result leaves it unchanged. The chooser and drop areas accept MP3, WAV, M4A, AAC, AIFF/AIF, WebM, OGG, FLAC, and MP4, except AAC and AIFF/AIF with OpenAI; decoding still depends on the chosen provider. Local macOS transcription allows up to 100 MB with no duration limit. Cloud providers retain their displayed size limits. Speech recognition downloads its initial language model before opening the microphone, shows progress separately, and can be cancelled.
 
 Stopping subtitles keeps the overlay and its text visible. Use Close to remove it. Alerts and save dialogs attach to the active window. Window positions are fitted to connected displays after a display change. If an automatic paste cannot be confirmed, SpeechDock leaves the text on the clipboard and says so. Shortcut registration failures and duplicate panel shortcuts appear in Settings.
 
 ### Spaces and full screen
 
-Subtitles, the quick microphone, its HUD, the shortcut panel, and the menu open on the current Space and can accompany another app in full screen. They do not appear on every Space. Open or invoke a tool again to bring it to the active Space. Editable STT/TTS panels activate SpeechDock and show its Dock icon; opening them from another app’s full screen moves to a normal desktop Space. Settings and ordinary window-style panels follow normal macOS window behavior. OCR captures the selected display region using ScreenCaptureKit.
+Subtitles, the floating mic, its HUD, the shortcut panel, and the menu open on the current Space and can accompany another app in full screen. They do not appear on every Space. Open or invoke a tool again to bring it to the active Space. Editable STT/speech panels activate SpeechDock and show its Dock icon; opening them from another app’s full screen moves to a normal desktop Space. Settings and ordinary window-style panels follow normal macOS window behavior. OCR captures the selected display region using ScreenCaptureKit.
 
 ---
 

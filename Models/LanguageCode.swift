@@ -35,7 +35,7 @@ enum LanguageCode: String, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .auto: return "Auto"
+        case .auto: return NSLocalizedString("Auto", comment: "Language")
         case .english: return "English"
         case .japanese: return "日本語"
         case .chinese: return "中文"
@@ -165,6 +165,12 @@ extension LanguageCode {
         commonLanguages.filter { $0 != .portuguese }
     }
 
+    /// The languages to choose from. macOS does not detect the spoken language.
+    static func choices(for provider: RealtimeSTTProvider) -> [LanguageCode] {
+        let languages = supportedLanguages(for: provider).filter { $0 != .auto }
+        return provider == .macOS ? languages : [.auto] + languages
+    }
+
     /// Get supported languages for a given STT provider
     static func supportedLanguages(for provider: RealtimeSTTProvider) -> [LanguageCode] {
         switch provider {
@@ -218,19 +224,11 @@ extension LanguageCode {
         return sorted
     }
 
-    /// Check if Auto detection is supported for a provider
-    static func supportsAutoDetection(for provider: RealtimeSTTProvider) -> Bool {
-        switch provider {
-        case .macOS:
-            return true  // Uses system locale when Auto is selected
-        case .openAI, .gemini, .elevenLabs, .grok:
-            return true
-        }
-    }
-
-    /// Get default language for a provider
-    /// All providers currently support Auto detection
+    /// The language a provider starts with: detected, or this Mac's language where it cannot be.
     static func defaultLanguage(for provider: RealtimeSTTProvider) -> LanguageCode {
-        return .auto
+        guard provider == .macOS else { return .auto }
+        let system = Locale.preferredLanguages.lazy.compactMap { LanguageCode(rawValue: String($0.prefix(2))) }
+        let supported = supportedLanguages(for: .macOS)
+        return system.first(where: supported.contains) ?? .english
     }
 }

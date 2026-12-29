@@ -1,31 +1,9 @@
-/* Localizable.strings - Simplified Chinese */
-
 /* ===== Menu Bar ===== */
 "Recording" = "录音中";
-"Processing" = "处理中";
-"Speaking" = "朗读中";
-"Speech-to-Text" = "语音转文字";
-"Text-to-Speech" = "文字转语音";
-"Microphone access required" = "需要麦克风访问权限";
-"Accessibility access required" = "需要辅助功能访问权限";
 "Stop" = "停止";
-"Transcription" = "语音转录";
-"Subtitle Mode" = "字幕模式";
-"On" = "开";
-"Off" = "关";
-"Floating Mic Button" = "悬浮麦克风按钮";
+"Transcription" = "转录";
 "Transcribe Audio File..." = "转录音频文件...";
-"Provider" = "服务商";
-"Provider:" = "服务商:";
-"Language:" = "语言:";
-"Input:" = "输入:";
-"Output:" = "输出:";
-"Model:" = "模型:";
-"Voice:" = "语音:";
-"Speed:" = "速度:";
-"Text to Speech" = "文字转语音";
-"OCR Region to TTS" = "OCR 区域朗读";
-"Help & Documentation" = "帮助与文档";
+"Provider" = "提供商";
 "About SpeechDock" = "关于 SpeechDock";
 "Settings..." = "设置...";
 "Quit SpeechDock" = "退出 SpeechDock";
@@ -35,28 +13,16 @@
 "System Audio" = "系统音频";
 "App Audio" = "应用音频";
 "App" = "应用";
-"No microphones detected" = "未检测到麦克风";
-"No apps detected" = "未检测到应用";
 "Recent" = "最近使用";
 "Refresh Apps" = "刷新应用列表";
 "System Default" = "系统默认";
-"No output devices detected" = "未检测到输出设备";
 
 /* ===== STT Panel ===== */
 "Starting..." = "启动中...";
 "Recording..." = "录音中...";
-"Transcribing File..." = "文件转录中...";
-"Processing..." = "处理中...";
-"Error" = "错误";
 "Listening..." = "聆听中...";
 "Transcribing..." = "转录中...";
-"Subtitle" = "字幕";
 "Panel" = "面板";
-"Target:" = "目标:";
-"None" = "无";
-"Paste Target:" = "粘贴目标:";
-"No window selected" = "未选择窗口";
-"Use arrow keys to preview" = "使用方向键预览";
 "No Preview" = "无预览";
 "Paste" = "粘贴";
 "Record" = "录音";
@@ -64,14 +30,9 @@
 "Copy" = "拷贝";
 "Copied!" = "已拷贝！";
 "Cancel" = "取消";
-"Press keys..." = "请按键...";
 
 /* STT Panel - Placeholder */
-"Press Record (%@) to start transcription" = "按下录音 (%@) 开始语音转录";
-"Or drop an audio file here" = "或将音频文件拖放到此处";
-"Switch to OpenAI, Gemini, ElevenLabs, or Grok for file transcription" = "请切换到 OpenAI、Gemini、ElevenLabs 或 Grok 以进行文件转录";
 "Transcribing file..." = "文件转录中...";
-"Drop audio file to transcribe" = "拖放音频文件以进行转录";
 
 /* STT Panel - Save Panel */
 "Save Transcription" = "保存转录文本";
@@ -80,43 +41,23 @@
 /* STT Panel - File Drop */
 "File Transcription" = "文件转录";
 
-/* ===== TTS Panel ===== */
 /* "Text-to-Speech" - already defined above */
-"Speaking..." = "朗读中...";
-"Paused" = "已暂停";
 "Generating audio..." = "正在生成音频...";
-"Type text here, or:" = "在此输入文本，或:";
-"OCR" = "OCR";
 "Speak" = "朗读";
-"Save Audio" = "保存音频";
+"Save Audio" = "存储音频";
 "Pause" = "暂停";
 "Resume" = "继续";
-"Playback Speed" = "播放速度";
-
-/* TTS Panel - Placeholder */
-"• Select text elsewhere and press %@" = "• 在其他位置选择文本后按 %@";
-"• Use OCR (%@) to capture screen text" = "• 使用 OCR (%@) 捕获屏幕文字";
 
 /* ===== Subtitle Overlay ===== */
-"(%@ to stop)" = "(%@ 停止)";
 "Loading..." = "加载中...";
 "No languages available" = "没有可用的语言";
 
 /* ===== Translation Controls ===== */
 "Translate" = "开始翻译";
-"Original" = "原文";
-"Translating..." = "翻译中...";
-"Select..." = "选择...";
 "Download Languages..." = "下载语言...";
 "Refresh Status" = "刷新状态";
 "Select a target language" = "请选择目标语言";
-"Translate to %@" = "翻译为%@";
-"Revert to original text" = "恢复为原文";
-"Cancel translation" = "取消翻译";
-"Target language: %@" = "目标语言: %@";
-"Cannot change during translation" = "翻译过程中无法更改";
-"Translation provider: %@" = "翻译服务商: %@";
-"Translation model: %@" = "翻译模型: %@";
+"Translate to %@" = "翻译成%@";
 
 /* Translation - Language Pack Alerts */
 "Language Pack Required" = "需要语言包";
@@ -136,31 +77,7 @@
 "About" = "关于";
 
 /* Settings - Section Headers */
-"Provider & Model" = "服务商与模型";
 "Audio Input" = "音频输入";
-"Recording & Panel" = "录音与面板";
-"Provider & Voice" = "服务商与语音";
-"Playback" = "播放";
-"Language & Output" = "语言与输出";
-"Panel Translation" = "面板翻译";
-"Subtitle Translation" = "字幕翻译";
-"Translation provider and model used by the Translate button in the STT and TTS panels." = "STT 和 TTS 面板中翻译按钮使用的服务商和模型。";
-"Real-time translation for subtitle mode (STT). Active only when subtitle mode is enabled." = "字幕模式 (STT) 的实时翻译。仅在字幕模式启用时有效。";
-"Panel Appearance" = "面板外观";
-
-/* Settings - General - STT */
-"STT Provider" = "STT 服务商";
-"TTS Provider" = "TTS 服务商";
-"Set API keys in the API Keys tab to enable more providers" = "在 API 密钥选项卡中设置 API 密钥以启用更多服务商";
-"Set API keys in the API Keys section to enable more providers" = "在 API 密钥部分设置 API 密钥以启用更多服务商";
-
-/* Settings - STT Provider Descriptions */
-"Apple Speech (offline, realtime, no time limit)" = "Apple Speech（离线、实时、无时间限制）";
-"Apple Speech (offline, fast)" = "Apple Speech（离线、快速）";
-"OpenAI Realtime API (high quality)" = "OpenAI Realtime API（高质量）";
-"Gemini Live API (multimodal)" = "Gemini Live API（多模态）";
-"ElevenLabs Scribe (low latency)" = "ElevenLabs Scribe（低延迟）";
-"Grok Voice Agent (low latency)" = "Grok Voice Agent（低延迟）";
 
 /* File Transcription Descriptions */
 "OpenAI API (max 25MB)" = "OpenAI API（最大 25MB）";
@@ -168,175 +85,60 @@
 "Gemini API (max 14MB)" = "Gemini API（最大 14MB）";
 "Scribe v3 (max 25MB, ~2h audio)" = "Scribe v3（最大 25MB，约 2 小时音频）";
 "Realtime only" = "仅限实时";
-"Apple Speech (offline, max 500MB)" = "Apple Speech（离线，最大 500MB）";
-
-/* Settings - TTS Provider Descriptions */
-"Local (offline, fast)" = "本地（离线、快速）";
-"OpenAI TTS (high quality)" = "OpenAI TTS（高质量）";
-"Gemini TTS (multilingual)" = "Gemini TTS（多语言）";
-"ElevenLabs (natural voices)" = "ElevenLabs（自然语音）";
-"Grok TTS (5 voices)" = "Grok TTS（5 种语音）";
 
 /* Settings - Translation Provider Descriptions */
-"On-device, no API key" = "设备端处理，无需 API 密钥";
 "Requires macOS 26+" = "需要 macOS 26+";
-"Gemini 3 Flash (default), high quality" = "Gemini 3 Flash（默认），高质量";
-"Grok 3 Fast, high quality" = "Grok 3 Fast，高质量";
 "Language" = "语言";
 "Model" = "模型";
 "Voice" = "语音";
 "Speed" = "速度";
-"Audio Source" = "音频源";
-
-/* Settings - General - STT Language Help */
-"Auto uses system locale. Select a specific language for better accuracy." = "自动使用系统区域设置。选择特定语言可提高准确率。";
-"Auto detects the language. Specifying a language can improve accuracy." = "自动检测语言。指定语言可提高准确率。";
-"Auto detects the language. Note: Portuguese is not supported." = "自动检测语言。注意：不支持葡萄牙语。";
 
 /* Settings - Audio Source Descriptions */
 "Record from microphone" = "从麦克风录音";
 "Capture all system audio output" = "捕获所有系统音频输出";
 "Capture audio from a specific app" = "捕获特定应用的音频";
 
-"System Audio requires Screen Recording permission." = "系统音频需要屏幕录制权限。";
-"App-specific audio capture is available in the menu bar and STT panel." = "可在菜单栏和 STT 面板中使用特定应用音频捕获功能。";
-"Select the microphone device for speech recognition." = "选择用于语音识别的麦克风设备。";
 "Audio Output" = "音频输出";
-"Select the audio output device for speech playback." = "选择用于语音播放的音频输出设备。";
-
-/* Settings - General - VAD */
-"Auto-Stop Settings" = "自动停止设置";
-"Min. recording time" = "最短录音时长";
-"Silence duration" = "静音时长";
-"Recording must reach this duration before auto-stop activates." = "录音需达到此时长后自动停止才会生效。";
-"Duration of silence required to trigger auto-stop." = "触发自动停止所需的静音时长。";
-"Reset to Defaults" = "恢复默认";
-
-/* Settings - General - STT Panel Behavior */
-"Panel Behavior" = "面板行为";
-"Auto-start recording" = "自动开始录音";
-"When enabled, recording starts automatically when the STT panel opens." = "启用后，打开 STT 面板时将自动开始录音。";
-"Close panel after paste" = "粘贴后关闭面板";
-"When enabled, the STT panel closes automatically after pasting text." = "启用后，粘贴文本后 STT 面板将自动关闭。";
-
-/* Settings - General - TTS Panel Behavior */
-"Auto-speak on panel open" = "打开面板时自动朗读";
-"When enabled, TTS starts speaking automatically when the panel opens with text." = "启用后，当面板中有文本时打开面板将自动开始朗读。";
 
 /* Settings - General - TTS Speed */
-"Slow" = "慢";
-"Fast" = "快";
-"Reset" = "重置";
-"Adjust playback speed (0.25x–4.0x)" = "调整播放速度 (0.25x–4.0x)";
-"Gemini uses prompt-based pacing (approximate adjustment)" = "Gemini 使用基于提示的语速控制（近似调整）";
-"Adjust playback speed (actual range: 0.7x–1.2x)" = "调整播放速度（实际范围：0.7x–1.2x）";
-"Adjust playback speed" = "调整播放速度";
 "macOS built-in speech recognition" = "macOS 内置语音识别";
 "macOS built-in TTS" = "macOS 内置语音合成";
-"Use the playback controls to change speed. Saved audio retains the original pace." = "使用播放控件更改速度。保存的音频保持原始语速。";
-"Speed changes playback only. Saved audio retains the original pace." = "速度只影响播放。保存的音频保持原始语速。";
-"Speed control not available. Wrap text with <slow> or <fast> for pacing effects." = "无法调整速度。可用 <slow> 或 <fast> 包围文本来改变语速。";
-"Change speed using the playback controls" = "使用播放控件更改速度";
-"Adjust local playback speed (0.5x–2.0x); saved audio stays at 1.0x" = "调整播放速度（0.5x–2.0x）；保存的音频保持 1.0x";
-"Grok TTS does not support speed control" = "Grok TTS 不支持调整速度";
 "Drag to select OCR region" = "拖动以选择 OCR 区域";
 "Press ESC to cancel" = "按 ESC 取消";
-"Gemini uses natural language pace control (approximate)." = "Gemini 使用自然语言语速控制（近似）。";
-"ElevenLabs has limited speed range (0.7x-1.2x mapped)." = "ElevenLabs 速度范围有限（映射至 0.7x-1.2x）。";
-"Grok Voice Agent does not support speed control." = "Grok Voice Agent 不支持速度控制。";
-"Grok Voice Agent does not support speed control" = "Grok Voice Agent 不支持速度控制";
-
-/* Settings - General - TTS Language */
-"Specifies the output language for speech synthesis." = "指定语音合成的输出语言。";
 
 /* Settings - General - Translation */
 "Translation" = "翻译";
 
 /* Settings - General - Appearance */
 "Appearance" = "外观";
-"Text Font Size" = "文本字号";
-"Font size for text in STT and TTS panels." = "STT 和 TTS 面板中的文本字号。";
-"Panel Style" = "面板样式";
 "Floating" = "悬浮";
 "Standard Window" = "标准窗口";
-"Floating: Always-on-top borderless panels. Standard Window: Regular windows with title bar. Only one panel (STT or TTS) can be open at a time." = "悬浮：始终置顶的无边框面板。标准窗口：带标题栏的普通窗口。STT 和 TTS 面板同一时间只能打开一个。";
 
 /* Settings - General - Subtitle Mode */
-"Enable Subtitle Mode" = "启用字幕模式";
-"Display real-time transcription as subtitles during recording." = "录音时将实时转录内容显示为字幕。";
 "Position" = "位置";
-"Font Size" = "字号";
 "Text Opacity" = "文本不透明度";
 "Background Opacity" = "背景不透明度";
-"Max Lines" = "最大行数";
-"%lld lines" = "%lld 行";
-"Hide STT Panel when active" = "字幕模式激活时隐藏 STT 面板";
-"Temporarily hide the STT panel when subtitle mode is active." = "字幕模式激活时临时隐藏 STT 面板。";
-
-/* Settings - General - Subtitle Translation */
-"Real-Time Translation" = "实时翻译";
-"Enable Real-Time Translation" = "启用实时翻译";
-"Translate subtitles to target language in real-time." = "将字幕实时翻译为目标语言。";
-"Requires macOS 26+ for on-device translation, or set up API keys." = "设备端翻译需要 macOS 26+，或设置 API 密钥。";
-"Target Language" = "目标语言";
-"Only languages with installed language packs are shown. Install more in System Settings > General > Language & Region > Translation Languages." = "仅显示已安装语言包的语言。可在系统设置 > 通用 > 语言与地区 > 翻译语言中安装更多语言。";
-"Show Original Text" = "显示原文";
-"Display original text above the translation." = "在译文上方显示原文。";
-
-/* Subtitle translation provider descriptions */
-"Fast on-device translation. Requires macOS 26+." = "快速设备端翻译。需要 macOS 26+。";
-"OpenAI translation (100+ languages). Higher latency." = "OpenAI 翻译（100 多种语言）。延迟较高。";
-"Gemini translation (100+ languages). Higher latency." = "Gemini 翻译（100 多种语言）。延迟较高。";
-"Grok translation (100+ languages). Higher latency." = "Grok 翻译（100 多种语言）。延迟较高。";
-
-/* Settings - General - Startup */
-"Startup" = "启动";
-"Launch at Login" = "登录时启动";
-"SpeechDock will start automatically when you log in" = "登录时 SpeechDock 将自动启动";
-"Launch at login requires macOS 13 or later" = "登录时启动需要 macOS 13 或更高版本";
 
 /* ===== Settings - Shortcuts ===== */
-"Global Hotkeys" = "全局快捷键";
-"Toggle STT Panel" = "切换 STT 面板";
-"Toggle TTS Panel" = "切换 TTS 面板";
-"Toggle Subtitle Mode" = "切换字幕模式";
 "Show Shortcuts" = "显示快捷键";
-"Quick Transcription" = "快速转录";
-"Click on a shortcut and press a new key combination to change it. Shortcuts must include at least one modifier key (⌘, ⌥, ⌃, or ⇧)." = "点击快捷键并按下新的组合键进行更改。快捷键必须包含至少一个修饰键（⌘、⌥、⌃ 或 ⇧）。";
-"STT Panel Shortcuts" = "STT 面板快捷键";
-"Shortcuts available when the STT transcription panel is open." = "STT 转录面板打开时可用的快捷键。";
-"TTS Panel Shortcuts" = "TTS 面板快捷键";
-"Shortcuts available when the TTS panel is open. STT and TTS panels are mutually exclusive, so they can share the same shortcuts." = "TTS 面板打开时可用的快捷键。STT 和 TTS 面板互斥，因此可以共享相同的快捷键。";
-"Common Shortcuts" = "通用快捷键";
-"Shortcuts available in both STT and TTS panels." = "在 STT 和 TTS 面板中均可使用的快捷键。";
 "Press shortcut..." = "按下快捷键...";
-"Reset Global Hotkeys" = "重置全局快捷键";
-"Reset Panel Shortcuts" = "重置面板快捷键";
 "Reset to default" = "恢复默认";
 
 /* Settings - Shortcuts - Action Names */
 "Stop Recording" = "停止录音";
-"Select Target" = "选择目标";
+"Select Target" = "选择粘贴位置";
 "Stop Speaking" = "停止朗读";
 "Close" = "关闭";
-"Increase Font Size" = "增大字号";
-"Decrease Font Size" = "减小字号";
-"Reset Font Size" = "重置字号";
+"Increase Font Size" = "放大文字";
+"Decrease Font Size" = "缩小文字";
+"Reset Font Size" = "默认文字大小";
 
 /* ===== Settings - Text Replacement ===== */
 "URLs" = "URL";
 "Email Addresses" = "电子邮件地址";
 "File Paths" = "文件路径";
-"Built-in Patterns" = "内置模式";
-"Automatically replace common patterns like URLs and emails." = "自动替换 URL 和电子邮件等常见模式。";
-"Custom Rules" = "自定义规则";
-"%lld rules" = "%lld 条规则";
-"No custom rules" = "无自定义规则";
-"Add rules for specific text replacements." = "添加特定文本替换规则。";
-"Add Rule" = "添加规则";
 "Find" = "查找";
 "Replace With" = "替换为";
-"Replace" = "替换";
 "Replacement" = "替换文本";
 "Add" = "添加";
 "Import..." = "导入...";
@@ -349,48 +151,24 @@
 
 /* ===== Settings - API Keys ===== */
 "API Key" = "API 密钥";
-"Validating..." = "验证中...";
-"Save to Keychain" = "保存到 Keychain";
-"Save Reference" = "保存引用";
-"Remove" = "移除";
-"From Environment" = "来自环境变量";
-"From Keychain" = "来自 Keychain";
 "Not Set" = "未设置";
-"Valid ✓ Saved!" = "有效 ✓ 已保存！";
 "Could not verify (saved anyway)" = "无法验证（已保存）";
-"Removed" = "已移除";
 
 /* ===== About View ===== */
-"Version %@ (%@)" = "版本 %@ (%@)";
-"Speech-to-Text and Text-to-Speech\nfor macOS" = "macOS 语音转文字与文字转语音工具";
-"Created by" = "开发者";
-"GitHub Repository" = "GitHub 仓库";
 "Documentation" = "文档";
 "Check for Updates..." = "检查更新...";
 
 /* ===== Shortcut HUD ===== */
 "Keyboard Shortcuts" = "键盘快捷键";
-"Press ESC or %@ to dismiss" = "按 ESC 或 %@ 关闭";
 "STT Panel" = "STT 面板";
 "TTS Panel" = "TTS 面板";
 "Common" = "通用";
 "Click to execute" = "点击执行";
 
-/* ===== Floating Mic Button / Quick Input ===== */
-"Click or %@ to start dictation" = "点击或按 %@ 开始听写";
-
 /* ===== AppDelegate - Permission Alert ===== */
-"Permissions Required" = "需要访问权限";
-"SpeechDock needs the following permissions to work properly:" = "SpeechDock 需要以下权限才能正常工作:";
-"For speech recognition" = "用于语音识别";
-"For global keyboard shortcuts and text insertion" = "用于全局键盘快捷键和文本插入";
-"For window thumbnails in target selection" = "用于目标选择中的窗口缩略图";
 "Accessibility" = "辅助功能";
 "System & App Protection Override" = "系统与App保护覆盖";
 "Screen Recording" = "屏幕录制";
-"Click \"Open Settings & Quit\" to open System Settings. SpeechDock will quit so you can grant permissions without interruption. After granting them, relaunch SpeechDock." = "点击「打开设置并退出」以打开系统设置。SpeechDock 将退出，以便您可以不受干扰地授予权限。授权完成后，请重新启动 SpeechDock。";
-"Open Settings & Quit" = "打开设置并退出";
-"Later" = "稍后";
 
 /* AppDelegate - Duplicate Instance */
 "SpeechDock is already running" = "SpeechDock 已在运行";
@@ -400,7 +178,6 @@
 /* ===== AppState ===== */
 "Select Audio File" = "选择音频文件";
 "Choose a location to save the audio file" = "选择音频文件的保存位置";
-"Choose an audio file to transcribe" = "选择要转录的音频文件";
 
 /* ===== FloatingWindowManager ===== */
 "Paste Destination Unavailable" = "粘贴目标不可用";
@@ -408,23 +185,11 @@
 "The window \"%@\" has been closed. Please select another destination." = "窗口「%@」已关闭。请选择其他粘贴目标。";
 
 /* ===== Spell Check ===== */
-"✓ No spelling errors" = "✓ 无拼写错误";
-"No spelling errors" = "无拼写错误";
 "Spell Check Complete" = "拼写检查完成";
 "No spelling errors found." = "未发现拼写错误。";
-"Spell Check" = "拼写检查";
-"Clear Text" = "清除文本";
-"Press Original to edit" = "按「原文」以编辑";
+"Clear Text" = "清除文字";
 
 /* ===== Tool Tips ===== */
-"Decrease Font Size (%@)" = "减小字号 (%@)";
-"Reset Font Size (%@)" = "重置字号 (%@)";
-"Increase Font Size (%@)" = "增大字号 (%@)";
-"Close (⌘W)" = "关闭 (⌘W)";
-"Subtitle Mode: On (⌃⌥S)" = "字幕模式: 开 (⌃⌥S)";
-"Subtitle Mode: Off (⌃⌥S)" = "字幕模式: 关 (⌃⌥S)";
-"Capture text with OCR (%@)" = "使用 OCR 捕获文字 (%@)";
-"Refresh voice list" = "刷新语音列表";
 "Refresh voice list from API" = "从 API 刷新语音列表";
 "Hide controls" = "隐藏控件";
 "Show controls" = "显示控件";
@@ -432,8 +197,6 @@
 "Enable translation" = "启用翻译";
 "Disable translation" = "停用翻译";
 "Translation provider" = "翻译服务商";
-"Click to adjust playback speed" = "点击调整播放速度";
-"Click to set playback speed" = "点击设置播放速度";
 
 /* ===== File Transcription Errors ===== */
 "Audio file not found" = "未找到音频文件";
@@ -452,26 +215,14 @@
 
 /* ===== Transcription History ===== */
 "Transcription History" = "转录历史";
-"No history" = "无历史记录";
-"Clear History" = "清除历史";
 
 /* ===== TTS File Drop ===== */
-"Drop text file to load" = "拖放文本文件以加载";
-"Unsupported File" = "不支持的文件";
-"Only text files are supported: .txt, .md, .text, .rtf" = "仅支持文本文件：.txt、.md、.text、.rtf";
-"File Too Large" = "文件过大";
 "Maximum file size is 1MB." = "最大文件大小为 1MB。";
 
 /* ===== Target App Unavailable ===== */
 "The target application" = "目标应用程序";
 "Target App Unavailable" = "目标应用不可用";
 "'%@' is no longer running. The transcribed text has been saved to your clipboard. You can paste it manually with ⌘V." = "「%@」已不再运行。转录文本已保存到剪贴板。您可以使用 ⌘V 手动粘贴。";
-"Paste Failed" = "粘贴失败";
-"Could not paste the text automatically. The transcribed text has been saved to your clipboard. You can paste it manually with ⌘V." = "无法自动粘贴文本。转录文本已保存到剪贴板。您可以使用 ⌘V 手动粘贴。";
-"• Drop a text file (.txt, .md)" = "• 拖放文本文件 (.txt, .md)";
-"Or drop a text file here" = "或将文本文件拖放到此处";
-"Not a Text File" = "不是文本文件";
-"This file appears to be a binary file, not a text file." = "此文件似乎是二进制文件，而非文本文件。";
 
 /* ===== Donation ===== */
 "Thank you for using SpeechDock" = "感谢使用 SpeechDock";
@@ -487,7 +238,6 @@
 "── Premium ──" = "── 高级 ──";
 "── Enhanced ──" = "── 增强 ──";
 "── Standard ──" = "── 标准 ──";
-"N/A" = "N/A";
 
 /* Interface and permission guidance */
 "API key not set" = "未设置 API 密钥";
@@ -521,23 +271,15 @@
 "Translation is not available. Please try again." = "翻译不可用。请重试。";
 "macOS translation requires macOS 26 or later. Choose another provider." = "macOS 翻译需要 macOS 26 或更高版本。请选择其他提供商。";
 "Permission to control other apps is needed to insert text into another app. You can still copy and paste manually." = "向其他应用插入文本需要控制其他应用的权限。您仍可手动复制和粘贴。";
-"Allow" = "允许";
-"Allow only the features you need. Text to speech works without microphone access." = "仅授权您需要的功能。朗读文本无需麦克风权限。";
 "Also used by: %@" = "也用于：%@";
 "Click or %@ to dictate; drag to move" = "点击或按 %@ 进行语音输入；拖动以移动";
 "Click to dictate; drag to move" = "点击进行语音输入；拖动以移动";
-"Continue" = "继续";
 "Copied to Clipboard" = "已复制到剪贴板";
 "Could Not Import Text" = "无法导入文本";
 "Denied" = "已拒绝";
 "Downloading language model: %d%%" = "正在下载语言模型：%d%%";
 "Drag to move window" = "拖动以移动窗口";
-"For OCR, system/app audio capture and window thumbnails" = "用于 OCR、系统/应用音频捕获和窗口缩略图";
-"For inserting text into other apps and reading selected text" = "用于向其他 App 插入文本和读取所选文本";
-"Open Settings" = "打开设置";
-"• Select text elsewhere and press %@ (allow it in Permissions... in the menu)" = "• 在其他位置选择文本并按 %@（需在菜单的“权限…”中允许）";
 "Granted" = "已授权";
-"If Screen Recording is enabled in System Settings but still unavailable here, restart SpeechDock." = "如果系统设置已允许屏幕录制，但此处仍无法使用，请重新启动 SpeechDock。";
 "Language not supported" = "不支持此语言";
 "Maximum %d MB · Duration: %@" = "最大 %d MB · 时长：%@";
 "Maximum 100 MB · No duration limit" = "最大 100 MB · 时长不限";
@@ -548,13 +290,11 @@
 "Not requested" = "尚未请求";
 "Paste could not be verified. You can paste the copied text manually." = "无法确认粘贴是否成功。您可以手动粘贴已复制的文本。";
 "Not pasted, because SpeechDock is not allowed to control this app. You can paste the copied text manually." = "SpeechDock 未获准控制此 App，因此未粘贴。您可以手动粘贴已复制的文本。";
-"Permissions..." = "权限…";
 "Preparing speech recognition..." = "正在准备语音识别…";
 "Recording %@ — click or %@ to stop" = "正在录音 %@ — 点击或按 %@ 停止";
 "Restricted" = "受限";
 "Screen Recording access is needed to capture system or app audio." = "捕获系统或应用音频需要屏幕录制权限。";
 "Screen Recording access is needed to capture text with OCR." = "使用 OCR 捕获文本需要屏幕录制权限。";
-"Select the language you will speak. macOS recognition uses this language." = "请选择您将使用的语言。macOS 语音识别将使用此语言。";
 "Shortcut conflicts" = "快捷键冲突";
 "Shortcut could not be registered (error %d). Choose another combination." = "无法注册快捷键（错误 %d）。请选择其他组合。";
 "SpeechDock Settings" = "SpeechDock 设置";
@@ -562,14 +302,10 @@
 "The file could not be read as text. Save plain text as UTF-8, or use a valid RTF file." = "无法将文件读取为文本。请将纯文本保存为 UTF-8，或使用有效的 RTF 文件。";
 "Close subtitles" = "关闭字幕";
 "Stopped" = "已停止";
-"%@ to stop" = "按 %@ 停止";
 "No limit" = "不限";
 "~10 min" = "约 10 分钟";
 "~2 hours" = "约 2 小时";
 "On-device speech recognition (macOS 26+)" = "设备端语音识别（macOS 26 及以上）";
-
-/* Translation row */
-"Translation:" = "翻译:";
 
 /* API keys: 1Password references */
 "1Password CLI (op) was not found" = "未找到 1Password CLI（op）";
@@ -580,45 +316,161 @@
 "1Password reference could not be read" = "无法读取 1Password 引用";
 "%@ API key: %@" = "%1$@ API 密钥：%2$@";
 "%@ API key not found" = "未找到 %@ API 密钥";
-"About API Keys" = "关于 API 密钥";
-"Each field takes the key itself or a 1Password reference (op://vault/item/field). A reference is read with the 1Password CLI (op) when Settings opens or a key is first needed; only the reference is stored in the keychain." = "每个字段可以填写密钥本身，或 1Password 引用（op://保险库/项目/字段）。引用会在打开设置或首次需要密钥时，通过 1Password CLI（op）读取；钥匙串中只保存引用。";
-"SpeechDock works without API keys using macOS built-in STT/TTS. Cloud providers below are optional and offer additional voices, models, and languages." = "SpeechDock 无需 API 密钥即可使用 macOS 内置的语音识别和朗读。下方的云服务提供商为可选项，可提供更多声音、模型和语言。";
-"Enables STT (GPT Realtime Whisper, GPT Live Transcribe, GPT Transcribe), TTS (GPT Audio 1.5), and translation. Optional — macOS built-in works without this." = "用于语音识别（GPT Realtime Whisper、GPT Live Transcribe、GPT Transcribe）、朗读（GPT Audio 1.5）和翻译。可选；macOS 内置功能无需此密钥。";
-"Enables STT (Gemini Live, Gemini 3.8 Flash), TTS (Gemini 3.8 Flash / Flash-Lite TTS), and translation. Optional — macOS built-in works without this." = "用于语音识别（Gemini Live、Gemini 3.8 Flash）、朗读（Gemini 3.8 Flash / Flash-Lite TTS）和翻译。可选；macOS 内置功能无需此密钥。";
-"Enables STT (Scribe v3) and TTS (Eleven v3). Optional — macOS built-in works without this." = "用于语音识别（Scribe v3）和朗读（Eleven v3）。可选；macOS 内置功能无需此密钥。";
-"Enables STT (Grok STT), TTS (Grok TTS), and translation. Optional — macOS built-in works without this." = "用于语音识别（Grok STT）、朗读（Grok TTS）和翻译。可选；macOS 内置功能无需此密钥。";
-"Reload from 1Password" = "从 1Password 重新读取";
-"From Environment (%@, older name)" = "来自环境变量（%@，旧名称）";
-"From Environment (%@)" = "来自环境变量（%@）";
-"1Password reference: read" = "1Password 引用：已读取";
-"1Password reference: read when first used" = "1Password 引用：首次使用时读取";
 "Use the form op://vault/item/field" = "请使用 op://保险库/项目/字段 的格式";
 "1Password CLI (op) could not be verified" = "无法验证 1Password CLI（op）的签名";
 "The audio input changed, so recording stopped. Start recording again." = "音频输入已更改，录音已停止。请重新开始录音。";
 
-"Could Not Save Audio" = "无法保存音频";
+"Could Not Save Audio" = "无法存储音频";
 "SpeechDock Help" = "SpeechDock 帮助";
 "Top" = "顶部";
 "Bottom" = "底部";
 "On-device, ~18 languages" = "设备端，约 18 种语言";
 "100+ languages, high quality" = "100 多种语言，高质量";
 "Apple Speech (offline, max 100MB)" = "Apple Speech（离线，最大 100MB）";
-"Shows HUD while recording" = "录音时显示 HUD";
-"Pastes text when done" = "结束后粘贴文本";
-"Hide Mic Button" = "隐藏麦克风按钮";
 "Transcription failed" = "转录失败";
-"Reference" = "参考";
 "Unsupported file format: .%@\n\nSupported formats: %@" = "不支持的文件格式：.%@\n\n支持的格式：%@";
 "Save Failed" = "保存失败";
-"Screen Recording permission required" = "需要屏幕录制权限";
 "SpeechDock Permissions" = "SpeechDock 权限";
-"Optional" = "可选";
-"The provider and target language apply to both the panel Translate button and subtitle translation. The model applies to the panel; subtitles use the provider's default model for speed." = "服务提供商和目标语言同时用于面板的“翻译”按钮和字幕翻译。模型仅用于面板；为保证速度，字幕使用该服务提供商的默认模型。";
 "Enter at least %d characters to translate" = "请至少输入 %d 个字符以进行翻译";
-"STT language is the same as translation target" = "语音识别语言与翻译目标语言相同";
-"Show Key" = "显示密钥";
-"Hide Key" = "隐藏密钥";
+"The spoken language is already the target language" = "所说的语言已是目标语言";
 "Invalid API key" = "API 密钥无效";
 "Speech stopped because the audio output changed." = "音频输出已更改，朗读已停止。";
 "Part of the text was left out because the voice did not read it as written." = "由于语音未按原文朗读，部分文本已被略过。";
 "The voice did not read the text as written. Please try again." = "语音未按原文朗读文本，请重试。";
+
+/* ===== Menu ===== */
+"Allow Microphone Access..." = "允许使用麦克风...";
+"Record with Floating Mic" = "用悬浮麦克风录音";
+"Show Floating Mic" = "显示悬浮麦克风";
+"Speak Selected Text" = "朗读所选文本";
+"Speak Text on Screen..." = "朗读屏幕上的文字...";
+"Subtitles" = "字幕";
+
+/* ===== Speech panels ===== */
+"Speech" = "朗读";
+"Sound of This Mac" = "此 Mac 的声音";
+"More" = "更多";
+"Text Size" = "文字大小";
+"Larger" = "放大";
+"Smaller" = "缩小";
+"Default Size" = "默认大小";
+"Check Spelling" = "检查拼写";
+"Save Text..." = "存储文字...";
+"Save Audio..." = "存储音频...";
+"Capture Text on Screen" = "从屏幕获取文字";
+"Voice Tags for Expression" = "语气标签";
+"Preparing the audio file..." = "正在生成音频文件...";
+"Record More" = "继续录音";
+"Copied" = "已拷贝";
+"Stop and Paste" = "停止并粘贴";
+"Paste into %@" = "粘贴到 %@";
+"Paste Destination" = "粘贴位置";
+"Choose with Preview..." = "预览并选择...";
+"Use This Window" = "使用此窗口";
+"Update List" = "更新列表";
+"Translate to" = "翻译成";
+"Show Original" = "显示原文";
+"Cancel Translation" = "取消翻译";
+
+/* ===== Settings pages ===== */
+"Providers without an API key are not listed. Add keys under API Keys." = "没有 API 密钥的提供商不会列出。可在“API 密钥”中添加。";
+"Automatic Stop" = "自动停止";
+"Stop After Silence Of" = "静音多久后停止";
+"Record for at Least" = "最短录音时间";
+"Start recording when the panel opens" = "打开面板时开始录音";
+"Close the panel after pasting" = "粘贴后关闭面板";
+"Saved audio keeps its original speed." = "存储的音频保持原速。";
+"ElevenLabs speaks at 0.7× to 1.2×." = "ElevenLabs 的语速范围为 0.7× 至 1.2×。";
+"Start speaking when the panel opens with text" = "打开含有文字的面板时开始朗读";
+"Languages appear here once downloaded in System Settings > General > Language & Region > Translation Languages." = "在“系统设置 > 通用 > 语言与地区 > 翻译语言”中下载的语言会显示在此处。";
+"Translate subtitles" = "翻译字幕";
+"Show the original above the translation" = "在译文上方显示原文";
+"Show subtitles while recording" = "录音时显示字幕";
+"Hide the transcription panel meanwhile" = "同时隐藏转录面板";
+"Lines" = "行数";
+"Restore Defaults" = "恢复默认设置";
+"Window Style" = "窗口样式";
+"Transcription and Speech Panels" = "转录和朗读面板";
+"A floating panel stays in front of other apps. A new style applies the next time a panel opens." = "浮动面板始终位于其他 App 前面。新样式在下次打开面板时生效。";
+"Permissions" = "权限";
+"Open at Login" = "登录时打开";
+"Allow only what you use. You can change this later in Settings > General." = "只需允许您使用的功能。以后可在“设置 > 通用”中更改。";
+"Done" = "完成";
+"Transcribing what you say" = "转录您说的话";
+"Pasting into other apps and speaking text selected in them" = "粘贴到其他 App 以及朗读其中选中的文字";
+"Speaking text on the screen, recording the sound of this Mac and previewing windows" = "朗读屏幕上的文字、录制此 Mac 的声音和预览窗口";
+"Allow..." = "允许...";
+"Open System Settings..." = "打开系统设置...";
+"If Screen Recording still does not work after you allow it, quit and reopen SpeechDock." = "如果允许后屏幕录制仍不可用，请退出并重新打开 SpeechDock。";
+"Try Again" = "重试";
+"Edit..." = "编辑...";
+"Edit %@ API Key" = "编辑 %@ API 密钥";
+"%@ API Key" = "%@ API 密钥";
+"Transcription, speech and translation work without a key by using macOS. A key adds the provider's voices, models and languages, and the provider charges for their use." = "没有密钥时，转录、朗读和翻译使用 macOS 的功能。添加密钥后可使用提供商的语音、模型和语言，费用由提供商收取。";
+"Environment variable %@" = "环境变量 %@";
+"Keychain" = "钥匙串";
+"1Password" = "1Password";
+"Show key" = "显示密钥";
+"Enter the key, or a 1Password reference such as op://vault/item/field. It is stored in the keychain." = "输入密钥或 op://vault/item/field 形式的 1Password 引用。内容存储在钥匙串中。";
+"Remove Key" = "移除密钥";
+"Checking..." = "正在检查...";
+"Save" = "存储";
+"In Any App" = "在任何 App 中";
+"In the Transcription Panel" = "在转录面板中";
+"In the Speech Panel" = "在朗读面板中";
+"In Both Panels" = "在两个面板中";
+"Click a shortcut, then press the new keys. Include at least one of ⌘, ⌥, ⌃ and ⇧." = "点按快捷键，然后按下新的按键。至少包含 ⌘、⌥、⌃、⇧ 中的一个。";
+"Speak Text on Screen" = "朗读屏幕上的文字";
+"Restore Default App Shortcuts" = "恢复任何 App 中的默认快捷键";
+"Restore Default Panel Shortcuts" = "恢复面板的默认快捷键";
+"Your Replacements" = "您的替换";
+"Replaced when text is read aloud, copied or pasted." = "朗读、复制和粘贴时替换。";
+"Version %@" = "版本 %@";
+"Release Notes" = "更新说明";
+"Subtitles use the provider's default model instead of the one chosen here." = "字幕使用提供商的默认模型，而不是此处选择的模型。";
+
+/* ===== Panel prompts and controls ===== */
+"Turn speech into text" = "将语音转为文字";
+"starts recording" = "开始录音";
+"You can also drop an audio file here." = "也可以将音频文件拖到此处。";
+"Listen to any text" = "聆听任何文字";
+"speaks text selected in another app" = "朗读在其他 App 中选中的文字";
+"You can also type here or drop a text file." = "也可以在此输入或拖入文本文件。";
+"To use it, allow it in Settings > General. You can also type here or drop a text file." = "使用前请在“设置 > 通用”中允许。也可以在此输入或拖入文本文件。";
+"From Screen" = "从屏幕";
+"Translation Settings" = "翻译设置";
+"Add Key..." = "添加密钥...";
+"Transcription Panel" = "转录面板";
+"Speech Panel" = "朗读面板";
+"Both Panels" = "两个面板";
+"Hide Floating Mic" = "隐藏浮动麦克风";
+
+/* ===== Transcription history ===== */
+"Available after the transcription ends" = "转录结束后可选择";
+"Clear History..." = "删除历史...";
+"Saved transcriptions to be deleted: %d. This cannot be undone." = "将删除 %d 条已保存的转录。此操作无法撤销。";
+
+/* ===== Transcription history ===== */
+"Delete saved transcriptions?" = "要删除已保存的转录吗？";
+"Transcriptions to Keep" = "保留的转录数量";
+"Do Not Save" = "不保存";
+"Last %d" = "最近 %d 条";
+"Saved on this Mac. Open them from Transcription History in the menu bar menu." = "保存在这台 Mac 上。可从菜单栏菜单的转录历史中打开。";
+
+/* ===== Transcription history ===== */
+"History" = "历史";
+"Delete" = "删除";
+
+/* ===== Recording, history and accessibility ===== */
+"Pasting..." = "正在粘贴...";
+"When you stop, the text is pasted into the app you were using." = "停止后，文本会粘贴到您刚才使用的应用中。";
+"Could Not Delete Transcriptions" = "无法删除转录";
+"Transcription and speech work without a key by using macOS. A key adds translation and the provider's voices, models and languages, and the provider charges for their use." = "没有密钥时，转录和朗读使用 macOS 的功能。添加密钥后可使用翻译以及提供商的语音、模型和语言，费用由提供商收取。";
+"Fewer Lines" = "减少行数";
+"More Lines" = "增加行数";
+"char" = "字符";
+"word" = "词";
+
+/* ===== Transcription history and translation ===== */
+"Could Not Save to the History" = "无法存储到历史记录";
+"Translates with %1$@. %2$@: %3$@" = "使用%1$@翻译。%2$@：%3$@";

@@ -20,17 +20,14 @@ final class FloatingWindowManager: ObservableObject {
     // MARK: - Window Dimension Constants
     // These dimensions are tuned for typical content size and screen real estate
 
-    /// STT panel initial size (accommodates text area, window selector, and buttons)
-    private static let sttWindowSize = NSSize(width: 540, height: 340)
+    /// STT panel initial size
+    private static let sttWindowSize = NSSize(width: 720, height: 380)
 
-    /// TTS panel initial size (slightly taller for text input and controls)
-    private static let ttsWindowSize = NSSize(width: 540, height: 380)
+    /// TTS panel initial size
+    private static let ttsWindowSize = NSSize(width: 720, height: 380)
 
     /// Minimum window size (ensures all controls remain visible)
-    private static let windowMinSize = NSSize(width: 440, height: 200)
-
-    /// Maximum window size (prevents overly large panels)
-    private static let windowMaxSize = NSSize(width: 900, height: 600)
+    private static let windowMinSize = NSSize(width: 600, height: 280)
 
     // MARK: - Properties
 
@@ -61,8 +58,6 @@ final class FloatingWindowManager: ObservableObject {
     @Published var availableWindows: [WindowInfo] = []
     /// Currently selected window for text insertion
     @Published var selectedWindow: WindowInfo?
-    /// When true, only copy to clipboard without pasting to a window
-    @Published var clipboardOnly: Bool = false
 
     /// Alert state for invalid paste destination
     @Published var showDestinationAlert: Bool = false
@@ -118,7 +113,7 @@ final class FloatingWindowManager: ObservableObject {
         // Get available windows and select the frontmost one by default
         refreshAvailableWindows()
 
-        floatingWindow?.contentView = NSHostingView(rootView: contentView)
+        setContent(contentView)
         restoreWindowFrame()
 
         // Set up observer to handle window close (stop recording if active)
@@ -148,7 +143,7 @@ final class FloatingWindowManager: ObservableObject {
         // Activate window with retry (needed for apps launched via `open` command)
         activateWindowWithRetry()
 
-        // Set up Cmd+W keyboard shortcut handler (SwiftUI shortcuts don't work in borderless windows)
+        // Set up Cmd+W keyboard shortcut handler
         setupKeyboardEventMonitor()
     }
 
@@ -175,16 +170,9 @@ final class FloatingWindowManager: ObservableObject {
 
         availableWindows = windows
 
-        // Keep current selection if it still exists in the list, otherwise select first
-        if !clipboardOnly {
-            if let current = selectedWindow,
-               availableWindows.contains(where: { $0.id == current.id }) {
-                // Current selection still valid, keep it
-            } else {
-                // Select first window only if no valid selection exists
-                selectedWindow = availableWindows.first
-            }
-        }
+        // A destination that has gone is kept, so that pasting says so and asks for
+        // another instead of using a window nobody chose.
+        if selectedWindow == nil { selectedWindow = availableWindows.first }
 
         // Start loading thumbnails asynchronously
         loadThumbnailsAsync()
@@ -235,23 +223,11 @@ final class FloatingWindowManager: ObservableObject {
     /// Select a specific window for text insertion
     func selectWindow(_ window: WindowInfo) {
         selectedWindow = window
-        clipboardOnly = false
-    }
-
-    /// Select clipboard-only mode (no window paste)
-    func selectClipboardOnly() {
-        selectedWindow = nil
-        clipboardOnly = true
     }
 
     /// Validate that the paste destination still exists
     /// Returns the status and shows alert if invalid
     func validatePasteDestination() -> PasteDestinationStatus {
-        // Clipboard-only mode is always valid
-        if clipboardOnly {
-            return .valid
-        }
-
         guard let window = selectedWindow else {
             return .valid
         }
@@ -301,17 +277,10 @@ final class FloatingWindowManager: ObservableObject {
 
     /// Create a window with the specified style
     private func createWindow(style: PanelStyle, title: String, size: NSSize) -> KeyableWindow {
-        let styleMask: NSWindow.StyleMask
-        let level: NSWindow.Level
-
-        switch style {
-        case .floating:
-            styleMask = [.borderless, .resizable]
-            level = WindowLevelCoordinator.shared.speechPanelLevel()
-        case .standardWindow:
-            styleMask = [.titled, .closable, .miniaturizable, .resizable]
-            level = .normal
-        }
+        // Both styles are ordinary windows; a floating one stays above other apps
+        // and has nothing to minimize to.
+        var styleMask: NSWindow.StyleMask = [.titled, .closable, .resizable]
+        if style == .standardWindow { styleMask.insert(.miniaturizable) }
 
         let window = KeyableWindow(
             contentRect: NSRect(origin: .zero, size: size),
@@ -322,21 +291,25 @@ final class FloatingWindowManager: ObservableObject {
 
         window.identifier = NSUserInterfaceItemIdentifier("speechPanel")
         window.collectionBehavior = style == .floating ? ToolWindowPolicy.inputPanel : [.managed]
-        window.level = level
+        window.level = style == .floating ? WindowLevelCoordinator.shared.speechPanelLevel() : .normal
         window.isReleasedWhenClosed = false
         window.hasShadow = true
-        window.isMovableByWindowBackground = false // Floating views have an explicit drag handle.
-        window.title = NSLocalizedString(title, comment: "Speech panel title")  // Visible in standard window mode
+        window.title = NSLocalizedString(title, comment: "Speech panel title")
+        window.toolbarStyle = .unifiedCompact
+        window.titlebarAppearsTransparent = true
+        window.titlebarSeparatorStyle = .none
+        window.backgroundColor = Palette.windowNS
         window.minSize = Self.windowMinSize
-        window.maxSize = Self.windowMaxSize
-
-        // For floating mode, make background transparent
-        if style == .floating {
-            window.backgroundColor = .clear
-            window.isOpaque = false
-        }
 
         return window
+    }
+
+    /// Shows a panel's view; its toolbar becomes the window's.
+    private func setContent(_ view: some View) {
+        let host = NSHostingView(rootView: view)
+        host.sceneBridgingOptions = [.toolbars]
+        host.sizingOptions = [.minSize]
+        floatingWindow?.contentView = host
     }
 
     /// Save the current window frame for sharing between STT/TTS panels
@@ -406,17 +379,14 @@ final class FloatingWindowManager: ObservableObject {
 
         // Create window with current style from settings
         currentWindowStyle = appState.panelStyle
-        floatingWindow = createWindow(style: appState.panelStyle, title: "Text to Speech", size: Self.ttsWindowSize)
+        floatingWindow = createWindow(style: appState.panelStyle, title: "Speech", size: Self.ttsWindowSize)
 
-        let contentView = TTSFloatingView(
-            appState: appState,
-            onClose: onClose
-        )
+        let contentView = TTSFloatingView(appState: appState)
 
         // Remember the currently active app before showing our window
         previousApp = NSWorkspace.shared.frontmostApplication
 
-        floatingWindow?.contentView = NSHostingView(rootView: contentView)
+        setContent(contentView)
         restoreWindowFrame()
 
         // Set up observer to handle window close (stop TTS if active)
@@ -446,7 +416,7 @@ final class FloatingWindowManager: ObservableObject {
         // Activate window with retry (needed for apps launched via `open` command)
         activateWindowWithRetry()
 
-        // Set up Cmd+W keyboard shortcut handler (SwiftUI shortcuts don't work in borderless windows)
+        // Set up Cmd+W keyboard shortcut handler
         setupKeyboardEventMonitor()
     }
 
@@ -580,7 +550,6 @@ final class FloatingWindowManager: ObservableObject {
     }
 
     /// Set up keyboard event monitor to handle Cmd+W for closing panels
-    /// SwiftUI's .keyboardShortcut doesn't work reliably in borderless windows
     private func setupKeyboardEventMonitor() {
         // Remove any existing monitor
         removeKeyboardEventMonitor()
@@ -700,7 +669,6 @@ final class FloatingWindowManager: ObservableObject {
         self.previousApp = nil
         self.availableWindows = []
         self.selectedWindow = nil
-        self.clipboardOnly = false
 
         if let window = floatingWindow { ActivationPolicyCoordinator.shared.windowDidHide(window) }
     }

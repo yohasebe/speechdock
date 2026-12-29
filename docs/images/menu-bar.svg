@@ -1,69 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" role="img" width="328" height="524" viewBox="0 0 328 524" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Hiragino Sans', 'Noto Sans JP', Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="351" height="428" viewBox="0 0 351 428" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Hiragino Sans', 'Noto Sans JP', Arial, sans-serif">
   <title>SpeechDock</title>
   <defs>
     <filter id="window-shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000" flood-opacity="0.18"/></filter>
     <filter id="control-shadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#000" flood-opacity="0.12"/></filter>
   </defs>
-  <rect x="219" y="100" width="71" height="19" rx="4" fill="#000" fill-opacity="0.075"/>
-  <text x="225" y="114" font-size="12" font-weight="500" fill="#7a7a7e">⇧⌘Space</text>
-  <rect x="247" y="129" width="43" height="19" rx="4" fill="#000" fill-opacity="0.075"/>
-  <text x="253" y="143" font-size="12" font-weight="500" fill="#7a7a7e">⌃⌥S</text>
-  <rect x="244" y="158" width="46" height="19" rx="4" fill="#000" fill-opacity="0.075"/>
-  <text x="250" y="172" font-size="12" font-weight="500" fill="#7a7a7e">⌃⌥M</text>
-  <rect x="247" y="287" width="43" height="19" rx="4" fill="#000" fill-opacity="0.075"/>
-  <text x="253" y="301" font-size="12" font-weight="500" fill="#7a7a7e">⌃⌥T</text>
-  <rect x="234" y="316" width="56" height="19" rx="4" fill="#000" fill-opacity="0.075"/>
-  <text x="240" y="330" font-size="12" font-weight="500" fill="#7a7a7e">⌃⌥⇧O</text>
-  <rect x="263" y="356" width="27" height="19" rx="4" fill="#000" fill-opacity="0.075"/>
-  <text x="269" y="370" font-size="12" font-weight="500" fill="#7a7a7e">⌘,</text>
-  <rect x="24" y="24" width="280" height="476" rx="10" fill="#f6f6f6" stroke="#000" stroke-opacity="0.12" filter="url(#window-shadow)"/>
-  <g transform="translate(34 37) scale(1.25)" color="#007aff"><path d="M1.5 6.5v3M4 3.5v9M6.5 1.5v13M9 4.5v5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><rect x="11" y="6.5" width="3" height="5" rx="1.5" fill="currentColor"/><path d="M10 10.2a2.5 2.5 0 0 0 5 0M12.5 12.7v1.8" stroke="currentColor" stroke-width="1" stroke-linecap="round" fill="none"/></g>
-  <text x="62" y="51.9" font-size="13" font-weight="700" fill="#1d1d1f">SpeechDock</text>
-  <path d="M34 68.5H294" stroke="black" stroke-opacity="0.1"/>
-  <text x="38" y="89" font-size="12" font-weight="600" fill="#7a7a7e">Speech-to-Text</text>
-  <g transform="translate(40 101.5) scale(1.0)" color="#007aff"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.3" fill="none"/><circle cx="8" cy="8" r="3.5" fill="currentColor"/></g>
-  <text x="66" y="114.4" font-size="13" font-weight="400" fill="#1d1d1f">Transcription</text>
-  <rect x="219" y="100" width="71" height="19" rx="4" fill="#000" fill-opacity="0.075"/>
-  <text x="225" y="114" font-size="12" font-weight="500" fill="#7a7a7e">⇧⌘Space</text>
-  <g transform="translate(40 130.5) scale(1.0)" color="#007aff"><path d="M3 2h10a1.5 1.5 0 0 1 1.5 1.5v6.5A1.5 1.5 0 0 1 13 11.5H7l-3 3v-3H3A1.5 1.5 0 0 1 1.5 10V3.5A1.5 1.5 0 0 1 3 2z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" fill="none"/><path d="M4.5 6h3M9 6h2.5M4.5 8.5h5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></g>
-  <text x="66" y="143.4" font-size="13" font-weight="400" fill="#1d1d1f">Subtitle Mode</text>
-  <rect x="247" y="129" width="43" height="19" rx="4" fill="#000" fill-opacity="0.075"/>
-  <text x="253" y="143" font-size="12" font-weight="500" fill="#7a7a7e">⌃⌥S</text>
-  <text x="221" y="143" font-size="12" font-weight="400" fill="#7a7a7e">Off</text>
-  <g transform="translate(40 159.5) scale(1.0)" color="#007aff"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.3" fill="none"/><rect x="6.6" y="4" width="2.8" height="5" rx="1.4" fill="currentColor"/><path d="M5.3 7.8a2.7 2.7 0 0 0 5.4 0M8 10.5v1.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" fill="none"/></g>
-  <text x="66" y="172.4" font-size="13" font-weight="400" fill="#1d1d1f">Floating Mic Button</text>
-  <rect x="244" y="158" width="46" height="19" rx="4" fill="#000" fill-opacity="0.075"/>
-  <text x="250" y="172" font-size="12" font-weight="500" fill="#7a7a7e">⌃⌥M</text>
-  <text x="218" y="172" font-size="12" font-weight="400" fill="#7a7a7e">Off</text>
-  <g transform="translate(40 195) scale(1.0)" color="#007aff"><path d="M1.5 6.5v3M4 4v8M6.5 2v12M9 5v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="12" cy="11" r="2.3" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M13.7 12.7l1.6 1.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></g>
-  <text x="66" y="199.9" font-size="13" font-weight="400" fill="#1d1d1f">Transcribe Audio File...</text>
-  <text x="66" y="216" font-size="12" font-weight="400" fill="#7a7a7e">Apple Speech (offline, max 100MB)</text>
-  <g transform="translate(40 229) scale(1.0)" color="#007aff"><path d="M2.6 9.5A5.6 5.6 0 1 0 3.4 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none"/><path d="M1.6 2.6l1.8 1.9 2-1.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M8 5v3.3l2.2 1.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none"/></g>
-  <text x="66" y="241.9" font-size="13" font-weight="400" fill="#1d1d1f">Transcription History</text>
-  <g transform="translate(198 232.5) scale(0.5625)" color="#7a7a7e"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
-  <path d="M34 255.5H294" stroke="black" stroke-opacity="0.1"/>
-  <text x="38" y="276" font-size="12" font-weight="600" fill="#7a7a7e">Text-to-Speech</text>
-  <g transform="translate(40 288.5) scale(1.0)" color="#007aff"><path d="M1.8 6h2.6L8 3v10L4.4 10H1.8z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" fill="none"/><path d="M10.5 5.6a3.4 3.4 0 0 1 0 4.8M12.6 3.6a6.2 6.2 0 0 1 0 8.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none"/></g>
-  <text x="66" y="301.4" font-size="13" font-weight="400" fill="#1d1d1f">Text to Speech</text>
-  <rect x="247" y="287" width="43" height="19" rx="4" fill="#000" fill-opacity="0.075"/>
-  <text x="253" y="301" font-size="12" font-weight="500" fill="#7a7a7e">⌃⌥T</text>
-  <g transform="translate(40 317.5) scale(1.0)" color="#007aff"><path d="M1.5 5V2.8A1.3 1.3 0 0 1 2.8 1.5H5M11 1.5h2.2a1.3 1.3 0 0 1 1.3 1.3V5M14.5 11v2.2a1.3 1.3 0 0 1-1.3 1.3H11M5 14.5H2.8a1.3 1.3 0 0 1-1.3-1.3V11M4.5 5.5h7M4.5 8h7M4.5 10.5h4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none"/></g>
-  <text x="66" y="330.4" font-size="13" font-weight="400" fill="#1d1d1f">OCR Region to TTS</text>
-  <rect x="234" y="316" width="56" height="19" rx="4" fill="#000" fill-opacity="0.075"/>
-  <text x="240" y="330" font-size="12" font-weight="500" fill="#7a7a7e">⌃⌥⇧O</text>
-  <path d="M34 345.5H294" stroke="black" stroke-opacity="0.1"/>
-  <g transform="translate(40 357.5) scale(1.0)" color="#007aff"><circle cx="8" cy="8" r="5.4" stroke="currentColor" stroke-width="2.4" stroke-dasharray="2.1 2.14" fill="none"/><circle cx="8" cy="8" r="4.2" stroke="currentColor" stroke-width="1.3" fill="none"/><circle cx="8" cy="8" r="1.6" stroke="currentColor" stroke-width="1.2" fill="none"/></g>
-  <text x="66" y="370.4" font-size="13" font-weight="400" fill="#1d1d1f">Settings...</text>
-  <rect x="263" y="356" width="27" height="19" rx="4" fill="#000" fill-opacity="0.075"/>
-  <text x="269" y="370" font-size="12" font-weight="500" fill="#7a7a7e">⌘,</text>
-  <g transform="translate(40 385) scale(1.0)" color="#007aff"><path d="M8 1.3l5.5 2v4.2c0 3.4-2.4 6-5.5 7.2-3.1-1.2-5.5-3.8-5.5-7.2V3.3z" fill="currentColor"/><rect x="5.6" y="7" width="4.8" height="3.6" rx="0.8" fill="white"/><path d="M6.6 7V5.9a1.4 1.4 0 0 1 2.8 0V7" stroke="white" stroke-width="1.1" fill="none"/></g>
-  <text x="66" y="397.9" font-size="13" font-weight="400" fill="#1d1d1f">Permissions...</text>
-  <g transform="translate(40 411) scale(1.0)" color="#007aff"><path d="M2.5 7.2A5.6 5.6 0 0 1 12.6 4.6M13.5 8.8A5.6 5.6 0 0 1 3.4 11.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none"/><path d="M10.4 4.8h2.4V2.4M5.6 11.2H3.2v2.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
-  <text x="66" y="423.9" font-size="13" font-weight="400" fill="#1d1d1f">Check for Updates...</text>
-  <g transform="translate(40 437) scale(1.0)" color="#007aff"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M6.1 6.2a1.9 1.9 0 1 1 2.6 1.8c-.5.2-.7.6-.7 1.1v.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none"/><circle cx="8" cy="11.4" r=".8" fill="currentColor"/></g>
-  <text x="66" y="449.9" font-size="13" font-weight="400" fill="#1d1d1f">Help &amp; Documentation</text>
-  <g transform="translate(278 439) scale(0.75)" color="#7a7a7e"><rect x="1.5" y="1.5" width="13" height="13" rx="2.5" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M6 10l4.5-4.5M6.5 5.5h4v4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
-  <path d="M34 463.5H294" stroke="black" stroke-opacity="0.1"/>
-  <g transform="translate(40 474) scale(1.0)" color="#007aff"><path d="M4.6 4a5.6 5.6 0 1 0 6.8 0M8 1.5v6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/></g>
-  <text x="66" y="486.9" font-size="13" font-weight="400" fill="#1d1d1f">Quit SpeechDock</text>
+  <rect x="24" y="24" width="303" height="380" rx="12" fill="#f6f6f6" stroke="#000" stroke-opacity="0.12" filter="url(#window-shadow)"/>
+  <rect x="39" y="33" width="21" height="21" rx="5.5" fill="#bd574d"/>
+  <g transform="translate(43 37) scale(0.8125)" color="#ffffff"><rect x="5.5" y="1" width="5" height="8.5" rx="2.5" fill="currentColor"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></g>
+  <text x="68" y="48.4" font-size="13" font-weight="400" fill="#1d1d1f">Transcription</text>
+  <text x="248" y="48.4" font-size="13" font-weight="400" fill="#7a7a7e">⇧⌘Space</text>
+  <rect x="39" y="60" width="21" height="21" rx="5.5" fill="#bd574d"/>
+  <g transform="translate(43 64) scale(0.8125)" color="#ffffff"><rect x="4" y="1" width="5" height="8.5" rx="2.5" fill="currentColor"/><path d="M2 7.5a4.5 4.5 0 0 0 5.5 4.4M6.5 12v3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/><path d="M12 9v5M9.5 11.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></g>
+  <text x="68" y="75.4" font-size="13" font-weight="400" fill="#1d1d1f">Record with Floating Mic</text>
+  <text x="275" y="75.4" font-size="13" font-weight="400" fill="#7a7a7e">⌃⌥M</text>
+  <rect x="39" y="87" width="21" height="21" rx="5.5" fill="#bd574d"/>
+  <g transform="translate(43 91) scale(0.8125)" color="#ffffff"><path d="M2 6v4M5 3.5v9M8 1.5v13M11 3.5v9M14 6v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></g>
+  <text x="68" y="102.4" font-size="13" font-weight="400" fill="#1d1d1f">Transcribe Audio File...</text>
+  <text x="311" y="102.4" font-size="13" font-weight="400" fill="#7a7a7e"></text>
+  <rect x="39" y="114" width="21" height="21" rx="5.5" fill="#bd574d"/>
+  <g transform="translate(43 118) scale(0.8125)" color="#ffffff"><circle cx="8" cy="8" r="6.3" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M8 4.3V8H5.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+  <text x="68" y="129.4" font-size="13" font-weight="400" fill="#1d1d1f">Transcription History</text>
+  <text x="311" y="129.4" font-size="13" font-weight="400" fill="#7a7a7e"></text>
+  <g transform="translate(301 119) scale(0.6875)" color="#7a7a7e"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+  <path d="M39 143.5H311" stroke="#000" stroke-opacity="0.12"/>
+  <rect x="39" y="152" width="21" height="21" rx="5.5" fill="#406996"/>
+  <g transform="translate(43 156) scale(0.8125)" color="#ffffff"><path d="M1.8 6h2.6L8 3v10L4.4 10H1.8z" fill="currentColor"/><path d="M10.5 5.6a3.4 3.4 0 0 1 0 4.8M12.6 3.6a6.2 6.2 0 0 1 0 8.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/></g>
+  <text x="68" y="167.4" font-size="13" font-weight="400" fill="#1d1d1f">Speak Selected Text</text>
+  <text x="278" y="167.4" font-size="13" font-weight="400" fill="#7a7a7e">⌃⌥T</text>
+  <rect x="39" y="179" width="21" height="21" rx="5.5" fill="#406996"/>
+  <g transform="translate(43 183) scale(0.8125)" color="#ffffff"><path d="M1.5 5V2.8A1.3 1.3 0 0 1 2.8 1.5H5M11 1.5h2.2a1.3 1.3 0 0 1 1.3 1.3V5M14.5 11v2.2a1.3 1.3 0 0 1-1.3 1.3H11M5 14.5H2.8a1.3 1.3 0 0 1-1.3-1.3V11M4.5 5.5h7M4.5 8h7M4.5 10.5h4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none"/></g>
+  <text x="68" y="194.4" font-size="13" font-weight="400" fill="#1d1d1f">Speak Text on Screen...</text>
+  <text x="264" y="194.4" font-size="13" font-weight="400" fill="#7a7a7e">⌃⌥⇧O</text>
+  <path d="M39 208.5H311" stroke="#000" stroke-opacity="0.12"/>
+  <rect x="39" y="217" width="21" height="21" rx="5.5" fill="#7873a8"/>
+  <g transform="translate(43 221) scale(0.8125)" color="#ffffff"><path fill-rule="evenodd" d="M3 1.5h10A1.8 1.8 0 0 1 14.8 3.3v6.9A1.8 1.8 0 0 1 13 12H7.5l-3.2 2.8V12H3A1.8 1.8 0 0 1 1.2 10.2V3.3A1.8 1.8 0 0 1 3 1.5zM4 6v1.2h3.5V6zM8.7 6v1.2H12V6zM4 8.4v1.2h5V8.4z" fill="currentColor"/></g>
+  <text x="68" y="232.4" font-size="13" font-weight="400" fill="#1d1d1f">Subtitles</text>
+  <text x="278" y="232.4" font-size="13" font-weight="400" fill="#7a7a7e">⌃⌥S</text>
+  <rect x="39" y="244" width="21" height="21" rx="5.5" fill="#7873a8"/>
+  <g transform="translate(43 248) scale(0.8125)" color="#ffffff"><path d="M6 11.5H2.8A1.3 1.3 0 0 1 1.5 10.2V4a1.3 1.3 0 0 1 1.3-1.3h8.4A1.3 1.3 0 0 1 12.5 4v1.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/><rect x="7.5" y="7.5" width="7" height="5.8" rx="1.3" stroke="currentColor" stroke-width="1.4" fill="none"/></g>
+  <text x="68" y="259.4" font-size="13" font-weight="400" fill="#1d1d1f">Show Floating Mic</text>
+  <text x="311" y="259.4" font-size="13" font-weight="400" fill="#7a7a7e"></text>
+  <path d="M39 273.5H311" stroke="#000" stroke-opacity="0.12"/>
+  <rect x="39" y="282" width="21" height="21" rx="5.5" fill="#858a94"/>
+  <g transform="translate(43 286) scale(0.8125)" color="#ffffff"><circle cx="8" cy="8" r="4" stroke="currentColor" stroke-width="3.4" fill="none"/><circle cx="8" cy="8" r="6.3" stroke="currentColor" stroke-width="2" stroke-dasharray="2.75 2.2" fill="none"/></g>
+  <text x="68" y="297.4" font-size="13" font-weight="400" fill="#1d1d1f">Settings...</text>
+  <text x="295" y="297.4" font-size="13" font-weight="400" fill="#7a7a7e">⌘,</text>
+  <rect x="39" y="309" width="21" height="21" rx="5.5" fill="#858a94"/>
+  <g transform="translate(43 313) scale(0.8125)" color="#ffffff"><path d="M2.5 7.2A5.6 5.6 0 0 1 12.6 4.6M13.5 8.8A5.6 5.6 0 0 1 3.4 11.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none"/><path d="M10.4 4.8h2.4V2.4M5.6 11.2H3.2v2.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+  <text x="68" y="324.4" font-size="13" font-weight="400" fill="#1d1d1f">Check for Updates...</text>
+  <text x="311" y="324.4" font-size="13" font-weight="400" fill="#7a7a7e"></text>
+  <rect x="39" y="336" width="21" height="21" rx="5.5" fill="#858a94"/>
+  <g transform="translate(43 340) scale(0.8125)" color="#ffffff"><path d="M5 5.2a3 3 0 1 1 4.3 2.7C8.3 8.4 8 9 8 10.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="8" cy="13.5" r="1.2" fill="currentColor"/></g>
+  <text x="68" y="351.4" font-size="13" font-weight="400" fill="#1d1d1f">SpeechDock Help</text>
+  <text x="311" y="351.4" font-size="13" font-weight="400" fill="#7a7a7e"></text>
+  <path d="M39 365.5H311" stroke="#000" stroke-opacity="0.12"/>
+  <rect x="39" y="374" width="21" height="21" rx="5.5" fill="#858a94"/>
+  <g transform="translate(43 378) scale(0.8125)" color="#ffffff"><path d="M4.6 4a5.6 5.6 0 1 0 6.8 0M8 1.5v6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/></g>
+  <text x="68" y="389.4" font-size="13" font-weight="400" fill="#1d1d1f">Quit SpeechDock</text>
+  <text x="311" y="389.4" font-size="13" font-weight="400" fill="#7a7a7e"></text>
 </svg>

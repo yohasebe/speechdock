@@ -137,7 +137,7 @@ final class OCRCoordinator: ObservableObject {
             // Step 3: Report success
             lastRecognizedText = recognizedText
             lastError = nil
-            dprint("OCRCoordinator: OCR complete - \(recognizedText.prefix(100))...")
+            dprint("OCRCoordinator: OCR complete, text length: \(recognizedText.count)")
 
 
             onTextRecognized?(recognizedText)

@@ -120,21 +120,6 @@ enum RealtimeSTTProvider: String, CaseIterable, Identifiable, Codable {
         }
     }
 
-    var description: String {
-        switch self {
-        case .macOS:
-            if #available(macOS 26, *) {
-                return NSLocalizedString("Apple Speech (offline, realtime, no time limit)", comment: "STT provider description")
-            } else {
-                return NSLocalizedString("Apple Speech (offline, fast)", comment: "STT provider description")
-            }
-        case .openAI: return NSLocalizedString("OpenAI Realtime API (high quality)", comment: "STT provider description")
-        case .gemini: return NSLocalizedString("Gemini Live API (multimodal)", comment: "STT provider description")
-        case .elevenLabs: return NSLocalizedString("ElevenLabs Scribe (low latency)", comment: "STT provider description")
-        case .grok: return NSLocalizedString("Grok Voice Agent (low latency)", comment: "STT provider description")
-        }
-    }
-
     /// Whether this provider supports file transcription (batch mode)
     var supportsFileTranscription: Bool {
         switch self {

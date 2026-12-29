@@ -29,9 +29,9 @@ final class WindowLevelCoordinatorTests: XCTestCase {
         window.orderOut(nil)
     }
 
-    private func window(_ identifier: String, titled: Bool) -> NSWindow {
+    private func window(_ identifier: String, minimizable: Bool) -> NSWindow {
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 200, height: 100),
-                              styleMask: titled ? [.titled, .closable] : [.borderless],
+                              styleMask: minimizable ? [.titled, .closable, .miniaturizable] : [.titled, .closable],
                               backing: .buffered, defer: false)
         window.identifier = NSUserInterfaceItemIdentifier(identifier)
         window.isReleasedWhenClosed = false
@@ -40,13 +40,13 @@ final class WindowLevelCoordinatorTests: XCTestCase {
 
     func testSettingsInUseLowersOnlyFloatingSpeechPanels() {
         let coordinator = WindowLevelCoordinator.shared
-        let floatingPanel = window("speechPanel", titled: false)
+        let floatingPanel = window("speechPanel", minimizable: false)
         floatingPanel.level = .floating
-        let standardPanel = window("speechPanel", titled: true)
+        let standardPanel = window("speechPanel", minimizable: true)
         standardPanel.level = .normal
-        let subtitle = window("subtitle", titled: false)
+        let subtitle = window("subtitle", minimizable: false)
         subtitle.level = .floating
-        let settings = window("settings", titled: true)
+        let settings = window("settings", minimizable: true)
         defer { [floatingPanel, standardPanel, subtitle, settings].forEach { $0.close() } }
 
         coordinator.keyWindowChanged(to: settings)
@@ -61,9 +61,9 @@ final class WindowLevelCoordinatorTests: XCTestCase {
     }
 
     func testWindowsAttachedToSettingsCountAsSettings() {
-        let settings = window("settings", titled: true)
-        let child = window("", titled: false)
-        let other = window("speechPanel", titled: false)
+        let settings = window("settings", minimizable: true)
+        let child = window("", minimizable: false)
+        let other = window("speechPanel", minimizable: false)
         defer { [settings, child, other].forEach { $0.close() } }
         settings.addChildWindow(child, ordered: .above)
 

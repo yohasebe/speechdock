@@ -188,6 +188,11 @@ final class AudioInputManager {
     }
 
     /// Current system default input device, or nil if it cannot be read
+    /// The device macOS records from when none is chosen here.
+    func defaultInputDevice() -> AudioInputDevice? {
+        defaultInputDeviceID().flatMap(getDeviceInfo)
+    }
+
     private func defaultInputDeviceID() -> AudioDeviceID? {
         var deviceID = AudioDeviceID(0)
         var size = UInt32(MemoryLayout<AudioDeviceID>.size)

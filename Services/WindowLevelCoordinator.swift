@@ -62,9 +62,9 @@ final class WindowLevelCoordinator {
         front?.orderFront(nil)
     }
 
-    /// A speech panel in floating style (borderless); standard-window panels stay normal.
+    /// A speech panel in floating style, which cannot be minimized; standard-window panels stay normal.
     private static func isFloatingSpeechPanel(_ window: NSWindow) -> Bool {
-        window.identifier == speechPanelIdentifier && !window.styleMask.contains(.titled)
+        window.identifier == speechPanelIdentifier && !window.styleMask.contains(.miniaturizable)
     }
 
     static func configureSavePanel(_ panel: NSSavePanel) {

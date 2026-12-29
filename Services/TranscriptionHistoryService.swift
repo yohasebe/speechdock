@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 
 /// A single transcription history entry
 struct TranscriptionHistoryEntry: Codable, Identifiable {
@@ -26,6 +27,26 @@ struct TranscriptionHistoryEntry: Codable, Identifiable {
         return formatter
     }()
 
+    private static let dayFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .none
+        formatter.doesRelativeDateFormatting = true
+        return formatter
+    }()
+
+    private static let timeFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .none
+        formatter.timeStyle = .short
+        return formatter
+    }()
+
+    /// The day, as "Today" or "Yesterday" when it is.
+    var formattedDay: String { Self.dayFormatter.string(from: date) }
+
+    var formattedTime: String { Self.timeFormatter.string(from: date) }
+
     /// Formatted date string for display
     var formattedDate: String {
         Self.sharedDateFormatter.string(from: date)
@@ -34,15 +55,51 @@ struct TranscriptionHistoryEntry: Codable, Identifiable {
 
 /// Manages transcription history persistence using JSON file in Application Support
 @MainActor
+@Observable
 final class TranscriptionHistoryService {
     static let shared = TranscriptionHistoryService()
 
-    private let maxEntries = 50
+    /// The numbers of transcriptions that can be kept; 0 keeps none.
+    static let limits = [0, 10, 25, 50, 100]
+    static let defaultLimit = 25
+    private static let limitKey = "transcriptionHistoryLimit"
+
+    /// How many transcriptions are kept.
+    private(set) var limit: Int
+
+    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let directory: URL?
     private let fileName = "transcription_history.json"
     private var entries: [TranscriptionHistoryEntry] = []
 
-    private init() {
+    /// - Parameter directory: Where the file is kept; the app's own folder when nil.
+    init(defaults: UserDefaults = .standard, directory: URL? = nil) {
+        self.defaults = defaults
+        self.directory = directory
+        let saved = defaults.object(forKey: Self.limitKey) as? Int
+        limit = Self.defaultLimit
         loadHistory()
+        if let saved, Self.limits.contains(saved) {
+            limit = saved
+        } else {
+            // A history from before the number could be chosen held up to 50; a full one keeps that.
+            if entries.count >= Self.defaultLimit { limit = Self.limits.first { $0 >= max(50, entries.count) } ?? entries.count }
+            defaults.set(limit, forKey: Self.limitKey)
+        }
+    }
+
+    /// Changes how many are kept. Lowering it deletes the oldest ones; when the file
+    /// cannot be written, nothing changes.
+    func setLimit(_ newLimit: Int) throws {
+        if entries.count > newLimit { try replaceEntries(with: Array(entries.prefix(newLimit))) }
+        limit = newLimit
+        defaults.set(newLimit, forKey: Self.limitKey)
+    }
+
+    /// Deletes the given transcriptions; when the file cannot be written, nothing changes.
+    func delete(_ deleted: [TranscriptionHistoryEntry]) throws {
+        let ids = Set(deleted.map(\.id))
+        try replaceEntries(with: entries.filter { !ids.contains($0.id) })
     }
 
     /// Get all history entries (newest first)
@@ -50,10 +107,10 @@ final class TranscriptionHistoryService {
         entries
     }
 
-    /// Add a new transcription to history
-    func addEntry(text: String, provider: String) {
+    /// Adds a transcription; when the file cannot be written, nothing changes.
+    func addEntry(text: String, provider: String) throws {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
+        guard limit > 0, !trimmed.isEmpty else { return }
 
         let entry = TranscriptionHistoryEntry(
             id: UUID(),
@@ -63,25 +120,13 @@ final class TranscriptionHistoryService {
             wordCount: TextStatistics.wordCount(trimmed)
         )
 
-        entries.insert(entry, at: 0)
-
-        // Enforce max entries (FIFO)
-        if entries.count > maxEntries {
-            entries = Array(entries.prefix(maxEntries))
-        }
-
-        saveHistory()
-    }
-
-    /// Clear all history
-    func clearHistory() {
-        entries.removeAll()
-        saveHistory()
+        try replaceEntries(with: Array(([entry] + entries).prefix(limit)))
     }
 
     // MARK: - Persistence
 
     private var historyFileURL: URL? {
+        if let directory { return directory.appendingPathComponent(fileName) }
         guard let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
             return nil
         }
@@ -110,15 +155,13 @@ final class TranscriptionHistoryService {
         }
     }
 
-    private func saveHistory() {
-        guard let url = historyFileURL else { return }
+    private func replaceEntries(with newEntries: [TranscriptionHistoryEntry]) throws {
+        try save(newEntries)
+        entries = newEntries
+    }
 
-        do {
-            let data = try JSONEncoder().encode(entries)
-            try data.write(to: url, options: .atomic)
-        } catch {
-            dprint("TranscriptionHistoryService: Failed to save history: \(error)")
-
-        }
+    private func save(_ entries: [TranscriptionHistoryEntry]) throws {
+        guard let url = historyFileURL else { throw CocoaError(.fileNoSuchFile) }
+        try JSONEncoder().encode(entries).write(to: url, options: .atomic)
     }
 }

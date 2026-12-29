@@ -171,9 +171,7 @@ final class FloatingMicButtonManager {
     func hide() {
         // Stop any active quick-mode recording before hiding the button,
         // so recording doesn't continue invisibly
-        if appState?.isRecording == true || appState?.transcriptionState == .preparing {
-            stopRecording()
-        }
+        if appState?.isQuickRecording == true { stopRecording() }
 
         saveWindowPosition()
         positionSaveTimer?.invalidate()
@@ -244,8 +242,8 @@ final class FloatingMicButtonManager {
             logger.error("startRecording: appState is nil")
             return
         }
-        guard !appState.isRecording && appState.transcriptionState != .preparing else {
-            logger.debug("startRecording: already recording, skipping")
+        guard !appState.isTranscriptionBusy else {
+            logger.debug("startRecording: a transcription is running, skipping")
             return
         }
 
@@ -279,6 +277,7 @@ final class FloatingMicButtonManager {
         startQuickSTT()
     }
 
+    private var startTask: Task<Void, Never>?
     private var finishRecordingTask: Task<String, Never>?
     /// Why the recording being finished failed, kept so finishing ends in the error state
     private var finishingErrorMessage: String?
@@ -295,8 +294,9 @@ final class FloatingMicButtonManager {
 
     private func beginFinishingRecording() -> Task<String, Never>? {
         if let task = finishRecordingTask { return task }
-        guard let appState else { return nil }
+        guard let appState, appState.isQuickRecording else { return nil }
         if appState.transcriptionState == .preparing {
+            startTask?.cancel()
             appState.stopRecording()
             FloatingMicTextHUD.shared.hide()
             return nil
@@ -326,7 +326,7 @@ final class FloatingMicButtonManager {
             appState.realtimeSTTService = nil
             if !finalText.isEmpty {
                 NotificationCenter.default.post(name: FloatingMicConstants.transcriptionUpdatedNotification,
-                    object: finalText + "\n(Pasting...)")
+                    object: finalText)
                 insertFinalText(finalText)
             } else {
                 FloatingMicTextHUD.shared.hideUnlessShowingError()
@@ -342,14 +342,9 @@ final class FloatingMicButtonManager {
     }
 
     func toggleRecording() {
-        if appState?.transcriptionState == .preparing {
-            appState?.cancelRecording()
-            FloatingMicTextHUD.shared.hide()
-            return
-        }
         guard let appState = appState else { return }
-        if appState.isRecording {
-            stopRecording()
+        if appState.isRecordingActive {
+            appState.stopActiveRecording()
         } else {
             startRecording()
         }
@@ -477,22 +472,14 @@ final class FloatingMicButtonManager {
     private func startQuickSTT() {
         guard let appState = appState else { return }
 
-        // Close any open panels first
-        if appState.showFloatingWindow {
-            appState.floatingWindowManager.hideFloatingWindow()
-            appState.showFloatingWindow = false
-        }
-        if appState.showTTSWindow {
-            appState.stopTTS()
-            appState.floatingWindowManager.hideFloatingWindow()
-            appState.showTTSWindow = false
-        }
-
+        appState.leavePanels()
+        appState.startedByFloatingMic = true
         appState.currentTranscription = ""
         appState.transcriptionState = .preparing
 
-        Task {
+        startTask = Task {
             let started = await appState.startRealtimeSTTForQuickMode(delegate: self)
+            guard !Task.isCancelled else { return }
 
             await MainActor.run {
                 // If startRealtimeSTTForQuickMode failed it sets transcriptionState to .error;

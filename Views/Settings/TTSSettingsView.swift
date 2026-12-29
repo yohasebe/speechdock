@@ -6,78 +6,45 @@ struct TTSSettingsView: View {
     var body: some View {
         @Bindable var appState = appState
 
-        Form {
+        SettingsPage {
             Section {
                 Picker("Provider", selection: $appState.selectedTTSProvider) {
-                    ForEach(availableTTSProviders) { provider in
-                        Text(provider.rawValue)
-                            .tag(provider)
-                    }
+                    ForEach(providers) { Text($0.rawValue).tag($0) }
                 }
-
-                Text(appState.selectedTTSProvider.description)
-                    .font(.callout)
-                    .foregroundColor(.secondary)
-
-                if availableTTSProviders.count < TTSProvider.allCases.count {
-                    Text(NSLocalizedString("Set API keys in the API Keys section to enable more providers", comment: "API key hint"))
-                        .font(.callout)
-                        .foregroundColor(.orange)
-                }
-
                 TTSModelPicker(appState: appState)
                 TTSVoicePicker(appState: appState)
-            } header: {
-                Text("Provider & Voice")
-            }
-
-            Section {
-                TTSSpeedSlider(appState: appState)
-            } header: {
-                Text("Playback")
-            }
-
-            Section {
-                TTSLanguagePicker(appState: appState)
+                if appState.selectedTTSProvider == .elevenLabs {
+                    Picker("Language", selection: $appState.selectedTTSLanguage) {
+                        ForEach(LanguageCode.allCases) { Text($0.displayName).tag($0.rawValue) }
+                    }
+                }
                 AudioOutputDevicePicker(appState: appState)
-            } header: {
-                Text("Language & Output")
+            } footer: {
+                if providers.count < TTSProvider.allCases.count { MissingKeysNote() }
             }
 
             Section {
-                TTSPanelBehaviorSettings(appState: appState)
-            } header: {
-                Text("Panel Behavior")
+                SettingsSlider(title: "Speed", value: $appState.selectedTTSSpeed, range: 0.5...2.0, step: 0.05) {
+                    TTSSpeedMenu.title($0)
+                }
+            } footer: {
+                switch appState.selectedTTSProvider {
+                case .openAI, .gemini, .grok: SettingsNote("Saved audio keeps its original speed.")
+                case .elevenLabs: SettingsNote("ElevenLabs speaks at 0.7× to 1.2×.")
+                case .macOS: EmptyView()
+                }
+            }
+
+            Section("Panel") {
+                Toggle("Start speaking when the panel opens with text", isOn: $appState.ttsAutoSpeak)
             }
         }
-        .formStyle(.grouped)
-        .scrollIndicators(.visible)
     }
 
-    private var availableTTSProviders: [TTSProvider] {
-        TTSProvider.allCases.filter { provider in
-            !provider.requiresAPIKey || hasTTSAPIKey(for: provider)
-        }
-    }
-
-    private func hasTTSAPIKey(for provider: TTSProvider) -> Bool {
-        guard provider.envKeyName != nil else { return true }
-        switch provider {
-        case .openAI:
-            return appState.apiKeyManager.hasAPIKey(for: .openAI)
-        case .gemini:
-            return appState.apiKeyManager.hasAPIKey(for: .gemini)
-        case .elevenLabs:
-            return appState.apiKeyManager.hasAPIKey(for: .elevenLabs)
-        case .grok:
-            return appState.apiKeyManager.hasAPIKey(for: .grok)
-        case .macOS:
-            return true
-        }
+    private var providers: [TTSProvider] {
+        TTSProvider.allCases.filter { appState.apiKeyManager.canUse(keyName: $0.envKeyName) }
     }
 }
-
-// MARK: - TTS Component Views
 
 /// Model picker for TTS provider
 struct TTSModelPicker: View {
@@ -85,18 +52,10 @@ struct TTSModelPicker: View {
     @State private var availableModels: [TTSModelInfo] = []
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
         Picker("Model", selection: $appState.selectedTTSModel) {
             ForEach(availableModels) { model in
-                Text(model.name).help(model.description)
-                    .tag(model.id)
+                Text(model.name).tag(model.id)
             }
-        }
-        .help(availableModels.first { $0.id == appState.selectedTTSModel }.map { "\($0.name): \($0.description)" } ?? "")
-        if let model = availableModels.first(where: { $0.id == appState.selectedTTSModel }), !model.description.isEmpty {
-            Text(model.description).font(.callout).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
         }
         .onAppear {
             loadModels()
@@ -268,149 +227,16 @@ struct TTSVoicePicker: View {
     }
 }
 
-/// Speed slider for TTS provider
-struct TTSSpeedSlider: View {
-    @Bindable var appState: AppState
-    @State private var currentService: TTSService?
-
-    private var speedRange: ClosedRange<Double> {
-        0.5...2.0
-    }
-
-    private var supportsSpeed: Bool {
-        switch appState.selectedTTSProvider {
-        case .openAI:
-            // The OpenAI speech model has no speed parameter.
-            return false
-        case .grok:
-            // grok-tts REST API has no speed parameter.
-            return false
-        case .gemini:
-            return true
-        case .macOS, .elevenLabs:
-            return true
-        }
-    }
-
-    private var speedHelpText: String? {
-        switch appState.selectedTTSProvider {
-        case .openAI:
-            return NSLocalizedString("Use the playback controls to change speed. Saved audio retains the original pace.", comment: "TTS speed")
-        case .gemini:
-            return NSLocalizedString("Speed changes playback only. Saved audio retains the original pace.", comment: "TTS speed")
-        case .elevenLabs:
-            return NSLocalizedString("ElevenLabs has limited speed range (0.7x-1.2x mapped).", comment: "TTS speed")
-        case .grok:
-            return NSLocalizedString("Speed control not available. Wrap text with <slow> or <fast> for pacing effects.", comment: "TTS speed")
-        case .macOS:
-            return nil
-        }
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text("Speed")
-                Spacer()
-                Text(speedDisplayText)
-                    .foregroundColor(.secondary)
-                    .font(.callout)
-            }
-
-            HStack(spacing: 8) {
-                Slider(
-                    value: $appState.selectedTTSSpeed,
-                    in: speedRange,
-                    step: 0.1
-                ) {
-                    EmptyView()
-                } minimumValueLabel: {
-                    Text("Slow")
-                        .font(.callout)
-                        .foregroundColor(.secondary)
-                } maximumValueLabel: {
-                    Text("Fast")
-                        .font(.callout)
-                        .foregroundColor(.secondary)
-                }
-                .disabled(!supportsSpeed)
-                .help(speedTooltip)
-
-                Button("Reset") {
-                    appState.selectedTTSSpeed = 1.0
-                }
-                .buttonStyle(.borderless)
-                .font(.callout)
-            }
-
-            if let helpText = speedHelpText {
-                Text(helpText)
-                    .font(.callout)
-                    .foregroundColor(.secondary)
-            }
-        }
-    }
-
-    private var speedTooltip: String {
-        switch appState.selectedTTSProvider {
-        case .openAI:
-            return NSLocalizedString("Change speed using the playback controls", comment: "TTS speed")
-        case .gemini:
-            return NSLocalizedString("Adjust local playback speed (0.5x–2.0x); saved audio stays at 1.0x", comment: "TTS speed")
-        case .elevenLabs:
-            return NSLocalizedString("Adjust playback speed (actual range: 0.7x–1.2x)", comment: "TTS speed")
-        case .macOS:
-            return NSLocalizedString("Adjust playback speed", comment: "TTS speed")
-        case .grok:
-            return NSLocalizedString("Grok TTS does not support speed control", comment: "TTS speed")
-        }
-    }
-
-    private var speedDisplayText: String {
-        if !supportsSpeed {
-            return NSLocalizedString("N/A", comment: "TTS speed not available")
-        }
-        return String(format: "%.1fx", appState.selectedTTSSpeed)
-    }
-}
-
-/// Language picker for TTS provider (only shown for ElevenLabs)
-struct TTSLanguagePicker: View {
-    @Bindable var appState: AppState
-
-    var body: some View {
-        if appState.selectedTTSProvider == .elevenLabs {
-            VStack(alignment: .leading, spacing: 4) {
-                Picker("Language", selection: $appState.selectedTTSLanguage) {
-                    ForEach(LanguageCode.allCases) { lang in
-                        Text(lang.displayName).tag(lang.rawValue)
-                    }
-                }
-
-                Text("Specifies the output language for speech synthesis.")
-                    .font(.callout)
-                    .foregroundColor(.secondary)
-            }
-        }
-    }
-}
-
 /// Audio output device picker for TTS (speaker selection)
 struct AudioOutputDevicePicker: View {
     @Bindable var appState: AppState
     @State private var availableDevices: [AudioOutputDevice] = []
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Picker("Audio Output", selection: $appState.selectedAudioOutputDeviceUID) {
-                ForEach(availableDevices) { device in
-                    Text(device.name).tag(device.uid)
-                }
+        Picker("Audio Output", selection: $appState.selectedAudioOutputDeviceUID) {
+            ForEach(availableDevices) { device in
+                Text(device.name).tag(device.uid)
             }
-
-            Text("Select the audio output device for speech playback.")
-                .font(.callout)
-                .foregroundColor(.secondary)
         }
         .onAppear {
             loadDevices()
@@ -422,24 +248,6 @@ struct AudioOutputDevicePicker: View {
 
         if !availableDevices.contains(where: { $0.uid == appState.selectedAudioOutputDeviceUID }) {
             appState.selectedAudioOutputDeviceUID = ""
-        }
-    }
-}
-
-/// TTS Panel behavior settings
-struct TTSPanelBehaviorSettings: View {
-    @Bindable var appState: AppState
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Toggle(isOn: $appState.ttsAutoSpeak) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Auto-speak on panel open")
-                    Text("When enabled, TTS starts speaking automatically when the panel opens with text.")
-                        .font(.callout)
-                        .foregroundColor(.secondary)
-                }
-            }
         }
     }
 }

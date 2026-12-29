@@ -21,8 +21,8 @@
 **Always accessible from your menu bar** — Global hotkeys let you use STT and TTS from anywhere, without switching apps. Works immediately after installation with no API keys required. Cloud providers are optional enhancements.
 
 <p align="center">
-  <img src="docs/images/stt-panel.svg" alt="Speech-to-Text panel" width="720">
-  <img src="docs/images/tts-panel.svg" alt="Text-to-Speech panel" width="720">
+  <img src="docs/images/stt-panel.svg" alt="Transcription panel" width="720">
+  <img src="docs/images/tts-panel.svg" alt="Speech panel" width="720">
 </p>
 
 English | [日本語](README_ja.md)
@@ -72,7 +72,7 @@ Convert text to speech using:
 
 Gemini TTS playback speed can be adjusted from 0.5–2.0x. Saved audio retains its original pace.
 
-**Voice tags**: Gemini 3.8, Grok TTS, and ElevenLabs v3 support expressive inline tags like `[whispers]`, `[laughs]`, `[excited]`, and (for Grok) wrapping tags like `<whisper>...</whisper>`, `<slow>...</slow>`. Paste or type tags directly into the TTS panel; a "Reference" link in the empty panel points to each provider's tag documentation.
+**Voice tags**: Gemini 3.8, Grok TTS, and ElevenLabs v3 support expressive inline tags like `[whispers]`, `[laughs]`, `[excited]`, and (for Grok) wrapping tags like `<whisper>...</whisper>`, `<slow>...</slow>`. Paste or type tags directly into the speech panel; **Voice Tags for Expression** in the panel's "…" menu opens each provider's tag documentation.
 
 ### OCR to Speech
 
@@ -80,12 +80,12 @@ Capture text from any region of your screen and convert it to speech:
 
 1. Press the OCR hotkey (`Ctrl + Option + Shift + O` by default)
 2. Drag to select the region containing text
-3. Recognized text appears in the TTS panel for editing
+3. Recognized text appears in the speech panel for editing
 4. Press Speak to read the text aloud
 
 Uses macOS Vision Framework for text recognition. Requires Screen Recording permission.
 
-### Subtitle Mode
+### Subtitles
 
 Display real-time transcription as subtitles overlay during recording:
 
@@ -93,9 +93,9 @@ Display real-time transcription as subtitles overlay during recording:
 - **Real-time translation** - Optionally translate subtitles as you speak
 - **Customizable appearance** - Adjust font size, opacity, position (top/bottom), and max lines
 - **Draggable position** - Use the top handle to drag subtitles to any location on screen
-- **Auto-hide panel** - Optionally hide STT panel when subtitle mode is active
+- **Auto-hide panel** - Optionally hide the transcription panel while subtitles are shown
 
-Toggle with hotkey (`Ctrl + Option + S` by default) or from the STT panel/menu bar.
+Turn them on with `Ctrl + Option + S`, in the menu bar menu, or in the transcription panel's "…" menu.
 
 ### Audio Sources
 
@@ -105,13 +105,13 @@ Toggle with hotkey (`Ctrl + Option + S` by default) or from the STT panel/menu b
 
 ### Quick Transcription
 
-A floating microphone button for instant voice input without opening the STT panel:
+A floating microphone button for instant voice input without opening the transcription panel:
 
-1. Enable **Floating Mic Button** from the menu bar
+1. Choose **Show Floating Mic** in the menu bar menu
 2. Click the button or press `Ctrl + Option + M` to start recording
 3. Speak — real-time transcription appears in a floating HUD
 4. Click again or press `Ctrl + Option + M` to stop
-5. Transcribed text is automatically pasted into the frontmost app
+5. Transcribed text is automatically pasted into the app you were using
 
 The button can be dragged anywhere on screen, and its position is saved.
 
@@ -121,7 +121,7 @@ The button can be dragged anywhere on screen, and its position is saved.
 - Customizable panel shortcuts with modifier key support
 - Panel windows for real-time transcription with paste target selection
 - Panel windows for TTS with text editing and word highlighting
-- Panel style selection: Floating (always-on-top) or Standard Window
+- Panel window style: Floating (stays in front of other apps) or Standard Window
 - Audio output device selection for TTS
 - Save synthesized audio to file (M4A/MP3 format)
 - Language selection for STT and TTS
@@ -130,12 +130,12 @@ The button can be dragged anywhere on screen, and its position is saved.
 - VAD (Voice Activity Detection) auto-stop for hands-free recording
 - Text replacement rules for STT output correction
 - Translation (macOS on-device or cloud LLMs)
-- Transcription history (auto-saved, up to 50 entries, accessible from menu bar)
-- Drop text files onto the TTS panel (.txt, .md, .text, .rtf; up to 1 MB). UTF-8 text or RTF contents are inserted at the drop position and can be undone with Cmd + Z.
+- Transcription history on your Mac, with the number to keep chosen in Settings
+- Drop text files onto the speech panel (.txt, .md, .text, .rtf; up to 1 MB). UTF-8 text or RTF contents are inserted at the drop position and can be undone with Cmd + Z.
 - Real-time character and word count display
 - Automatic WebSocket reconnection with exponential backoff
 - [AppleScript support](docs/applescript.md) for automation
-- Translation controls collapse below the text; file transcription appends to drafts. Settings show shortcut conflicts, and accessibility options preserve readable panels and keyboard focus.
+- File transcription appends to the text already in the panel, and Settings show shortcut conflicts
 - AppleScript panel toggles only change visibility. Explicit hide commands stop and close panels; subtitle Stop leaves the overlay visible.
 - Automatic updates via Sparkle
 - Launch at login option
@@ -175,15 +175,15 @@ brew upgrade --cask speechdock
 To use cloud providers, you need to configure API keys:
 
 1. Open **Settings** > **API Keys**
-2. Enter your API keys:
+2. Click **Add Key...** beside a provider and enter its key:
    - **OpenAI**: [OpenAI Platform](https://platform.openai.com/api-keys)
    - **Google Gemini**: [Google AI Studio](https://aistudio.google.com/apikey)
    - **ElevenLabs**: [ElevenLabs Settings](https://elevenlabs.io/app/settings/api-keys)
    - **Grok (xAI)**: [xAI Console](https://console.x.ai/)
 
-API keys are securely stored in macOS Keychain. Each field also accepts a 1Password reference (`op://vault/item/field`), read with the 1Password CLI; see [Advanced Features](https://yohasebe.github.io/speechdock/advanced.html#1password-references). Environment variables work too (`OPENAI_API_KEY`, `GEMINI_API_KEY`, `ELEVENLABS_API_KEY`, `XAI_API_KEY`; the older `GROK_API_KEY` is still accepted).
+API keys are securely stored in macOS Keychain. The field also accepts a 1Password reference (`op://vault/item/field`), read with the 1Password CLI; see [Advanced Features](https://yohasebe.github.io/speechdock/advanced.html#1password-references). Environment variables work too (`OPENAI_API_KEY`, `GEMINI_API_KEY`, `ELEVENLABS_API_KEY`, `XAI_API_KEY`; the older `GROK_API_KEY` is still accepted).
 
-When the saved translation provider cannot be used, the panel and subtitles show and use the same available provider, with a short reason such as “API key not set.” macOS translation hides the cloud model selector. Your saved preference is retained.
+When the saved translation provider cannot be used, the panel and subtitles use another available provider. The translate button names it, and its menu gives the reason, such as “API key not set.” Your saved preference is retained.
 
 ### Permissions
 
@@ -195,9 +195,9 @@ Every permission is optional and needed only for the features that use it. Witho
 | **System & App Protection Override** (**Accessibility** before macOS 27.3) | Capturing selected text and inserting text into other apps |
 | **Screen Recording** | System/App Audio capture, OCR, and window thumbnails |
 
-You can choose **Continue** or **Later** without granting permissions. This choice is remembered, so setup does not reappear at every launch. Use **Permissions...** in the menu bar to review it. When you start a feature that needs missing access, SpeechDock explains what to allow; for inserting text it does so once per launch and leaves the text on the clipboard. The setup shows microphone access as not requested, denied, restricted, or granted. The other permissions show whether access is available; macOS does not expose their denial history. From macOS 27.3 you can allow SpeechDock to control all apps or only chosen ones; if you allowed only chosen ones, macOS asks when you insert text into another app or read its selection, and inserted text stays on the clipboard. If Screen Recording is enabled in **System Settings > Privacy & Security** but remains unavailable, restart SpeechDock.
+SpeechDock shows these permissions once at first launch; you can click **Done** without granting any. Review them later in **Settings** > **General**. When you start a feature that needs missing access, SpeechDock explains what to allow; for inserting text it does so once per launch and leaves the text on the clipboard. The setup shows microphone access as not requested, denied, restricted, or granted. The other permissions show whether access is available; macOS does not expose their denial history. From macOS 27.3 you can allow SpeechDock to control all apps or only chosen ones; if you allowed only chosen ones, macOS asks when you insert text into another app or read its selection, and inserted text stays on the clipboard. If Screen Recording is enabled in **System Settings > Privacy & Security** but remains unavailable, restart SpeechDock.
 
-SpeechDock stays in the Dock while an STT/TTS panel, Settings, or permission setup is open, and returns to menu-bar-only mode when all of these windows close. Subtitles, the quick mic button, and other helper displays do not keep it in the Dock.
+SpeechDock stays in the Dock while a transcription or speech panel, Settings, or permission setup is open, and returns to menu-bar-only mode when all of these windows close. Subtitles, the floating mic, and other helper displays do not keep it in the Dock.
 
 ## Usage
 
@@ -205,15 +205,16 @@ SpeechDock stays in the Dock while an STT/TTS panel, Settings, or permission set
 
 | Action | Default Shortcut |
 |--------|------------------|
-| Toggle STT Panel | `Cmd + Shift + Space` |
-| Toggle TTS Panel | `Ctrl + Option + T` |
-| OCR Region to Speech | `Ctrl + Option + Shift + O` |
-| Toggle Subtitle Mode | `Ctrl + Option + S` |
-| Quick Transcription | `Ctrl + Option + M` |
+| Transcription | `Cmd + Shift + Space` |
+| Speak Selected Text | `Ctrl + Option + T` |
+| Speak Text on Screen | `Ctrl + Option + Shift + O` |
+| Subtitles | `Ctrl + Option + S` |
+| Record with Floating Mic | `Ctrl + Option + M` |
+| Show Shortcuts | `Ctrl + Option + /` |
 
 Shortcuts can be customized in **Settings** > **Shortcuts**.
 
-### STT Panel
+### Transcription Panel
 
 | Action | Default Shortcut |
 |--------|------------------|
@@ -223,7 +224,7 @@ Shortcuts can be customized in **Settings** > **Shortcuts**.
 | Select Target | `Cmd + Shift + Return` |
 | Cancel | `Cmd + .` |
 
-### TTS Panel
+### Speech Panel
 
 | Action | Default Shortcut |
 |--------|------------------|
@@ -233,15 +234,14 @@ Shortcuts can be customized in **Settings** > **Shortcuts**.
 
 ### Menu Bar
 
-Click the SpeechDock icon in the menu bar for quick access to:
+Click the SpeechDock icon in the menu bar for:
 
-- Start/stop STT recording
-- Open TTS for selected text
-- Toggle subtitle mode and floating mic button
-- Transcribe audio files
-- Open transcription history
-- OCR to speech
-- Access Settings, Help, and About
+- **Transcription**, **Record with Floating Mic**, **Transcribe Audio File...** and **Transcription History**
+- **Speak Selected Text** and **Speak Text on Screen...**
+- **Subtitles** and **Show Floating Mic**, checked while they are on
+- **Settings...**, **Check for Updates...** and **SpeechDock Help**
+
+While SpeechDock is recording, the item that started the recording stops it. **Speak Selected Text** becomes **Stop Speaking** during speech.
 
 ## Configuration
 
@@ -249,24 +249,24 @@ Click the SpeechDock icon in the menu bar for quick access to:
 
 Open Settings with `Cmd + ,` or from the menu bar. The unified settings window uses a sidebar with the following categories:
 
-- **Speech-to-Text**: Provider, model, language, audio input, auto-stop, panel behavior
-- **Text-to-Speech**: Provider, model, voice, speed, audio output, panel behavior
-- **Translation**: Panel translation provider/model, subtitle translation settings
-- **Subtitle**: On/off, position, font size, text/background opacity, max lines
-- **Shortcuts**: Global hotkeys and panel shortcuts
+- **General**: Launch at login, panel window style and text size, permissions
+- **Transcription**: Provider, model, language, audio input, automatic stop, panel behavior, history
+- **Speech**: Provider, model, voice, audio output, speed, panel behavior
+- **Translation**: Provider, model, target language, subtitle translation
+- **Subtitles**: On/off, position, lines, text size, opacity
 - **Text Replacement**: Built-in patterns and custom rules
-- **Appearance**: Text font size, panel style, launch at login
-- **API Keys**: Cloud provider API keys (optional)
-- **About**: Version info, links, check for updates, support
+- **Shortcuts**: Shortcuts for any app and for the panels
+- **API Keys**: Keys for cloud providers (optional)
+- **About**: Version, links, support
 
 ### Panel Style
 
-Choose between two panel styles in **Settings** > **Appearance**:
+Choose the panels' window style in **Settings** > **General**. It applies the next time a panel opens:
 
-- **Floating**: Always-on-top borderless panels; drag the top handle to move them
-- **Standard Window**: Regular macOS windows; drag the title bar to move them, or minimize them
+- **Floating**: The panel stays in front of other apps
+- **Standard Window**: The panel behaves like any other macOS window
 
-Note: Only one panel (STT or TTS) can be open at a time. Opening one will close the other.
+Only one panel can be open at a time. Opening one closes the other and keeps its unsaved text for the next time.
 
 ## Troubleshooting
 

@@ -6,128 +6,38 @@ struct SubtitleSettingsView: View {
     var body: some View {
         @Bindable var appState = appState
 
-        Form {
+        SettingsPage {
             Section {
-                Toggle(isOn: $appState.subtitleModeEnabled) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Enable Subtitle Mode")
-                        Text("Display real-time transcription as subtitles during recording.")
-                            .font(.callout)
-                            .foregroundColor(.secondary)
-                    }
-                }
-            } header: {
-                Text("Subtitle Mode")
+                Toggle("Show subtitles while recording", isOn: $appState.subtitleModeEnabled)
+                Toggle("Hide the transcription panel meanwhile", isOn: $appState.subtitleHidePanelWhenActive)
+                    .disabled(!appState.subtitleModeEnabled)
             }
 
-            Section {
+            Section("Appearance") {
                 Picker("Position", selection: $appState.subtitlePosition) {
-                    ForEach(SubtitlePosition.allCases) { position in
-                        Text(position.displayName).tag(position)
-                    }
+                    ForEach(SubtitlePosition.allCases) { Text($0.displayName).tag($0) }
                 }
-
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack {
-                        Text("Font Size")
-                        Spacer()
-                        Text("\(Int(appState.subtitleFontSize)) pt")
-                            .foregroundColor(.secondary)
-                            .font(.callout)
-                    }
-
-                    HStack(spacing: 8) {
-                        Slider(
-                            value: $appState.subtitleFontSize,
-                            in: 18...48,
-                            step: 2
-                        ) {
-                            EmptyView()
-                        } minimumValueLabel: {
-                            Text("A")
-                                .font(.system(size: 12))
-                                .foregroundColor(.secondary)
-                        } maximumValueLabel: {
-                            Text("A")
-                                .font(.system(size: 20))
-                                .foregroundColor(.secondary)
-                        }
-
-                        Button("Reset") {
-                            appState.subtitleFontSize = 28.0
-                        }
-                        .buttonStyle(.borderless)
-                        .font(.callout)
-                    }
+                Picker("Lines", selection: $appState.subtitleMaxLines) {
+                    ForEach(2...8, id: \.self) { Text(verbatim: "\($0)").tag($0) }
                 }
-
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack {
-                        Text("Text Opacity")
-                        Spacer()
-                        Text("\(Int(appState.subtitleOpacity * 100))%")
-                            .foregroundColor(.secondary)
-                            .font(.callout)
-                    }
-
-                    Slider(
-                        value: $appState.subtitleOpacity,
-                        in: 0.3...1.0,
-                        step: 0.05
-                    )
-                }
-
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack {
-                        Text("Background Opacity")
-                        Spacer()
-                        Text("\(Int(appState.subtitleBackgroundOpacity * 100))%")
-                            .foregroundColor(.secondary)
-                            .font(.callout)
-                    }
-
-                    Slider(
-                        value: $appState.subtitleBackgroundOpacity,
-                        in: 0.1...0.9,
-                        step: 0.05
-                    )
-                }
-
-                Picker("Max Lines", selection: $appState.subtitleMaxLines) {
-                    ForEach(2...8, id: \.self) { lines in
-                        Text("\(lines) lines").tag(lines)
-                    }
-                }
-
-                Toggle(isOn: $appState.subtitleHidePanelWhenActive) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Hide STT Panel when active")
-                        Text("Temporarily hide the STT panel when subtitle mode is active.")
-                            .font(.callout)
-                            .foregroundColor(.secondary)
-                    }
-                }
-            } header: {
-                Text("Appearance")
-            }
-
-            Section {
+                SettingsSlider(title: "Text Size", value: $appState.subtitleFontSize, range: 18...48, step: 2) { "\(Int($0)) pt" }
+                SettingsSlider(title: "Text Opacity", value: $appState.subtitleOpacity, range: 0.3...1.0, step: 0.05, label: Self.percent)
+                SettingsSlider(title: "Background Opacity", value: $appState.subtitleBackgroundOpacity, range: 0.1...0.9, step: 0.05, label: Self.percent)
                 HStack {
                     Spacer()
-                    Button("Reset to Defaults") {
-                        appState.subtitleModeEnabled = false
+                    Button("Restore Defaults") {
                         appState.subtitlePosition = .bottom
                         appState.subtitleFontSize = 28.0
                         appState.subtitleOpacity = 0.85
                         appState.subtitleBackgroundOpacity = 0.5
                         appState.subtitleMaxLines = 3
-                        appState.subtitleHidePanelWhenActive = true
                     }
-                    .font(.callout)
                 }
             }
         }
-        .formStyle(.grouped)
-        .scrollIndicators(.visible)
+    }
+
+    private static func percent(_ value: Double) -> String {
+        value.formatted(.percent.precision(.fractionLength(0)))
     }
 }

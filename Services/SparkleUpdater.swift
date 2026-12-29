@@ -36,29 +36,3 @@ final class SparkleUpdater: ObservableObject {
         updaterController.updater
     }
 }
-
-// MARK: - SwiftUI Menu Item Helper
-
-import SwiftUI
-
-/// A SwiftUI view that wraps the Sparkle "Check for Updates" functionality
-struct CheckForUpdatesView: View {
-    @ObservedObject private var sparkleUpdater = SparkleUpdater.shared
-
-    var body: some View {
-        Button(action: {
-            sparkleUpdater.checkForUpdates()
-        }) {
-            HStack {
-                Image(systemName: "arrow.triangle.2.circlepath")
-                    .foregroundColor(.accentColor)
-                    .frame(width: 20)
-                Text("Check for Updates...")
-                    .font(.body)
-                Spacer()
-            }
-            .contentShape(Rectangle())
-        }
-        .disabled(!sparkleUpdater.canCheckForUpdates)
-    }
-}

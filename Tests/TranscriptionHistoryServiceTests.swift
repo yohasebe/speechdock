@@ -1,0 +1,103 @@
+import XCTest
+@testable import SpeechDock
+
+@MainActor
+final class TranscriptionHistoryServiceTests: XCTestCase {
+    private var directory: URL!
+    private var defaults: UserDefaults!
+    private var suite = ""
+
+    override func setUp() async throws {
+        suite = "TranscriptionHistoryServiceTests.\(UUID().uuidString)"
+        defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        directory = FileManager.default.temporaryDirectory.appendingPathComponent(suite)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    }
+
+    override func tearDown() async throws {
+        defaults.removePersistentDomain(forName: suite)
+        try FileManager.default.removeItem(at: directory)
+    }
+
+    private func makeService() -> TranscriptionHistoryService {
+        TranscriptionHistoryService(defaults: defaults, directory: directory)
+    }
+
+    func testKeepsTheNewestUpToTheLimit() throws {
+        let service = makeService()
+        XCTAssertEqual(service.limit, TranscriptionHistoryService.defaultLimit)
+        for number in 1...30 { try service.addEntry(text: "Text \(number)", provider: "macOS") }
+        XCTAssertEqual(service.allEntries.count, 25)
+        XCTAssertEqual(service.allEntries.first?.text, "Text 30")
+
+        try service.setLimit(10)
+        XCTAssertEqual(service.allEntries.last?.text, "Text 21")
+        let reopened = makeService()
+        XCTAssertEqual(reopened.limit, 10)
+        XCTAssertEqual(reopened.allEntries.count, 10)
+    }
+
+    func testSavesNothingWhenTurnedOff() throws {
+        let service = makeService()
+        try service.addEntry(text: "Before", provider: "macOS")
+        try service.setLimit(0)
+        try service.addEntry(text: "After", provider: "macOS")
+        XCTAssertTrue(service.allEntries.isEmpty)
+        XCTAssertTrue(makeService().allEntries.isEmpty)
+    }
+
+    func testRaisingTheLimitKeepsEverything() throws {
+        let service = makeService()
+        try service.addEntry(text: "Text", provider: "macOS")
+        try service.setLimit(100)
+        XCTAssertEqual(service.allEntries.count, 1)
+    }
+
+    func testUnknownLimitFallsBackToTheDefault() throws {
+        defaults.set(-3, forKey: "transcriptionHistoryLimit")
+        XCTAssertEqual(makeService().limit, TranscriptionHistoryService.defaultLimit)
+    }
+
+    func testExistingHistoryIsNotShortenedByTheDefault() throws {
+        let earlier = makeService()
+        try earlier.setLimit(50)
+        for number in 1...40 { try earlier.addEntry(text: "Text \(number)", provider: "macOS") }
+        defaults.removeObject(forKey: "transcriptionHistoryLimit")
+
+        let service = makeService()
+        XCTAssertEqual(service.limit, 50)
+        try service.addEntry(text: "New", provider: "macOS")
+        XCTAssertEqual(service.allEntries.count, 41)
+        XCTAssertEqual(makeService().limit, 50)
+    }
+
+    func testDeletingLeavesTranscriptionsSavedMeanwhile() throws {
+        let service = makeService()
+        try service.addEntry(text: "Old", provider: "macOS")
+        let shown = service.allEntries
+        try service.addEntry(text: "New", provider: "macOS")
+        try service.delete(shown)
+        XCTAssertEqual(service.allEntries.map(\.text), ["New"])
+        XCTAssertEqual(makeService().allEntries.map(\.text), ["New"])
+    }
+
+    func testNothingChangesWhenTheFileCannotBeWritten() throws {
+        let service = makeService()
+        try service.addEntry(text: "Text", provider: "macOS")
+        try FileManager.default.removeItem(at: directory)
+        defer { try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true) }
+        XCTAssertThrowsError(try service.setLimit(0))
+        XCTAssertThrowsError(try service.addEntry(text: "New", provider: "macOS"))
+        XCTAssertThrowsError(try service.delete(service.allEntries))
+        XCTAssertEqual(service.limit, TranscriptionHistoryService.defaultLimit)
+        XCTAssertEqual(service.allEntries.map(\.text), ["Text"])
+    }
+
+    func testFullHistoryOfTheStandardSizeKeepsItsRoom() throws {
+        let earlier = makeService()
+        for number in 1...25 { try earlier.addEntry(text: "Text \(number)", provider: "macOS") }
+        XCTAssertEqual(makeService().limit, 25)
+        defaults.removeObject(forKey: "transcriptionHistoryLimit")
+        XCTAssertEqual(makeService().limit, 50)
+    }
+}

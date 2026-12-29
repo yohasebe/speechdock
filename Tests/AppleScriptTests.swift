@@ -120,7 +120,6 @@ final class AppleScriptTests: XCTestCase {
         XCTAssertEqual(AppleScriptErrorCode.ttsSavePathInvalid.rawValue, 1015)
         XCTAssertEqual(AppleScriptErrorCode.ttsSaveDirectoryNotFound.rawValue, 1016)
         XCTAssertEqual(AppleScriptErrorCode.ttsSaveFailed.rawValue, 1017)
-        XCTAssertEqual(AppleScriptErrorCode.ttsTextTooShort.rawValue, 1018)
     }
 
     func testErrorCode_STTRange() {
@@ -166,7 +165,7 @@ final class AppleScriptTests: XCTestCase {
             .internalError, .invalidParameter,
             .ttsEmptyText, .ttsNotSpeaking, .ttsNotPaused, .ttsAlreadySpeaking,
             .ttsProviderError, .ttsSavePathInvalid, .ttsSaveDirectoryNotFound,
-            .ttsSaveFailed, .ttsTextTooShort,
+            .ttsSaveFailed,
             .sttProviderNotSupported, .sttFileNotFound, .sttUnsupportedFormat,
             .sttFileTooLarge, .sttAlreadyRecording, .sttTranscriptionFailed,
             .translationEmptyText, .translationInvalidLanguage,

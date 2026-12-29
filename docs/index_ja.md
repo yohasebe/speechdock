@@ -47,8 +47,8 @@ lang: ja
 ### 音声認識 (STT)
 - **あらゆる音声ソース** — マイク、システム音声、特定のアプリ音声
 - **リアルタイム文字起こし** — 話しながらテキストを確認
-- **字幕モード** — プレゼンや会議用のフローティングオーバーレイ
-- **クイック入力** — フローティングマイクボタンで即座に音声入力
+- **字幕** — プレゼンや会議用のフローティングオーバーレイ
+- **フローティングマイク** — パネルを開かずに、どのアプリにも音声入力
 
 ### 音声合成 (TTS)
 - **あらゆるテキストソース** — 直接入力、ペースト、他アプリで選択、画面からOCR
@@ -89,13 +89,13 @@ lang: ja
 ## スクリーンショット
 
 <figure>
-  <img src="images/ja/stt-panel.svg" alt="STT Panel" style="max-width: 720px;">
-  <figcaption>音声認識パネル</figcaption>
+  <img src="images/ja/stt-panel.svg" alt="Transcription Panel" style="max-width: 720px;">
+  <figcaption>文字起こしのパネル</figcaption>
 </figure>
 
 <figure>
-  <img src="images/ja/tts-panel.svg" alt="TTS Panel" style="max-width: 720px;">
-  <figcaption>音声合成パネル</figcaption>
+  <img src="images/ja/tts-panel.svg" alt="Speech Panel" style="max-width: 720px;">
+  <figcaption>読み上げのパネル</figcaption>
 </figure>
 
 <figure>
@@ -104,8 +104,8 @@ lang: ja
 </figure>
 
 <figure>
-  <img src="images/ja/subtitle-overlay.svg" alt="Subtitle Mode" style="max-width: 100%;">
-  <figcaption>字幕モード — リアルタイム文字起こしをフローティング字幕として表示</figcaption>
+  <img src="images/ja/subtitle-overlay.svg" alt="Subtitles" style="max-width: 100%;">
+  <figcaption>字幕 — リアルタイム文字起こしをフローティング字幕として表示</figcaption>
 </figure>
 
 ---

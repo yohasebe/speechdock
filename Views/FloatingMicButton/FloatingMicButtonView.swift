@@ -37,7 +37,7 @@ struct FloatingMicButtonView: View {
                 // Recording pulse animation
                 if appState.isRecording && !reduceMotion {
                     Circle()
-                        .stroke(Color.red.opacity(0.5), lineWidth: 2)
+                        .stroke(Palette.recording.opacity(0.5), lineWidth: 2)
                         .frame(width: buttonSize - 4, height: buttonSize - 4)
                         .scaleEffect(pulseAnimation ? 1.4 : 1.0)
                         .opacity(pulseAnimation ? 0 : 0.8)
@@ -96,7 +96,7 @@ struct FloatingMicButtonView: View {
         .help(tooltipText)
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
-        .accessibilityLabel(Text("Quick Transcription"))
+        .accessibilityLabel(Text("Record with Floating Mic"))
         .accessibilityValue(Text(LocalizedStringKey(appState.transcriptionState == .preparing ? "Preparing speech recognition..." : (appState.isRecording ? "Recording..." : "Stopped"))))
         .accessibilityHint(Text("Click to dictate; drag to move"))
         .accessibilityAction { manager.toggleRecording() }
@@ -107,6 +107,7 @@ struct FloatingMicButtonView: View {
         .popover(isPresented: $showHint) {
             VStack(spacing: 12) {
                 Text("Click to dictate; drag to move")
+                Text("When you stop, the text is pasted into the app you were using.").foregroundStyle(.secondary)
                 Button("OK") { showHint = false }
             }.padding()
         }
@@ -116,21 +117,21 @@ struct FloatingMicButtonView: View {
 
     private var buttonBackground: some ShapeStyle {
         if appState.isRecording {
-            return AnyShapeStyle(Color.red.opacity(0.9))
+            return AnyShapeStyle(Palette.recording)
         } else if isHovering {
-            return AnyShapeStyle(Color.accentColor.opacity(0.8))
+            return AnyShapeStyle(Palette.accent)
         } else {
-            return AnyShapeStyle(Color.secondary.opacity(0.45))
+            return AnyShapeStyle(Palette.card)
         }
     }
 
     private var borderColor: Color {
         if appState.isRecording {
-            return .red
+            return Palette.recording
         } else if isHovering {
-            return .accentColor
+            return Palette.accent
         } else {
-            return .primary.opacity(0.4)
+            return .primary.opacity(0.18)
         }
     }
 
@@ -176,31 +177,17 @@ struct FloatingMicButtonView: View {
     @ViewBuilder
     private var contextMenuContent: some View {
         // Provider selection
-        Menu("STT Provider") {
+        Menu("Provider") {
             ForEach(RealtimeSTTProvider.allCases, id: \.self) { provider in
-                Button(action: {
-                    appState.selectedRealtimeProvider = provider
-                }) {
-                    HStack {
-                        Text(provider.rawValue)
-                        if provider == appState.selectedRealtimeProvider {
-                            Image(systemName: "checkmark")
-                        }
-                    }
-                }
+                Toggle(provider.rawValue, isOn: Binding(get: { provider == appState.selectedRealtimeProvider },
+                                                        set: { _ in appState.selectedRealtimeProvider = provider }))
                 .disabled(provider.requiresAPIKey && !hasAPIKey(for: provider))
             }
         }
 
         Divider()
 
-        // Info about how it works
-        Label("Shows HUD while recording", systemImage: "text.bubble")
-        Label("Pastes text when done", systemImage: "doc.on.clipboard")
-
-        Divider()
-
-        Button("Hide Mic Button") {
+        Button("Hide Floating Mic") {
             appState.showFloatingMicButton = false
             manager.hide()
         }

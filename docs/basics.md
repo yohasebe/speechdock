@@ -33,15 +33,15 @@ Every permission is optional and needed only for the features that use it. Witho
 | **System & App Protection Override** (**Accessibility** before macOS 27.3) | Capturing selected text and inserting text into other apps |
 | **Screen Recording** | System/App Audio capture, OCR, and window thumbnails |
 
-You can choose **Continue** or **Later** without granting permissions. This choice is remembered, so setup does not reappear at every launch. Use **Permissions...** in the menu bar to review it. When you start a feature that needs missing access, SpeechDock explains what to allow; for inserting text it does so once per launch and leaves the text on the clipboard. The setup shows microphone access as not requested, denied, restricted, or granted. The other permissions show whether access is available; macOS does not expose their denial history. From macOS 27.3 you can allow SpeechDock to control all apps or only chosen ones; if you allowed only chosen ones, macOS asks when you insert text into another app or read its selection, and inserted text stays on the clipboard. If Screen Recording is enabled in **System Settings > Privacy & Security** but remains unavailable, restart SpeechDock.
+SpeechDock shows these permissions once at first launch; you can click **Done** without granting any. Review them later in **Settings** > **General**. When you start a feature that needs missing access, SpeechDock explains what to allow; for inserting text it does so once per launch and leaves the text on the clipboard. The setup shows microphone access as not requested, denied, restricted, or granted. The other permissions show whether access is available; macOS does not expose their denial history. From macOS 27.3 you can allow SpeechDock to control all apps or only chosen ones; if you allowed only chosen ones, macOS asks when you insert text into another app or read its selection, and inserted text stays on the clipboard. If Screen Recording is enabled in **System Settings > Privacy & Security** but remains unavailable, restart SpeechDock.
 
-SpeechDock stays in the Dock while an STT/TTS panel, Settings, or permission setup is open, and returns to menu-bar-only mode when all of these windows close. Subtitles, the quick mic button, and other helper displays do not keep it in the Dock.
+SpeechDock stays in the Dock while a transcription or speech panel, Settings, or permission setup is open, and returns to menu-bar-only mode when all of these windows close. Subtitles, the floating mic, and other helper displays do not keep it in the Dock.
 
 ## Speech-to-Text (STT)
 
 <figure>
-  <img src="images/stt-panel.svg" alt="STT Panel" style="max-width: 720px;">
-  <figcaption>STT Panel — Real-time speech recognition with multiple audio sources</figcaption>
+  <img src="images/stt-panel.svg" alt="Transcription Panel" style="max-width: 720px;">
+  <figcaption>Transcription Panel — Real-time speech recognition with multiple audio sources</figcaption>
 </figure>
 
 Convert speech to text using the built-in macOS speech recognition engine. No API keys required.
@@ -57,9 +57,9 @@ Convert speech to text using the built-in macOS speech recognition engine. No AP
 | **System Audio** | Capture all audio output from your Mac | Screen Recording permission |
 | **App Audio** | Capture audio from a specific application | Screen Recording permission |
 
-### STT Panel
+### Transcription Panel
 
-Open the STT panel with the global hotkey (default: `Cmd + Shift + Space`), or from the menu bar.
+Open the transcription panel with the global hotkey (default: `Cmd + Shift + Space`), or from the menu bar.
 
 | Action | Shortcut |
 |--------|----------|
@@ -73,7 +73,7 @@ Open the STT panel with the global hotkey (default: `Cmd + Shift + Space`), or f
   <figcaption>Select Paste Target — Choose which application receives the transcribed text</figcaption>
 </figure>
 
-**Auto-start Recording**: When enabled in Settings, the STT panel starts recording immediately when opened.
+**Auto-start Recording**: When enabled in Settings, the transcription panel starts recording immediately when opened.
 
 ### VAD (Voice Activity Detection)
 
@@ -82,20 +82,20 @@ Automatically stops recording when silence is detected:
 - **Minimum recording time**: How long to record before VAD activates (default: 10 seconds)
 - **Silence duration**: How long silence lasts before stopping (default: 3 seconds)
 
-Configure in **Settings** > **Speech-to-Text**.
+Configure in **Settings** > **Transcription**.
 
 ## Text-to-Speech (TTS)
 
 <figure>
-  <img src="images/tts-panel.svg" alt="TTS Panel" style="max-width: 720px;">
-  <figcaption>TTS Panel — Text-to-speech with speed control and audio saving</figcaption>
+  <img src="images/tts-panel.svg" alt="Speech Panel" style="max-width: 720px;">
+  <figcaption>Speech Panel — Text-to-speech with speed control and audio saving</figcaption>
 </figure>
 
 Convert text to speech using the built-in macOS speech synthesis. No API keys required.
 
-### TTS Panel
+### Speech Panel
 
-Open the TTS panel with the global hotkey (default: `Ctrl + Option + T`), or from the menu bar.
+Open the speech panel with the global hotkey (default: `Ctrl + Option + T`), or from the menu bar.
 
 | Action | Shortcut |
 |--------|----------|
@@ -113,11 +113,11 @@ Open the TTS panel with the global hotkey (default: `Ctrl + Option + T`), or fro
 
 ### Speed Control
 
-Adjust playback speed from 0.5x to 2.0x using the slider in the TTS panel. Speed changes apply in real-time during playback.
+Choose the speed at the top of the speech panel, or set any speed from 0.5x to 2.0x in **Settings** > **Speech**. Changes apply during playback.
 
 ### Save Audio
 
-Save synthesized audio to a file by pressing `Cmd + S` or clicking the Save button. The text must be at least 5 characters long.
+Save synthesized audio to a file by pressing `Cmd + S` or clicking **Save**.
 
 ## OCR to Speech
 
@@ -126,16 +126,16 @@ Save synthesized audio to a file by pressing `Cmd + S` or clicking the Save butt
   <figcaption>OCR Selection — Drag to select a screen region for text recognition</figcaption>
 </figure>
 
-Capture text from any screen region and send it to the TTS panel:
+Capture text from any screen region and send it to the speech panel:
 
 1. Press the OCR hotkey (default: `Ctrl + Option + Shift + O`)
 2. Drag to select the region containing text
-3. Recognized text appears in the TTS panel
+3. Recognized text appears in the speech panel
 4. Edit if needed, then press Speak
 
 Uses the macOS Vision Framework for text recognition.
 
-## Subtitle Mode
+## Subtitles
 
 <figure>
   <img src="images/subtitle-overlay.svg" alt="Subtitle Overlay" style="max-width: 100%;">
@@ -149,7 +149,7 @@ Display real-time transcription as a floating subtitle overlay:
 - **Draggable** — Drag the top handle to move the overlay
 - **Real-time translation** — Optionally translate subtitles as you speak
 
-Toggle with hotkey (default: `Ctrl + Option + S`), from the STT panel, or from the menu bar.
+Turn them on with `Ctrl + Option + S`, in the menu bar menu, or in the transcription panel's "…" menu.
 
 Subtitles show only the current recording session's transcription. Previous sessions are not displayed.
 
@@ -157,11 +157,11 @@ Subtitles show only the current recording session's transcription. Previous sess
 
 Enable real-time translation directly in the subtitle overlay:
 
-1. Click the globe icon (🌐) in the subtitle header to enable translation
-2. Select target language and provider from the dropdown menus
-3. Translated text appears below the original transcription
+1. Click the translate icon at the top of the subtitles
+2. Choose the provider and the target language beside it
+3. The translation appears below the original text
 
-Translation settings are synced from the STT panel when subtitle mode starts. You can change them independently in the subtitle overlay.
+The subtitles and the panels share the provider and the target language.
 
 ## Quick Transcription
 
@@ -170,15 +170,15 @@ Translation settings are synced from the STT panel when subtitle mode starts. Yo
   <figcaption>Quick Transcription — Clicking the button stops recording and pastes the transcribed text at the cursor</figcaption>
 </figure>
 
-A floating microphone button for instant voice input without opening the STT panel. Perfect for quick dictation into any application.
+A floating microphone button for instant voice input without opening the transcription panel. Perfect for quick dictation into any application.
 
 ### How to Use
 
-1. Enable **Floating Mic Button** from the menu bar
+1. Choose **Show Floating Mic** in the menu bar menu
 2. Click the button or press `Ctrl + Option + M` to start recording
 3. Speak — real-time transcription appears in a floating HUD next to the button
 4. Click again or press `Ctrl + Option + M` to stop
-5. Transcribed text is automatically pasted into the frontmost app
+5. Transcribed text is automatically pasted into the app you were using
 
 ### Features
 
@@ -192,9 +192,9 @@ A floating microphone button for instant voice input without opening the STT pan
 
 | State | Appearance |
 |-------|------------|
-| Idle | Gray button with mic icon |
-| Hover | Accent color |
-| Recording | Red with pulse animation, stop icon |
+| Idle | Mic icon |
+| Pointer over it | Blue |
+| Recording | Red with a stop icon |
 
 The button tooltip shows the current shortcut and recording duration.
 
@@ -202,19 +202,19 @@ The button tooltip shows the current shortcut and recording duration.
 
 <figure>
   <img src="images/translation-controls.svg" alt="Translation Controls" style="max-width: 720px;">
-  <figcaption>Translation Controls — Translate text with one click</figcaption>
+  <figcaption>A translated text, with Show Original to go back</figcaption>
 </figure>
 
 Translate transcribed or TTS text using macOS on-device translation (macOS 26+ required). No API keys needed; supports approximately 18 languages.
 
 ### How to Use
 
-1. Enter or transcribe text in the STT or TTS panel
-2. Select the target language from the language dropdown (e.g., `→ Japanese ▼`)
-3. Click `[🌐 Translate]` to translate the text
-4. Click `[🌐 Original ◀]` to revert to the original text
+1. Enter or transcribe text in either panel
+2. Choose the target language from the arrow beside the translate button
+3. Click the button, which names the language, such as **Translate to 日本語**
+4. Click **Show Original** to go back
 
-The translation controls appear when text is 3 or more characters and no recording/speaking is in progress. Language selection and translation execution are separate actions, so you can change the target language without triggering translation.
+The text needs 3 or more characters. Choosing a language does not translate by itself.
 
 **TTS Language Sync**: When you translate text, the TTS language automatically switches to match the translation target. Reverting to the original restores the previous TTS language.
 
@@ -238,27 +238,28 @@ Each pattern can be toggled on/off with customizable replacement text.
 
 Add your own regex-based replacement rules in **Settings** > **Text Replacement**. Rules can be exported/imported as JSON files.
 
-In the TTS panel, matched text is highlighted with an orange underline and tooltip.
+In the speech panel, matched text is highlighted with an orange underline and tooltip.
 
 ## Keyboard Shortcuts
 
 ### Global Hotkeys
 
-| Action | Default |
-|--------|---------|
-| Toggle STT Panel | `Cmd + Shift + Space` |
-| Toggle TTS Panel | `Ctrl + Option + T` |
-| OCR Region to Speech | `Ctrl + Option + Shift + O` |
-| Toggle Subtitle Mode | `Ctrl + Option + S` |
-| Quick Transcription | `Ctrl + Option + M` |
+| Action | Default Shortcut |
+|--------|------------------|
+| Transcription | `Cmd + Shift + Space` |
+| Speak Selected Text | `Ctrl + Option + T` |
+| Speak Text on Screen | `Ctrl + Option + Shift + O` |
+| Subtitles | `Ctrl + Option + S` |
+| Record with Floating Mic | `Ctrl + Option + M` |
+| Show Shortcuts | `Ctrl + Option + /` |
 
 Customize in **Settings** > **Shortcuts**.
 
-Press `?` in any panel to display the keyboard shortcuts cheat sheet:
+Press `Ctrl + Option + /` to show all shortcuts:
 
 <figure>
   <img src="images/shortcuts.svg" alt="Keyboard Shortcuts" style="max-width: 720px;">
-  <figcaption>Keyboard Shortcuts Cheat Sheet</figcaption>
+  <figcaption>Keyboard Shortcuts</figcaption>
 </figure>
 
 ### Panel Shortcuts
@@ -267,12 +268,12 @@ Panel shortcuts can be customized with modifier key support in **Settings** > **
 
 ## Panel Style
 
-Choose in **Settings** > **Appearance**:
+Choose in **Settings** > **General**. A new style applies the next time a panel opens:
 
-- **Floating** — Always-on-top borderless panel; drag the top handle to move it
-- **Standard Window** — Regular macOS window; drag its title bar to move it
+- **Floating** — The panel stays in front of other apps
+- **Standard Window** — The panel behaves like any other macOS window
 
-Only one panel (STT or TTS) can be open at a time. Opening one closes the other.
+Only one panel can be open at a time. Opening one closes the other and keeps its unsaved text for the next time.
 
 ## Menu Bar
 
@@ -281,53 +282,56 @@ Only one panel (STT or TTS) can be open at a time. Opening one closes the other.
   <figcaption>Menu Bar — Quick access to all features</figcaption>
 </figure>
 
-Click the SpeechDock icon in the menu bar for quick access to:
+Click the SpeechDock icon in the menu bar for:
 
-- Start/stop STT recording
-- Open TTS for selected text
-- Toggle subtitle mode and floating mic button
-- Transcribe audio files
-- Open transcription history
-- OCR to speech
-- Access Settings, Help, and About
+- **Transcription**, **Record with Floating Mic**, **Transcribe Audio File...** and **Transcription History**
+- **Speak Selected Text** and **Speak Text on Screen...**
+- **Subtitles** and **Show Floating Mic**, checked while they are on
+- **Settings...**, **Check for Updates...** and **SpeechDock Help**
+
+While SpeechDock is recording, the item that started the recording stops it. **Speak Selected Text** becomes **Stop Speaking** during speech.
+
+### Transcription History
+
+The text of recordings made in the transcription panel is saved on your Mac when you stop, and listed by day under **Transcription History** in the menu. Dictation with the floating mic and transcribed files are not saved. Choosing an item shows its full text in the transcription panel; if the panel is open with other text, `Cmd + Z` brings that text back. **Settings** > **Transcription** sets how many are kept: none, 10, 25 (default), 50 or 100. **Clear History...** deletes them all.
 
 ## Settings
 
 Open Settings with `Cmd + ,` or from the menu bar. The unified settings window uses a sidebar with the following categories:
 
 <figure>
-  <img src="images/settings-stt.svg" alt="Speech-to-Text Settings" style="max-width: 720px;">
-  <figcaption>Speech-to-Text — Provider, model, language, audio input, auto-stop, panel behavior</figcaption>
+  <img src="images/settings-general.svg" alt="General Settings" style="max-width: 720px;">
+  <figcaption>General — Launch at login, panel window style and text size, permissions</figcaption>
 </figure>
 
 <figure>
-  <img src="images/settings-tts.svg" alt="Text-to-Speech Settings" style="max-width: 720px;">
-  <figcaption>Text-to-Speech — Provider, model, voice, speed, audio output, panel behavior</figcaption>
+  <img src="images/settings-stt.svg" alt="Transcription Settings" style="max-width: 720px;">
+  <figcaption>Transcription — Provider, model, language, audio input, automatic stop, panel behavior, history</figcaption>
+</figure>
+
+<figure>
+  <img src="images/settings-tts.svg" alt="Speech Settings" style="max-width: 720px;">
+  <figcaption>Speech — Provider, model, voice, audio output, speed, panel behavior</figcaption>
 </figure>
 
 <figure>
   <img src="images/settings-translation.svg" alt="Translation Settings" style="max-width: 720px;">
-  <figcaption>Translation — Panel translation provider/model, subtitle translation settings</figcaption>
+  <figcaption>Translation — Provider, model, target language, subtitle translation</figcaption>
 </figure>
 
 <figure>
   <img src="images/settings-subtitle.svg" alt="Subtitle Settings" style="max-width: 720px;">
-  <figcaption>Subtitle — On/off, position, font size, text/background opacity, max lines</figcaption>
+  <figcaption>Subtitles — On/off, position, lines, text size, opacity</figcaption>
 </figure>
 
 <figure>
   <img src="images/settings-shortcuts.svg" alt="Shortcuts Settings" style="max-width: 720px;">
-  <figcaption>Shortcuts — Global hotkeys and panel shortcuts</figcaption>
+  <figcaption>Shortcuts — For any app and for the panels</figcaption>
 </figure>
 
 <figure>
   <img src="images/settings-text-replacement.svg" alt="Text Replacement Settings" style="max-width: 720px;">
   <figcaption>Text Replacement — Built-in patterns and custom rules</figcaption>
-</figure>
-
-<figure>
-  <img src="images/settings-appearance.svg" alt="Appearance Settings" style="max-width: 720px;">
-  <figcaption>Appearance — Text font size, panel style, launch at login</figcaption>
 </figure>
 
 For API key settings, see [Advanced Features](advanced.html).

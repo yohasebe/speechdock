@@ -89,7 +89,7 @@ final class UsabilityRegressionTests: XCTestCase {
         let resources = try XCTUnwrap(Bundle(for: AppDelegate.self).resourceURL)
         for locale in ["en", "ja", "de", "fr", "ko", "zh-Hans"] {
             let bundle = try XCTUnwrap(Bundle(url: resources.appendingPathComponent(locale + ".lproj")))
-            for key in ["No speech could be recognized.", "Maximum 100 MB · No duration limit", "Supported text files: %@", "Allow only the features you need. Text to speech works without microphone access."] {
+            for key in ["No speech could be recognized.", "Maximum 100 MB · No duration limit", "Supported text files: %@", "Allow only what you use. You can change this later in Settings > General."] {
                 XCTAssertNotEqual(bundle.localizedString(forKey: key, value: "__missing__", table: nil), "__missing__", "Missing \(locale): \(key)")
             }
         }

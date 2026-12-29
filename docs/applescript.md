@@ -22,7 +22,7 @@ All commands are sent via `tell application "SpeechDock"`.
 
 ### speak text
 
-Speak the given text using the current TTS provider and voice. Does not open the TTS panel.
+Speak the given text using the current TTS provider and voice. Does not open the speech panel.
 
 ```applescript
 tell application "SpeechDock"
@@ -70,7 +70,6 @@ tell application "SpeechDock"
 end tell
 ```
 
-- Text must be at least 5 characters
 - The parent directory must exist
 - The file extension sets the format: `.m4a`, `.wav`, `.aiff` and `.caf` work with every provider, and `.mp3` only with providers that produce MP3 (OpenAI, ElevenLabs and Grok)
 - This command blocks until synthesis is complete
@@ -152,7 +151,7 @@ tell application "SpeechDock"
 end tell
 ```
 
-Returns error 1024 if already recording.
+Returns error 1024 if a recording or transcription is already running.
 
 ### stop quick transcription
 
@@ -177,23 +176,23 @@ tell application "SpeechDock"
 end tell
 ```
 
-If not recording, starts recording. If recording, stops and pastes the transcribed text.
+If not recording, starts recording. If recording, stops and pastes the transcribed text. Returns error 1024 while another recording or transcription is running.
 
 ### Panels, subtitles, and OCR
 
 | Command | Action |
 |---|---|
 | `show quick transcription` | Show the mic button without starting recording |
-| `show stt panel` | Open the STT panel, stop TTS and respect the auto-start setting. An already open panel preserves its text and recording state |
+| `show stt panel` | Open the transcription panel, stop TTS and respect the auto-start setting. An already open panel preserves its text and recording state |
 | `toggle stt panel` | Close the visible panel and stop recording, or open without recording |
 | `hide stt panel` | Stop recording/file transcription and close; harmless if already closed |
-| `show tts panel` | Open the TTS panel and stop STT, without speaking. An already open panel preserves its text |
+| `show tts panel` | Open the speech panel and stop STT, without speaking. An already open panel preserves its text |
 | `toggle tts panel` | Close the visible panel and stop speech, or open without speaking |
 | `hide tts panel` | Stop speech/audio generation and close; harmless if already closed |
 | `show subtitle` | Enable subtitles and start recording if stopped; move the overlay using the top handle |
-| `toggle subtitle` | Toggle subtitle mode |
+| `toggle subtitle` | Show or hide subtitles |
 | `hide subtitle` | Stop recording and close subtitles; harmless if already hidden |
-| `start ocr` | Select a screen region and send recognized text to the TTS panel |
+| `start ocr` | Select a screen region and send recognized text to the speech panel |
 
 `toggle stt panel` and `toggle tts panel` never start recording or speech. Use `show`/`hide` for idempotent visibility changes. `show subtitle` also starts recording; the subtitle Stop button stops recording while leaving subtitles visible.
 
@@ -435,7 +434,6 @@ All errors include a human-readable message explaining the issue and how to fix 
 | 1015 | Save path is invalid |
 | 1016 | Save directory does not exist |
 | 1017 | Save operation failed |
-| 1018 | Text too short (min 5 characters for save) |
 
 ### STT (1020–1029)
 
@@ -445,7 +443,7 @@ All errors include a human-readable message explaining the issue and how to fix 
 | 1021 | Audio file not found |
 | 1022 | Unsupported audio format |
 | 1023 | File too large for provider |
-| 1024 | Already recording (cannot transcribe file) |
+| 1024 | A recording or transcription is already running |
 | 1025 | Transcription failed |
 | 1026 | Not currently recording (cannot stop) |
 

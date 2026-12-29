@@ -174,16 +174,6 @@ enum TTSProvider: String, CaseIterable, Identifiable, Codable {
     var requiresAPIKey: Bool {
         self != .macOS
     }
-
-    var description: String {
-        switch self {
-        case .macOS: return NSLocalizedString("Local (offline, fast)", comment: "TTS provider description")
-        case .openAI: return NSLocalizedString("OpenAI TTS (high quality)", comment: "TTS provider description")
-        case .gemini: return NSLocalizedString("Gemini TTS (multilingual)", comment: "TTS provider description")
-        case .elevenLabs: return NSLocalizedString("ElevenLabs (natural voices)", comment: "TTS provider description")
-        case .grok: return NSLocalizedString("Grok TTS (5 voices)", comment: "TTS provider description")
-        }
-    }
 }
 
 /// Factory for creating TTS services

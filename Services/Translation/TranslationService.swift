@@ -110,6 +110,12 @@ enum TranslationFactory {
         #endif
     }
 
+    /// Whether a provider can translate now: macOS by its version, the others by their key.
+    static func canUse(_ provider: TranslationProvider) -> Bool {
+        guard let key = provider.envKeyName else { return isMacOSTranslationAvailable }
+        return APIKeyManager.shared.hasAPIKey(for: key)
+    }
+
     /// Get the best available translation provider based on target language and API key availability
     /// - Parameters:
     ///   - targetLanguage: The language to translate to

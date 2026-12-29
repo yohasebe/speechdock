@@ -45,8 +45,8 @@ A menu bar app that makes STT and TTS accessible from anywhere on your Mac with 
 ### Speech-to-Text (STT)
 - **Any audio source** — Microphone, System Audio, or specific App Audio
 - **Real-time transcription** — See text as you speak
-- **Subtitle mode** — Floating overlay for presentations and meetings
-- **Quick transcription** — Floating mic button for instant dictation
+- **Subtitles** — Floating overlay for presentations and meetings
+- **Floating mic** — Dictate into any app without opening a panel
 
 ### Text-to-Speech (TTS)
 - **Any text source** — Type, paste, select in other apps, or OCR from screen
@@ -87,13 +87,13 @@ A menu bar app that makes STT and TTS accessible from anywhere on your Mac with 
 ## Screenshots
 
 <figure>
-  <img src="images/stt-panel.svg" alt="STT Panel" style="max-width: 720px;">
-  <figcaption>Speech-to-Text Panel</figcaption>
+  <img src="images/stt-panel.svg" alt="Transcription Panel" style="max-width: 720px;">
+  <figcaption>Transcription panel</figcaption>
 </figure>
 
 <figure>
-  <img src="images/tts-panel.svg" alt="TTS Panel" style="max-width: 720px;">
-  <figcaption>Text-to-Speech Panel</figcaption>
+  <img src="images/tts-panel.svg" alt="Speech Panel" style="max-width: 720px;">
+  <figcaption>Speech panel</figcaption>
 </figure>
 
 <figure>
@@ -102,8 +102,8 @@ A menu bar app that makes STT and TTS accessible from anywhere on your Mac with 
 </figure>
 
 <figure>
-  <img src="images/subtitle-overlay.svg" alt="Subtitle Mode" style="max-width: 100%;">
-  <figcaption>Subtitle Mode — Real-time transcription as floating subtitles</figcaption>
+  <img src="images/subtitle-overlay.svg" alt="Subtitles" style="max-width: 100%;">
+  <figcaption>Subtitles — Real-time transcription as floating subtitles</figcaption>
 </figure>
 
 ---

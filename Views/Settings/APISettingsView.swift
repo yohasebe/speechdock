@@ -1,34 +1,70 @@
 import SwiftUI
 
 struct APISettingsView: View {
+    @State private var edited: STTProvider?
+    private let manager = APIKeyManager.shared
+
     var body: some View {
-        Form {
+        SettingsPage {
             Section {
-                Text("SpeechDock works without API keys using macOS built-in STT/TTS. Cloud providers below are optional and offer additional voices, models, and languages.")
-                    .font(.callout)
-                    .foregroundColor(.secondary)
-                Text("Each field takes the key itself or a 1Password reference (op://vault/item/field). A reference is read with the 1Password CLI (op) when Settings opens or a key is first needed; only the reference is stored in the keychain.")
-                    .font(.callout)
-                    .foregroundColor(.secondary)
-            } header: {
-                Text("About API Keys")
-            }
-            ForEach(STTProvider.allCases) { provider in
-                APIKeySection(provider: provider)
+                ForEach(STTProvider.allCases) { provider in
+                    SettingsRow {
+                        HStack(spacing: 11) {
+                            Circle()
+                                .fill(statusColor(of: provider))
+                                .frame(width: 8, height: 8)
+                                .accessibilityHidden(true)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(verbatim: provider.rawValue)
+                                status(of: provider).font(.callout).foregroundStyle(.secondary)
+                            }
+                        }
+                    } control: {
+                        HStack(spacing: 10) {
+                            if case .failed = manager.keyStatus(for: provider) {
+                                Button("Try Again") { Task { await manager.reloadReference(for: provider) } }
+                            }
+                            Button(manager.keyOrigin(for: provider) == nil ? "Add Key..." : "Edit...") { edited = provider }
+                                .accessibilityLabel(String(format: NSLocalizedString("Edit %@ API Key", comment: "Accessibility: provider name"), provider.rawValue))
+                        }
+                    }
+                }
+            } footer: {
+                SettingsNote(!TranslationFactory.isMacOSTranslationAvailable
+                    ? "Transcription and speech work without a key by using macOS. A key adds translation and the provider's voices, models and languages, and the provider charges for their use."
+                    : "Transcription, speech and translation work without a key by using macOS. A key adds the provider's voices, models and languages, and the provider charges for their use.")
             }
         }
-        .formStyle(.grouped)
-        .scrollIndicators(.visible)
-        .padding()
+        .sheet(item: $edited) { APIKeyEditor(provider: $0) }
         .task {
-            // Opening Settings reads every 1Password reference at once (one approval).
-            await APIKeyManager.shared.prepareReferences()
+            // Opening this page reads every 1Password reference at once (one approval).
+            await manager.prepareReferences()
         }
+    }
+
+    private func statusColor(of provider: STTProvider) -> Color {
+        if case .failed = manager.keyStatus(for: provider) { return Palette.recording }
+        return manager.keyOrigin(for: provider) == nil ? Color.primary.opacity(0.2) : Palette.ready
+    }
+
+    /// Where the key comes from. A reference is described by its state, never by its text.
+    private func status(of provider: STTProvider) -> Text {
+        if case .failed(let failure) = manager.keyStatus(for: provider) {
+            return Text(verbatim: failure.localizedDescription)
+        }
+        guard let origin = manager.keyOrigin(for: provider) else { return Text("Not Set") }
+        if origin.isReference { return Text("1Password") }
+        if origin.source == .environment {
+            return Text(String(format: NSLocalizedString("Environment variable %@", comment: "API key source: variable name"), origin.name))
+        }
+        return Text("Keychain")
     }
 }
 
-struct APIKeySection: View {
+/// Changes or removes one provider's key.
+struct APIKeyEditor: View {
     let provider: STTProvider
+    @Environment(\.dismiss) private var dismiss
 
     @State private var apiKey: String = ""
     /// What the keychain holds for this provider, to tell an edited field from the saved one.
@@ -37,150 +73,68 @@ struct APIKeySection: View {
     @State private var isSaving: Bool = false
     @State private var isValidating: Bool = false
     @State private var saveMessage: String?
-    @State private var saveMessageColor: Color = .green
 
     private let apiKeyManager = APIKeyManager.shared
 
     var body: some View {
-        Section {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(String(format: NSLocalizedString("%@ API Key", comment: "Sheet title: provider name"), provider.rawValue))
+                .font(.headline)
+
             VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Group {
-                        if showKey {
-                            TextField("API Key", text: $apiKey)
-                        } else {
-                            SecureField("API Key", text: $apiKey)
-                        }
+                Group {
+                    if showKey {
+                        TextField("API Key", text: $apiKey)
+                    } else {
+                        SecureField("API Key", text: $apiKey)
                     }
-                    .textFieldStyle(.roundedBorder)
-                    .multilineTextAlignment(.leading)
-                    // The value being checked is saved when the check ends; edits meanwhile would be lost.
-                    .disabled(isValidating || isSaving)
-                    .onSubmit {
-                        guard canSave else { return }
-                        Task { await saveAPIKey() }
-                    }
-
-                    Button(action: { showKey.toggle() }) {
-                        Image(systemName: showKey ? "eye.slash" : "eye")
-                    }
-                    .buttonStyle(.borderless)
-                    .help(showKey ? "Hide Key" : "Show Key")
-                    .accessibilityLabel(showKey ? "Hide Key" : "Show Key")
                 }
+                .textFieldStyle(.roundedBorder)
+                .labelsHidden()
+                // The value being checked is saved when the check ends; edits meanwhile would be lost.
+                .disabled(isValidating || isSaving)
+                .onSubmit { save() }
+                Toggle("Show key", isOn: $showKey)
+            }
 
-                // Status on its own rows, so long variable names and reasons
-                // are not squeezed beside the buttons.
-                keySourceBadge
+            Text("Enter the key, or a 1Password reference such as op://vault/item/field. It is stored in the keychain.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
 
-                HStack {
-                    Spacer()
+            if let saveMessage {
+                Text(verbatim: saveMessage)
+                    .foregroundStyle(Palette.recording)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
-                    if isValidating {
-                        ProgressView()
-                            .controlSize(.small)
-                        Text("Validating...")
-                            .font(.callout)
-                            .foregroundColor(.secondary)
-                    } else if let message = saveMessage {
-                        Text(message)
-                            .font(.callout)
-                            .foregroundColor(saveMessageColor)
-                    }
-
-                    Button(SecretReference.isReference(apiKey) ? "Save Reference" : "Save to Keychain") {
-                        Task {
-                            await saveAPIKey()
-                        }
-                    }
-                    .disabled(!canSave)
-
-                    if case .failed = apiKeyManager.keyStatus(for: provider) {
-                        Button("Reload from 1Password") {
-                            Task { await apiKeyManager.reloadReference(for: provider) }
-                        }
-                    }
-
-                    if apiKeyManager.apiKeySource(for: provider) == .keychain {
-                        Button("Remove") {
-                            removeAPIKey()
-                        }
+            HStack {
+                if apiKeyManager.apiKeySource(for: provider) == .keychain {
+                    Button("Remove Key", role: .destructive, action: removeAPIKey)
                         .disabled(isValidating || isSaving)
-                        .foregroundColor(.red)
-                    }
                 }
-            }
-        } header: {
-            Text(provider.rawValue)
-        } footer: {
-            Text(provider.footerDescription)
-                .font(.callout)
-                .foregroundColor(.secondary)
-        }
-        .onAppear {
-            loadAPIKey()
-        }
-    }
-
-    @ViewBuilder
-    private var keySourceBadge: some View {
-        let origin = apiKeyManager.keyOrigin(for: provider)
-
-        VStack(alignment: .leading, spacing: 4) {
-            switch origin?.source ?? .none {
-            // Where the key comes from is information, not a warning: a provider
-            // without a key is optional.
-            case .environment:
-                Label(environmentLabel(origin), systemImage: "terminal")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-            case .keychain:
-                // A saved reference is described by its 1Password status below.
-                if origin?.isReference != true {
-                    Label("From Keychain", systemImage: "key")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
+                Spacer()
+                if isValidating {
+                    ProgressView().controlSize(.small)
+                    Text("Checking...").foregroundStyle(.secondary)
                 }
-            case .none:
-                Label("Not Set", systemImage: "minus.circle")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-            }
-
-            if origin?.isReference == true {
-                referenceStatus
+                Button("Cancel", role: .cancel) { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                    .disabled(isValidating || isSaving)
+                Button("Save", action: save)
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(!canSave)
             }
         }
+        .tint(Palette.accent)
+        .padding(20)
+        .frame(width: 440)
+        .onAppear { loadAPIKey() }
     }
 
-    /// The variable the key came from; an older name is marked as such.
-    private func environmentLabel(_ origin: APIKeyManager.KeyOrigin?) -> String {
-        guard let origin else { return NSLocalizedString("From Environment", comment: "API key source") }
-        if origin.isLegacyName {
-            return String(format: NSLocalizedString("From Environment (%@, older name)", comment: "API key source: variable name"), origin.name)
-        }
-        return String(format: NSLocalizedString("From Environment (%@)", comment: "API key source: variable name"), origin.name)
-    }
-
-    /// The reference's state, by reason only; the reference text is not shown here.
-    @ViewBuilder
-    private var referenceStatus: some View {
-        switch apiKeyManager.keyStatus(for: provider) {
-        case .ready:
-            Label("1Password reference: read", systemImage: "checkmark.circle")
-                .font(.callout)
-                .foregroundColor(.green)
-        case .pending:
-            Label("1Password reference: read when first used", systemImage: "clock")
-                .font(.callout)
-                .foregroundColor(.secondary)
-        case .failed(let failure):
-            Label(failure.localizedDescription, systemImage: "exclamationmark.triangle")
-                .font(.callout)
-                .foregroundColor(.orange)
-        case .notSet:
-            EmptyView()
-        }
+    private func save() {
+        guard canSave else { return }
+        Task { await saveAPIKey() }
     }
 
     private func loadAPIKey() {
@@ -219,16 +173,14 @@ struct APIKeySection: View {
                 guard try apiKeyManager.setAPIKey(trimmed, for: provider, ifStillCurrent: change) else { isSaving = false; return }
                 apiKey = trimmed
                 savedValue = trimmed
-                saveMessageColor = .green
-                saveMessage = NSLocalizedString("Valid ✓ Saved!", comment: "API key saved")
+                saveMessage = nil
+                dismiss()
             } catch {
-                saveMessageColor = .red
                 saveMessage = String(format: NSLocalizedString("Error: %@", comment: "API key error"), error.localizedDescription)
             }
             isSaving = false
 
         case .invalid(let reason):
-            saveMessageColor = .red
             saveMessage = reason
 
         case .networkError:
@@ -237,22 +189,13 @@ struct APIKeySection: View {
                 guard try apiKeyManager.setAPIKey(trimmed, for: provider, ifStillCurrent: change) else { isSaving = false; return }
                 apiKey = trimmed
                 savedValue = trimmed
-                saveMessageColor = .orange
                 saveMessage = NSLocalizedString("Could not verify (saved anyway)", comment: "API key saved without validation")
             } catch {
-                saveMessageColor = .red
                 saveMessage = String(format: NSLocalizedString("Error: %@", comment: "API key error"), error.localizedDescription)
             }
             isSaving = false
         }
 
-        // A failure stays until the next attempt, so its reason can be read.
-        if saveMessageColor != .red {
-            let shown = saveMessage
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-                if saveMessage == shown { saveMessage = nil }
-            }
-        }
     }
 
     /// Reads the reference with `op read` and validates the value it gives.
@@ -274,14 +217,8 @@ struct APIKeySection: View {
             try apiKeyManager.deleteAPIKey(for: provider)
             apiKey = ""
             savedValue = ""
-            saveMessageColor = .green
-            let shown = NSLocalizedString("Removed", comment: "API key removed")
-            saveMessage = shown
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                if saveMessage == shown { saveMessage = nil }
-            }
+            dismiss()
         } catch {
-            saveMessageColor = .red
             saveMessage = String(format: NSLocalizedString("Error: %@", comment: "API key error"), error.localizedDescription)
         }
     }

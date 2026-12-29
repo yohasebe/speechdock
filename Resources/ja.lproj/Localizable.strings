@@ -1,31 +1,9 @@
-/* Localizable.strings - Japanese */
-
 /* ===== Menu Bar ===== */
 "Recording" = "録音中";
-"Processing" = "処理中";
-"Speaking" = "読み上げ中";
-"Speech-to-Text" = "音声認識";
-"Text-to-Speech" = "テキスト読み上げ";
-"Microphone access required" = "マイクへのアクセスが必要です";
-"Accessibility access required" = "アクセシビリティの許可が必要です";
 "Stop" = "停止";
 "Transcription" = "文字起こし";
-"Subtitle Mode" = "字幕モード";
-"On" = "オン";
-"Off" = "オフ";
-"Floating Mic Button" = "フローティングマイク";
-"Transcribe Audio File..." = "音声ファイルの文字起こし...";
+"Transcribe Audio File..." = "音声ファイルを文字起こし...";
 "Provider" = "プロバイダ";
-"Provider:" = "プロバイダ:";
-"Language:" = "言語:";
-"Input:" = "入力:";
-"Output:" = "出力:";
-"Model:" = "モデル:";
-"Voice:" = "音声:";
-"Speed:" = "速度:";
-"Text to Speech" = "テキスト読み上げ";
-"OCR Region to TTS" = "OCR領域を読み上げ";
-"Help & Documentation" = "ヘルプとドキュメント";
 "About SpeechDock" = "SpeechDockについて";
 "Settings..." = "設定...";
 "Quit SpeechDock" = "SpeechDockを終了";
@@ -35,43 +13,26 @@
 "System Audio" = "システム音声";
 "App Audio" = "アプリ音声";
 "App" = "アプリ";
-"No microphones detected" = "マイクが検出されません";
-"No apps detected" = "アプリが検出されません";
 "Recent" = "最近使用";
-"Refresh Apps" = "アプリ一覧を更新";
-"System Default" = "システムデフォルト";
-"No output devices detected" = "出力デバイスが検出されません";
+"Refresh Apps" = "一覧を更新";
+"System Default" = "システムの設定";
 
 /* ===== STT Panel ===== */
 "Starting..." = "開始中...";
 "Recording..." = "録音中...";
-"Transcribing File..." = "ファイル文字起こし中...";
-"Processing..." = "処理中...";
-"Error" = "エラー";
-"Listening..." = "聴取中...";
+"Listening..." = "聞き取り中...";
 "Transcribing..." = "文字起こし中...";
-"Subtitle" = "字幕";
 "Panel" = "パネル";
-"Target:" = "ターゲット:";
-"None" = "なし";
-"Paste Target:" = "ペースト先:";
-"No window selected" = "ウィンドウが未選択";
-"Use arrow keys to preview" = "矢印キーでプレビュー";
 "No Preview" = "プレビューなし";
 "Paste" = "ペースト";
 "Record" = "録音";
-"Save Text" = "テキスト保存";
+"Save Text" = "文章を保存";
 "Copy" = "コピー";
 "Copied!" = "コピーしました！";
 "Cancel" = "キャンセル";
-"Press keys..." = "キーを押してください...";
 
 /* STT Panel - Placeholder */
-"Press Record (%@) to start transcription" = "録音 (%@) を押して文字起こしを開始";
-"Or drop an audio file here" = "または音声ファイルをここにドロップ";
-"Switch to OpenAI, Gemini, ElevenLabs, or Grok for file transcription" = "ファイルの文字起こしにはOpenAI、Gemini、ElevenLabs、またはGrokに切り替えてください";
 "Transcribing file..." = "ファイル文字起こし中...";
-"Drop audio file to transcribe" = "文字起こしする音声ファイルをドロップ";
 
 /* STT Panel - Save Panel */
 "Save Transcription" = "文字起こしを保存";
@@ -80,43 +41,23 @@
 /* STT Panel - File Drop */
 "File Transcription" = "ファイル文字起こし";
 
-/* ===== TTS Panel ===== */
 /* "Text-to-Speech" - already defined above */
-"Speaking..." = "読み上げ中...";
-"Paused" = "一時停止";
 "Generating audio..." = "音声を生成中...";
-"Type text here, or:" = "ここにテキストを入力、または:";
-"OCR" = "OCR";
 "Speak" = "読み上げ";
 "Save Audio" = "音声を保存";
 "Pause" = "一時停止";
 "Resume" = "再開";
-"Playback Speed" = "再生速度";
-
-/* TTS Panel - Placeholder */
-"• Select text elsewhere and press %@" = "• 他の場所でテキストを選択して %@ を押す";
-"• Use OCR (%@) to capture screen text" = "• OCR (%@) で画面のテキストを取り込む";
 
 /* ===== Subtitle Overlay ===== */
-"(%@ to stop)" = "(%@ で停止)";
 "Loading..." = "読み込み中...";
 "No languages available" = "利用可能な言語がありません";
 
 /* ===== Translation Controls ===== */
 "Translate" = "翻訳する";
-"Original" = "原文";
-"Translating..." = "翻訳中...";
-"Select..." = "選択...";
 "Download Languages..." = "言語をダウンロード...";
 "Refresh Status" = "ステータスを更新";
 "Select a target language" = "翻訳先の言語を選択してください";
 "Translate to %@" = "%@に翻訳";
-"Revert to original text" = "原文に戻す";
-"Cancel translation" = "翻訳をキャンセル";
-"Target language: %@" = "翻訳先言語: %@";
-"Cannot change during translation" = "翻訳中は変更できません";
-"Translation provider: %@" = "翻訳プロバイダ: %@";
-"Translation model: %@" = "翻訳モデル: %@";
 
 /* Translation - Language Pack Alerts */
 "Language Pack Required" = "言語パックが必要です";
@@ -136,31 +77,7 @@
 "About" = "このアプリについて";
 
 /* Settings - Section Headers */
-"Provider & Model" = "プロバイダとモデル";
-"Audio Input" = "音声入力";
-"Recording & Panel" = "録音とパネル";
-"Provider & Voice" = "プロバイダと音声";
-"Playback" = "再生";
-"Language & Output" = "言語と出力";
-"Panel Translation" = "パネル翻訳";
-"Subtitle Translation" = "字幕翻訳";
-"Translation provider and model used by the Translate button in the STT and TTS panels." = "STTパネルとTTSパネルの翻訳ボタンで使用するプロバイダとモデルです。";
-"Real-time translation for subtitle mode (STT). Active only when subtitle mode is enabled." = "字幕モード（音声認識）のリアルタイム翻訳です。字幕モードが有効な場合のみ動作します。";
-"Panel Appearance" = "パネルの外観";
-
-/* Settings - General - STT */
-"STT Provider" = "STTプロバイダ";
-"TTS Provider" = "TTSプロバイダ";
-"Set API keys in the API Keys tab to enable more providers" = "APIキータブでAPIキーを設定すると、他のプロバイダも利用できます";
-"Set API keys in the API Keys section to enable more providers" = "APIキーセクションでAPIキーを設定すると、他のプロバイダも利用できます";
-
-/* Settings - STT Provider Descriptions */
-"Apple Speech (offline, realtime, no time limit)" = "Apple Speech（オフライン、リアルタイム、時間制限なし）";
-"Apple Speech (offline, fast)" = "Apple Speech（オフライン、高速）";
-"OpenAI Realtime API (high quality)" = "OpenAI Realtime API（高品質）";
-"Gemini Live API (multimodal)" = "Gemini Live API（マルチモーダル）";
-"ElevenLabs Scribe (low latency)" = "ElevenLabs Scribe（低レイテンシ）";
-"Grok Voice Agent (low latency)" = "Grok Voice Agent（低レイテンシ）";
+"Audio Input" = "音声の入力";
 
 /* File Transcription Descriptions */
 "OpenAI API (max 25MB)" = "OpenAI API（最大25MB）";
@@ -168,177 +85,61 @@
 "Gemini API (max 14MB)" = "Gemini API（最大14MB）";
 "Scribe v3 (max 25MB, ~2h audio)" = "Scribe v3（最大25MB、約2時間）";
 "Realtime only" = "リアルタイムのみ";
-"Apple Speech (offline, max 500MB)" = "Apple Speech（オフライン、最大500MB）";
-
-/* Settings - TTS Provider Descriptions */
-"Local (offline, fast)" = "ローカル（オフライン、高速）";
-"OpenAI TTS (high quality)" = "OpenAI TTS（高品質）";
-"Gemini TTS (multilingual)" = "Gemini TTS（多言語）";
-"ElevenLabs (natural voices)" = "ElevenLabs（自然な音声）";
-"Grok TTS (5 voices)" = "Grok TTS（5種類の音声）";
 
 /* Settings - Translation Provider Descriptions */
-"On-device, no API key" = "オンデバイス、APIキー不要";
 "Requires macOS 26+" = "macOS 26以降が必要です";
-"Gemini 3 Flash (default), high quality" = "Gemini 3 Flash（デフォルト）、高品質";
-"Grok 3 Fast, high quality" = "Grok 3 Fast、高品質";
 "Language" = "言語";
 "Model" = "モデル";
-"Voice" = "音声";
-"Speed" = "速度";
-"Audio Source" = "音声ソース";
+"Voice" = "声";
+"Speed" = "速さ";
 
-/* Settings - General - STT Language Help */
-"Auto uses system locale. Select a specific language for better accuracy." = "「自動」はシステムのロケールを使用します。精度向上には特定の言語を選択してください。";
-"Auto detects the language. Specifying a language can improve accuracy." = "自動で言語を検出します。言語を指定すると精度が向上する場合があります。";
-"Auto detects the language. Note: Portuguese is not supported." = "自動で言語を検出します。注意: ポルトガル語は非対応です。";
-
-/* Settings - General - Audio Source */
 /* Settings - Audio Source Descriptions */
 "Record from microphone" = "マイクから録音";
 "Capture all system audio output" = "システム全体の音声出力をキャプチャ";
 "Capture audio from a specific app" = "特定のアプリの音声をキャプチャ";
 
-"System Audio requires Screen Recording permission." = "システム音声には画面収録の許可が必要です。";
-"App-specific audio capture is available in the menu bar and STT panel." = "アプリ個別の音声キャプチャはメニューバーとSTTパネルで利用できます。";
-"Select the microphone device for speech recognition." = "音声認識に使用するマイクデバイスを選択してください。";
-"Audio Output" = "音声出力";
-"Select the audio output device for speech playback." = "音声再生に使用する出力デバイスを選択してください。";
-
-/* Settings - General - VAD */
-"Auto-Stop Settings" = "自動停止設定";
-"Min. recording time" = "最短録音時間";
-"Silence duration" = "無音検出時間";
-"Recording must reach this duration before auto-stop activates." = "自動停止が有効になるまでに必要な最短録音時間です。";
-"Duration of silence required to trigger auto-stop." = "自動停止をトリガーするために必要な無音時間です。";
-"Reset to Defaults" = "デフォルトに戻す";
-
-/* Settings - General - STT Panel Behavior */
-"Panel Behavior" = "パネル動作";
-"Auto-start recording" = "自動録音開始";
-"When enabled, recording starts automatically when the STT panel opens." = "有効にすると、STTパネルを開いた時に自動で録音が開始されます。";
-"Close panel after paste" = "ペースト後にパネルを閉じる";
-"When enabled, the STT panel closes automatically after pasting text." = "有効にすると、テキストのペースト後にSTTパネルが自動的に閉じます。";
-
-/* Settings - General - TTS Panel Behavior */
-"Auto-speak on panel open" = "パネル表示時に自動読み上げ";
-"When enabled, TTS starts speaking automatically when the panel opens with text." = "有効にすると、テキストがある状態でパネルを開いた時に自動で読み上げが開始されます。";
+"Audio Output" = "音声の出力先";
 
 /* Settings - General - TTS Speed */
-"Slow" = "遅い";
-"Fast" = "速い";
-"Reset" = "リセット";
-"Adjust playback speed (0.25x–4.0x)" = "再生速度を調整 (0.25x–4.0x)";
-"Gemini uses prompt-based pacing (approximate adjustment)" = "Geminiはプロンプトベースのペース制御を使用（近似調整）";
-"Adjust playback speed (actual range: 0.7x–1.2x)" = "再生速度を調整（実際の範囲: 0.7x–1.2x）";
-"Adjust playback speed" = "再生速度を調整";
 "macOS built-in speech recognition" = "macOS内蔵の音声認識";
 "macOS built-in TTS" = "macOS内蔵の読み上げ";
-"Use the playback controls to change speed. Saved audio retains the original pace." = "速度は再生中の操作で変えられます。保存する音声は元の速さのままです。";
-"Speed changes playback only. Saved audio retains the original pace." = "速度は再生にだけ反映されます。保存する音声は元の速さのままです。";
-"Speed control not available. Wrap text with <slow> or <fast> for pacing effects." = "速度は変えられません。速さを変えたい部分は <slow> か <fast> で囲んでください。";
-"Change speed using the playback controls" = "速度は再生中の操作で変えられます";
-"Adjust local playback speed (0.5x–2.0x); saved audio stays at 1.0x" = "再生速度を調整（0.5x–2.0x）。保存する音声は1.0xのままです";
-"Grok TTS does not support speed control" = "Grok TTS は速度を変えられません";
-"Drag to select OCR region" = "ドラッグしてOCRの範囲を選択";
+"Drag to select OCR region" = "読み取る範囲をドラッグして選択";
 "Press ESC to cancel" = "ESCキーでキャンセル";
-"Gemini uses natural language pace control (approximate)." = "Geminiは自然言語によるペース制御を使用します（近似的）。";
-"ElevenLabs has limited speed range (0.7x-1.2x mapped)." = "ElevenLabsの速度範囲は限定的です（0.7x-1.2xにマッピング）。";
-"Grok Voice Agent does not support speed control." = "Grok Voice Agentは速度制御に非対応です。";
-"Grok Voice Agent does not support speed control" = "Grok Voice Agentは速度制御に非対応です";
-
-/* Settings - General - TTS Language */
-"Specifies the output language for speech synthesis." = "音声合成の出力言語を指定します。";
 
 /* Settings - General - Translation */
 "Translation" = "翻訳";
 
 /* Settings - General - Appearance */
 "Appearance" = "外観";
-"Text Font Size" = "テキストのフォントサイズ";
-"Font size for text in STT and TTS panels." = "STTおよびTTSパネルのテキストのフォントサイズ。";
-"Panel Style" = "パネルスタイル";
 "Floating" = "フローティング";
-"Standard Window" = "標準ウィンドウ";
-"Floating: Always-on-top borderless panels. Standard Window: Regular windows with title bar. Only one panel (STT or TTS) can be open at a time." = "フローティング: 最前面表示のボーダーレスパネル。標準ウィンドウ: タイトルバー付きの通常ウィンドウ。STTとTTSのパネルは同時に一つだけ開けます。";
+"Standard Window" = "標準ウインドウ";
 
 /* Settings - General - Subtitle Mode */
-"Enable Subtitle Mode" = "字幕モードを有効にする";
-"Display real-time transcription as subtitles during recording." = "録音中にリアルタイムの文字起こしを字幕として表示します。";
 "Position" = "位置";
-"Font Size" = "フォントサイズ";
 "Text Opacity" = "テキストの不透明度";
 "Background Opacity" = "背景の不透明度";
-"Max Lines" = "最大行数";
-"%lld lines" = "%lld行";
-"Hide STT Panel when active" = "字幕モード中はSTTパネルを隠す";
-"Temporarily hide the STT panel when subtitle mode is active." = "字幕モードがアクティブな場合にSTTパネルを一時的に隠します。";
-
-/* Settings - General - Subtitle Translation */
-"Real-Time Translation" = "リアルタイム翻訳";
-"Enable Real-Time Translation" = "リアルタイム翻訳を有効にする";
-"Translate subtitles to target language in real-time." = "字幕をリアルタイムで対象言語に翻訳します。";
-"Requires macOS 26+ for on-device translation, or set up API keys." = "オンデバイス翻訳にはmacOS 26以降が必要です。またはAPIキーを設定してください。";
-"Target Language" = "翻訳先言語";
-"Only languages with installed language packs are shown. Install more in System Settings > General > Language & Region > Translation Languages." = "インストール済みの言語パックのみ表示されます。追加は「システム設定 > 一般 > 言語と地域 > 翻訳言語」から行ってください。";
-"Show Original Text" = "原文を表示";
-"Display original text above the translation." = "翻訳の上に原文を表示します。";
-
-/* Subtitle translation provider descriptions */
-"Fast on-device translation. Requires macOS 26+." = "高速なオンデバイス翻訳。macOS 26以降が必要です。";
-"OpenAI translation (100+ languages). Higher latency." = "OpenAI翻訳（100以上の言語）。レイテンシが高めです。";
-"Gemini translation (100+ languages). Higher latency." = "Gemini翻訳（100以上の言語）。レイテンシが高めです。";
-"Grok translation (100+ languages). Higher latency." = "Grok翻訳（100以上の言語）。レイテンシが高めです。";
-
-/* Settings - General - Startup */
-"Startup" = "起動";
-"Launch at Login" = "ログイン時に起動";
-"SpeechDock will start automatically when you log in" = "ログイン時にSpeechDockが自動的に起動します";
-"Launch at login requires macOS 13 or later" = "ログイン時起動にはmacOS 13以降が必要です";
 
 /* ===== Settings - Shortcuts ===== */
-"Global Hotkeys" = "グローバルホットキー";
-"Toggle STT Panel" = "STTパネルの切替";
-"Toggle TTS Panel" = "TTSパネルの切替";
-"Toggle Subtitle Mode" = "字幕モードの切替";
 "Show Shortcuts" = "ショートカット一覧";
-"Quick Transcription" = "クイック文字起こし";
-"Click on a shortcut and press a new key combination to change it. Shortcuts must include at least one modifier key (⌘, ⌥, ⌃, or ⇧)." = "ショートカットをクリックし、新しいキーの組み合わせを押して変更します。修飾キー（⌘、⌥、⌃、⇧）を少なくとも1つ含める必要があります。";
-"STT Panel Shortcuts" = "STTパネルのショートカット";
-"Shortcuts available when the STT transcription panel is open." = "STT文字起こしパネルが開いている時に使用できるショートカット。";
-"TTS Panel Shortcuts" = "TTSパネルのショートカット";
-"Shortcuts available when the TTS panel is open. STT and TTS panels are mutually exclusive, so they can share the same shortcuts." = "TTSパネルが開いている時に使用できるショートカット。STTとTTSのパネルは排他的なので、同じショートカットを共有できます。";
-"Common Shortcuts" = "共通ショートカット";
-"Shortcuts available in both STT and TTS panels." = "STTとTTSの両方のパネルで使用できるショートカット。";
 "Press shortcut..." = "ショートカットを入力...";
-"Reset Global Hotkeys" = "グローバルホットキーをリセット";
-"Reset Panel Shortcuts" = "パネルショートカットをリセット";
-"Reset to default" = "デフォルトに戻す";
+"Reset to default" = "初期設定に戻す";
 
 /* Settings - Shortcuts - Action Names */
-"Stop Recording" = "録音停止";
-"Select Target" = "ターゲットを選択";
-"Stop Speaking" = "読み上げ停止";
+"Stop Recording" = "録音を停止";
+"Select Target" = "ペースト先を選択";
+"Stop Speaking" = "読み上げを停止";
 "Close" = "閉じる";
-"Increase Font Size" = "フォントサイズを拡大";
-"Decrease Font Size" = "フォントサイズを縮小";
-"Reset Font Size" = "フォントサイズをリセット";
+"Increase Font Size" = "文字を大きく";
+"Decrease Font Size" = "文字を小さく";
+"Reset Font Size" = "文字を標準の大きさに";
 
 /* ===== Settings - Text Replacement ===== */
 "URLs" = "URL";
 "Email Addresses" = "メールアドレス";
 "File Paths" = "ファイルパス";
-"Built-in Patterns" = "ビルトインパターン";
-"Automatically replace common patterns like URLs and emails." = "URLやメールアドレスなどの一般的なパターンを自動的に置換します。";
-"Custom Rules" = "カスタムルール";
-"%lld rules" = "%lldルール";
-"No custom rules" = "カスタムルールなし";
-"Add rules for specific text replacements." = "特定のテキスト置換ルールを追加します。";
-"Add Rule" = "ルールを追加";
-"Find" = "検索";
+"Find" = "置換前";
 "Replace With" = "置換後";
-"Replace" = "置換";
-"Replacement" = "置換テキスト";
+"Replacement" = "置換後の文字";
 "Add" = "追加";
 "Import..." = "読み込み...";
 "Export..." = "書き出し...";
@@ -350,48 +151,24 @@
 
 /* ===== Settings - API Keys ===== */
 "API Key" = "APIキー";
-"Validating..." = "検証中...";
-"Save to Keychain" = "キーチェーンに保存";
-"Save Reference" = "参照を保存";
-"Remove" = "削除";
-"From Environment" = "環境変数から";
-"From Keychain" = "キーチェーンから";
 "Not Set" = "未設定";
-"Valid ✓ Saved!" = "有効 ✓ 保存しました！";
 "Could not verify (saved anyway)" = "検証できませんでした（保存済み）";
-"Removed" = "削除しました";
 
 /* ===== About View ===== */
-"Version %@ (%@)" = "バージョン %@ (%@)";
-"Speech-to-Text and Text-to-Speech\nfor macOS" = "macOS用の音声認識・テキスト読み上げ";
-"Created by" = "開発者";
-"GitHub Repository" = "GitHubリポジトリ";
 "Documentation" = "ドキュメント";
 "Check for Updates..." = "アップデートを確認...";
 
 /* ===== Shortcut HUD ===== */
 "Keyboard Shortcuts" = "キーボードショートカット";
-"Press ESC or %@ to dismiss" = "ESCまたは %@ で閉じる";
 "STT Panel" = "STTパネル";
 "TTS Panel" = "TTSパネル";
 "Common" = "共通";
 "Click to execute" = "クリックで実行";
 
-/* ===== Floating Mic Button / Quick Input ===== */
-"Click or %@ to start dictation" = "クリックまたは %@ で音声入力を開始";
-
 /* ===== AppDelegate - Permission Alert ===== */
-"Permissions Required" = "アクセス許可が必要です";
-"SpeechDock needs the following permissions to work properly:" = "SpeechDockの正常な動作には以下の許可が必要です:";
-"For speech recognition" = "音声認識のため";
-"For global keyboard shortcuts and text insertion" = "グローバルキーボードショートカットとテキスト挿入のため";
-"For window thumbnails in target selection" = "ターゲット選択時のウィンドウサムネイル表示のため";
 "Accessibility" = "アクセシビリティ";
 "System & App Protection Override" = "システムとアプリの保護の上書き";
 "Screen Recording" = "画面収録";
-"Click \"Open Settings & Quit\" to open System Settings. SpeechDock will quit so you can grant permissions without interruption. After granting them, relaunch SpeechDock." = "「設定を開いて終了」をクリックしてシステム設定を開きます。SpeechDockは終了しますので、中断なく許可を付与できます。付与後、SpeechDockを再起動してください。";
-"Open Settings & Quit" = "設定を開いて終了";
-"Later" = "後で";
 
 /* AppDelegate - Duplicate Instance */
 "SpeechDock is already running" = "SpeechDockは既に起動しています";
@@ -401,40 +178,25 @@
 /* ===== AppState ===== */
 "Select Audio File" = "音声ファイルを選択";
 "Choose a location to save the audio file" = "音声ファイルの保存先を選択してください";
-"Choose an audio file to transcribe" = "文字起こしする音声ファイルを選択してください";
 
 /* ===== FloatingWindowManager ===== */
 "Paste Destination Unavailable" = "ペースト先が利用できません";
 "The application \"%@\" has been terminated. Please select another destination." = "アプリケーション「%@」は終了しました。別のペースト先を選択してください。";
-"The window \"%@\" has been closed. Please select another destination." = "ウィンドウ「%@」は閉じられました。別のペースト先を選択してください。";
+"The window \"%@\" has been closed. Please select another destination." = "ウインドウ「%@」は閉じられました。別のペースト先を選択してください。";
 
 /* ===== Spell Check ===== */
-"✓ No spelling errors" = "✓ スペルエラーなし";
-"No spelling errors" = "スペルエラーなし";
 "Spell Check Complete" = "スペルチェック完了";
 "No spelling errors found." = "スペルエラーは見つかりませんでした。";
-"Spell Check" = "スペルチェック";
-"Clear Text" = "テキストをクリア";
-"Press Original to edit" = "編集するには「原文」を押してください";
+"Clear Text" = "文章を消去";
 
 /* ===== Tool Tips ===== */
-"Decrease Font Size (%@)" = "フォントサイズを縮小 (%@)";
-"Reset Font Size (%@)" = "フォントサイズをリセット (%@)";
-"Increase Font Size (%@)" = "フォントサイズを拡大 (%@)";
-"Close (⌘W)" = "閉じる (⌘W)";
-"Subtitle Mode: On (⌃⌥S)" = "字幕モード: オン (⌃⌥S)";
-"Subtitle Mode: Off (⌃⌥S)" = "字幕モード: オフ (⌃⌥S)";
-"Capture text with OCR (%@)" = "OCRでテキストを取り込む (%@)";
-"Refresh voice list" = "音声リストを更新";
-"Refresh voice list from API" = "APIから音声リストを更新";
+"Refresh voice list from API" = "声の一覧を更新";
 "Hide controls" = "コントロールを隠す";
 "Show controls" = "コントロールを表示";
-"Reset to default position" = "デフォルト位置に戻す";
+"Reset to default position" = "初期設定の位置に戻す";
 "Enable translation" = "翻訳を有効にする";
 "Disable translation" = "翻訳を無効にする";
 "Translation provider" = "翻訳プロバイダ";
-"Click to adjust playback speed" = "クリックして再生速度を調整";
-"Click to set playback speed" = "クリックして再生速度を設定";
 
 /* ===== File Transcription Errors ===== */
 "Audio file not found" = "音声ファイルが見つかりません";
@@ -452,27 +214,15 @@
 "words" = "単語";
 
 /* ===== Transcription History ===== */
-"Transcription History" = "文字起こし履歴";
-"No history" = "履歴なし";
-"Clear History" = "履歴をクリア";
+"Transcription History" = "文字起こしの履歴";
 
 /* ===== TTS File Drop ===== */
-"Drop text file to load" = "テキストファイルをドロップして読み込み";
-"Unsupported File" = "非対応のファイル";
-"Only text files are supported: .txt, .md, .text, .rtf" = "テキストファイルのみ対応: .txt, .md, .text, .rtf";
-"File Too Large" = "ファイルが大きすぎます";
 "Maximum file size is 1MB." = "最大ファイルサイズは1MBです。";
 
 /* ===== Target App Unavailable ===== */
 "The target application" = "対象アプリケーション";
 "Target App Unavailable" = "対象アプリが利用できません";
 "'%@' is no longer running. The transcribed text has been saved to your clipboard. You can paste it manually with ⌘V." = "「%@」はすでに終了しています。文字起こしテキストはクリップボードに保存されています。⌘Vで手動でペーストできます。";
-"Paste Failed" = "ペーストに失敗しました";
-"Could not paste the text automatically. The transcribed text has been saved to your clipboard. You can paste it manually with ⌘V." = "テキストを自動でペーストできませんでした。文字起こしテキストはクリップボードに保存されています。⌘Vで手動でペーストできます。";
-"• Drop a text file (.txt, .md)" = "• テキストファイル (.txt, .md) をドロップ";
-"Or drop a text file here" = "またはテキストファイルをここにドロップ";
-"Not a Text File" = "テキストファイルではありません";
-"This file appears to be a binary file, not a text file." = "このファイルはバイナリファイルのようです。テキストファイルではありません。";
 
 /* ===== Donation ===== */
 "Thank you for using SpeechDock" = "SpeechDock をお使いいただきありがとうございます";
@@ -488,7 +238,6 @@
 "── Premium ──" = "── プレミアム ──";
 "── Enhanced ──" = "── エンハンスド ──";
 "── Standard ──" = "── スタンダード ──";
-"N/A" = "N/A";
 
 "Supported text files: %@" = "対応するテキストファイル: %@";
 "The file could not be read as text. Save plain text as UTF-8, or use a valid RTF file." = "テキストとして読み込めませんでした。プレーンテキストは UTF-8 で保存するか、有効な RTF ファイルを使用してください。";
@@ -525,23 +274,13 @@
 "macOS translation requires macOS 26 or later. Choose another provider." = "macOS の翻訳には macOS 26 以降が必要です。別のプロバイダを選択してください。";
 "Language not supported" = "未対応の言語";
 
-"Allow only the features you need. Text to speech works without microphone access." = "必要な機能の権限だけを許可してください。読み上げはマイクの許可なしで使用できます。";
-
-"For inserting text into other apps and reading selected text" = "ほかのアプリへのテキスト挿入と、選択テキストの取得に使用";
-"Open Settings" = "設定を開く";
-"• Select text elsewhere and press %@ (allow it in Permissions... in the menu)" = "• 他のアプリでテキストを選択して %@ を押す（メニューの「権限...」で許可が必要）";
-
-"For OCR, system/app audio capture and window thumbnails" = "OCR、システム・アプリ音声の取り込み、ウィンドウのサムネイルに使用";
-
-"If Screen Recording is enabled in System Settings but still unavailable here, restart SpeechDock." = "システム設定で画面収録を許可しても利用できない場合は、SpeechDock を再起動してください。";
-
 "Microphone access is needed to record speech. You can still use text to speech without it." = "音声入力にはマイクの許可が必要です。許可しなくても読み上げは使用できます。";
 
 "Screen Recording access is needed to capture system or app audio." = "システム・アプリ音声の取り込みには画面収録の許可が必要です。";
 
 "Screen Recording access is needed to capture text with OCR." = "OCR で画面の文字を取り込むには画面収録の許可が必要です。";
 
-"Permission to control other apps is needed to insert text into another app. You can still copy and paste manually." = "ほかのアプリへのテキスト挿入には、ほかのアプリを制御する許可が必要です。手動でのコピーと貼り付けは使用できます。";
+"Permission to control other apps is needed to insert text into another app. You can still copy and paste manually." = "ほかのアプリへのテキスト挿入には、ほかのアプリを制御する許可が必要です。手動でのコピーとペーストは使用できます。";
 
 "Granted" = "許可済み";
 
@@ -554,38 +293,29 @@
 "Not granted" = "未許可";
 "Some apps only" = "一部のアプリのみ";
 
-"Allow" = "許可する";
-"Permissions..." = "権限...";
-"Continue" = "続ける";
-
 /* Interface and permission guidance */
 "Also used by: %@" = "同じキーを使用: %@";
 "Click or %@ to dictate; drag to move" = "クリックまたは%@で音声入力、ドラッグで移動";
 "Click to dictate; drag to move" = "クリックで音声入力・ドラッグで移動";
 "Copied to Clipboard" = "クリップボードにコピー済み";
 "Downloading language model: %d%%" = "言語モデルをダウンロード中: %d%%";
-"Drag to move window" = "ドラッグでウィンドウを移動";
+"Drag to move window" = "ドラッグでウインドウを移動";
 "Maximum %d MB · Duration: %@" = "最大%d MB・長さ: %@";
 "Maximum 100 MB · No duration limit" = "最大100 MB・長さの上限なし";
 "No speech could be recognized." = "音声を認識できませんでした。";
-"Paste could not be verified. You can paste the copied text manually." = "貼り付けを確認できませんでした。コピー済みのテキストを手動で貼り付けられます。";
-"Not pasted, because SpeechDock is not allowed to control this app. You can paste the copied text manually." = "このアプリを制御する許可がないため、貼り付けていません。コピーしたテキストを手動で貼り付けられます。";
+"Paste could not be verified. You can paste the copied text manually." = "ペーストを確認できませんでした。コピー済みのテキストを手動でペーストできます。";
+"Not pasted, because SpeechDock is not allowed to control this app. You can paste the copied text manually." = "このアプリを制御する許可がないため、ペーストしていません。コピーしたテキストを手動でペーストできます。";
 "Preparing speech recognition..." = "音声認識を準備中…";
 "Recording %@ — click or %@ to stop" = "録音中 %@ — クリックまたは%@で停止";
-"Select the language you will speak. macOS recognition uses this language." = "話す言語を選択してください。macOSの音声認識にはこの言語を使います。";
 "Shortcut conflicts" = "ショートカットの問題";
 "Shortcut could not be registered (error %d). Choose another combination." = "ショートカットを登録できません（エラー%d）。別のキーの組み合わせを選んでください。";
 "SpeechDock Settings" = "SpeechDockの設定";
 "Close subtitles" = "字幕を閉じる";
 "Stopped" = "停止中";
-"%@ to stop" = "%@で停止";
 "No limit" = "上限なし";
 "~10 min" = "約10分";
 "~2 hours" = "約2時間";
 "On-device speech recognition (macOS 26+)" = "デバイス内での音声認識（macOS 26以降）";
-
-/* Translation row */
-"Translation:" = "翻訳:";
 
 /* API keys: 1Password references */
 "1Password CLI (op) was not found" = "1Password CLI（op）が見つかりません";
@@ -596,45 +326,161 @@
 "1Password reference could not be read" = "1Password の参照を読めませんでした";
 "%@ API key: %@" = "%1$@ の API キー: %2$@";
 "%@ API key not found" = "%@ の API キーが見つかりません";
-"About API Keys" = "API キーについて";
-"Each field takes the key itself or a 1Password reference (op://vault/item/field). A reference is read with the 1Password CLI (op) when Settings opens or a key is first needed; only the reference is stored in the keychain." = "各欄には、キーそのもの、または 1Password の参照（op://保管庫/項目/フィールド）を書けます。参照は、設定を開いたときか、キーが初めて必要になったときに 1Password CLI（op）で読みます。キーチェーンに保存されるのは参照だけです。";
-"SpeechDock works without API keys using macOS built-in STT/TTS. Cloud providers below are optional and offer additional voices, models, and languages." = "SpeechDock は API キーが無くても macOS 標準の音声認識と読み上げで使えます。下のクラウドプロバイダは省略でき、声、モデル、言語の選択肢が増えます。";
-"Enables STT (GPT Realtime Whisper, GPT Live Transcribe, GPT Transcribe), TTS (GPT Audio 1.5), and translation. Optional — macOS built-in works without this." = "音声認識（GPT Realtime Whisper、GPT Live Transcribe、GPT Transcribe）、読み上げ（GPT Audio 1.5）、翻訳に使います。省略できます。macOS 標準の機能はこのキーなしで使えます。";
-"Enables STT (Gemini Live, Gemini 3.8 Flash), TTS (Gemini 3.8 Flash / Flash-Lite TTS), and translation. Optional — macOS built-in works without this." = "音声認識（Gemini Live、Gemini 3.8 Flash）、読み上げ（Gemini 3.8 Flash / Flash-Lite TTS）、翻訳に使います。省略できます。macOS 標準の機能はこのキーなしで使えます。";
-"Enables STT (Scribe v3) and TTS (Eleven v3). Optional — macOS built-in works without this." = "音声認識（Scribe v3）と読み上げ（Eleven v3）に使います。省略できます。macOS 標準の機能はこのキーなしで使えます。";
-"Enables STT (Grok STT), TTS (Grok TTS), and translation. Optional — macOS built-in works without this." = "音声認識（Grok STT）、読み上げ（Grok TTS）、翻訳に使います。省略できます。macOS 標準の機能はこのキーなしで使えます。";
-"Reload from 1Password" = "1Password から読み直す";
-"From Environment (%@, older name)" = "環境変数から（%@、古い名前）";
-"From Environment (%@)" = "環境変数から（%@）";
-"1Password reference: read" = "1Password 参照: 読み込み済み";
-"1Password reference: read when first used" = "1Password 参照: 初めて使うときに読み込み";
 "Use the form op://vault/item/field" = "op://保管庫/項目/フィールド の形で入力してください";
 "1Password CLI (op) could not be verified" = "1Password CLI（op）の署名を確認できません";
 "The audio input changed, so recording stopped. Start recording again." = "音声の入力が変わったため、録音を停止しました。もう一度録音を開始してください。";
 
-"Could Not Save Audio" = "オーディオを保存できませんでした";
-"SpeechDock Help" = "SpeechDock ヘルプ";
+"Could Not Save Audio" = "音声を保存できませんでした";
+"SpeechDock Help" = "SpeechDockヘルプ";
 "Top" = "上";
 "Bottom" = "下";
 "On-device, ~18 languages" = "端末内、約18言語";
 "100+ languages, high quality" = "100以上の言語、高品質";
 "Apple Speech (offline, max 100MB)" = "Apple Speech（オフライン、最大100MB）";
-"Shows HUD while recording" = "録音中は HUD を表示";
-"Pastes text when done" = "終了後にテキストを貼り付け";
-"Hide Mic Button" = "マイクボタンを隠す";
 "Transcription failed" = "文字起こしに失敗しました";
-"Reference" = "参考";
 "Unsupported file format: .%@\n\nSupported formats: %@" = "対応していないファイル形式です: .%@\n\n対応形式: %@";
 "Save Failed" = "保存できませんでした";
-"Screen Recording permission required" = "画面収録の許可が必要です";
 "SpeechDock Permissions" = "SpeechDock の権限";
-"Optional" = "任意";
-"The provider and target language apply to both the panel Translate button and subtitle translation. The model applies to the panel; subtitles use the provider's default model for speed." = "プロバイダと翻訳先の言語は、パネルの「翻訳する」ボタンと字幕の翻訳の両方で使います。モデルはパネル用で、字幕は速さのためにプロバイダの既定のモデルを使います。";
 "Enter at least %d characters to translate" = "翻訳するには%d文字以上入力してください";
-"STT language is the same as translation target" = "音声認識の言語が翻訳先と同じです";
-"Show Key" = "キーを表示";
-"Hide Key" = "キーを隠す";
+"The spoken language is already the target language" = "話す言語が翻訳先と同じです";
 "Invalid API key" = "API キーが無効です";
 "Speech stopped because the audio output changed." = "音声の出力先が変わったため、読み上げを止めました。";
 "Part of the text was left out because the voice did not read it as written." = "音声が原文どおりに読まなかったため、テキストの一部を省きました。";
 "The voice did not read the text as written. Please try again." = "音声がテキストを原文どおりに読みませんでした。もう一度お試しください。";
+
+/* ===== Menu ===== */
+"Allow Microphone Access..." = "マイクの使用を許可...";
+"Record with Floating Mic" = "フローティングマイクで録音";
+"Show Floating Mic" = "フローティングマイクを表示";
+"Speak Selected Text" = "選択したテキストを読み上げ";
+"Speak Text on Screen..." = "画面の文字を読み上げ...";
+"Subtitles" = "字幕";
+
+/* ===== Speech panels ===== */
+"Speech" = "読み上げ";
+"Sound of This Mac" = "このMacの音";
+"More" = "その他";
+"Text Size" = "文字サイズ";
+"Larger" = "大きく";
+"Smaller" = "小さく";
+"Default Size" = "標準のサイズ";
+"Check Spelling" = "スペルを確認";
+"Save Text..." = "文章を保存...";
+"Save Audio..." = "音声を保存...";
+"Capture Text on Screen" = "画面から取り込む";
+"Voice Tags for Expression" = "声の表情を付けるタグ";
+"Preparing the audio file..." = "音声ファイルを作成中...";
+"Record More" = "続けて録音";
+"Copied" = "コピー済み";
+"Stop and Paste" = "停止してペースト";
+"Paste into %@" = "%@にペースト";
+"Paste Destination" = "ペースト先";
+"Choose with Preview..." = "プレビューを見て選択...";
+"Use This Window" = "このウインドウを使う";
+"Update List" = "一覧を更新";
+"Translate to" = "翻訳先";
+"Show Original" = "原文に戻す";
+"Cancel Translation" = "翻訳を中止";
+
+/* ===== Settings pages ===== */
+"Providers without an API key are not listed. Add keys under API Keys." = "APIキーのないプロバイダは表示されません。キーは「APIキー」で追加できます。";
+"Automatic Stop" = "自動停止";
+"Stop After Silence Of" = "停止するまでの無音";
+"Record for at Least" = "最短の録音時間";
+"Start recording when the panel opens" = "パネルを開いたら録音を始める";
+"Close the panel after pasting" = "ペーストしたらパネルを閉じる";
+"Saved audio keeps its original speed." = "保存する音声の速さは変わりません。";
+"ElevenLabs speaks at 0.7× to 1.2×." = "ElevenLabsの速さは0.7×から1.2×までです。";
+"Start speaking when the panel opens with text" = "文章のあるパネルを開いたら読み上げを始める";
+"Languages appear here once downloaded in System Settings > General > Language & Region > Translation Languages." = "システム設定 > 一般 > 言語と地域 > 翻訳言語 でダウンロードした言語が表示されます。";
+"Translate subtitles" = "字幕を翻訳する";
+"Show the original above the translation" = "訳文の上に原文を表示";
+"Show subtitles while recording" = "録音中に字幕を表示";
+"Hide the transcription panel meanwhile" = "その間は文字起こしのパネルを隠す";
+"Lines" = "行数";
+"Restore Defaults" = "初期設定に戻す";
+"Window Style" = "ウインドウの形式";
+"Transcription and Speech Panels" = "文字起こしと読み上げのパネル";
+"A floating panel stays in front of other apps. A new style applies the next time a panel opens." = "フローティングのパネルは、ほかのアプリより手前に表示されます。形式の変更は、次にパネルを開いたときに反映されます。";
+"Permissions" = "権限";
+"Open at Login" = "ログイン時に開く";
+"Allow only what you use. You can change this later in Settings > General." = "使う機能の分だけ許可してください。あとから 設定 > 一般 で変えられます。";
+"Done" = "完了";
+"Transcribing what you say" = "話した内容の文字起こし";
+"Pasting into other apps and speaking text selected in them" = "ほかのアプリへのペーストと、選択した文章の読み上げ";
+"Speaking text on the screen, recording the sound of this Mac and previewing windows" = "画面の文字の読み上げ、このMacの音の録音、ウインドウのプレビュー";
+"Allow..." = "許可...";
+"Open System Settings..." = "システム設定を開く...";
+"If Screen Recording still does not work after you allow it, quit and reopen SpeechDock." = "画面収録を許可しても使えないときは、SpeechDockを終了して開き直してください。";
+"Try Again" = "読み直す";
+"Edit..." = "編集...";
+"Edit %@ API Key" = "%@のAPIキーを編集";
+"%@ API Key" = "%@のAPIキー";
+"Transcription, speech and translation work without a key by using macOS. A key adds the provider's voices, models and languages, and the provider charges for their use." = "文字起こし、読み上げ、翻訳は、キーがなくてもmacOSの機能で使えます。キーを追加すると各社の声、モデル、言語も選べます。料金は各社から請求されます。";
+"Environment variable %@" = "環境変数 %@";
+"Keychain" = "キーチェーン";
+"1Password" = "1Password";
+"Show key" = "キーを表示";
+"Enter the key, or a 1Password reference such as op://vault/item/field. It is stored in the keychain." = "キー、または op://vault/item/field の形の1Password参照を入力します。キーチェーンに保存されます。";
+"Remove Key" = "キーを削除";
+"Checking..." = "確認中...";
+"Save" = "保存";
+"In Any App" = "どのアプリでも";
+"In the Transcription Panel" = "文字起こしのパネル";
+"In the Speech Panel" = "読み上げのパネル";
+"In Both Panels" = "両方のパネル";
+"Click a shortcut, then press the new keys. Include at least one of ⌘, ⌥, ⌃ and ⇧." = "ショートカットをクリックして、新しいキーを押します。⌘、⌥、⌃、⇧のどれかを含めてください。";
+"Speak Text on Screen" = "画面の文字を読み上げる";
+"Restore Default App Shortcuts" = "どのアプリでも使うショートカットを初期設定に戻す";
+"Restore Default Panel Shortcuts" = "パネルのショートカットを初期設定に戻す";
+"Your Replacements" = "追加した置き換え";
+"Replaced when text is read aloud, copied or pasted." = "読み上げ、コピー、ペーストのときに置き換えます。";
+"Version %@" = "バージョン %@";
+"Release Notes" = "更新内容";
+"Subtitles use the provider's default model instead of the one chosen here." = "字幕には、ここで選んだモデルではなくプロバイダの既定のモデルを使います。";
+
+/* ===== Panel prompts and controls ===== */
+"Turn speech into text" = "話した言葉を文字にします";
+"starts recording" = "を押すと録音が始まります";
+"You can also drop an audio file here." = "音声ファイルをここにドロップすることもできます。";
+"Listen to any text" = "文章を声で聞けます";
+"speaks text selected in another app" = "を押すと、ほかのアプリで選んだ文章を読み上げます";
+"You can also type here or drop a text file." = "ここに入力したり、テキストファイルをドロップしたりもできます。";
+"To use it, allow it in Settings > General. You can also type here or drop a text file." = "使うには 設定 > 一般 で許可してください。ここに入力したり、テキストファイルをドロップしたりもできます。";
+"From Screen" = "画面から";
+"Translation Settings" = "翻訳の設定";
+"Add Key..." = "キーを追加...";
+"Transcription Panel" = "文字起こしのパネル";
+"Speech Panel" = "読み上げのパネル";
+"Both Panels" = "両方のパネル";
+"Hide Floating Mic" = "フローティングマイクを隠す";
+
+/* ===== Transcription history ===== */
+"Available after the transcription ends" = "文字起こしが終わると選べます";
+"Clear History..." = "履歴を削除...";
+"Saved transcriptions to be deleted: %d. This cannot be undone." = "保存されている文字起こし %d 件を削除します。この操作は取り消せません。";
+
+/* ===== Transcription history ===== */
+"Delete saved transcriptions?" = "保存されている文字起こしを削除しますか？";
+"Transcriptions to Keep" = "残す件数";
+"Do Not Save" = "保存しない";
+"Last %d" = "最新の %d 件";
+"Saved on this Mac. Open them from Transcription History in the menu bar menu." = "この Mac に保存されます。メニューバーのメニューの「文字起こしの履歴」から開けます。";
+
+/* ===== Transcription history ===== */
+"History" = "履歴";
+"Delete" = "削除";
+
+/* ===== Recording, history and accessibility ===== */
+"Pasting..." = "ペースト中...";
+"When you stop, the text is pasted into the app you were using." = "録音を止めると、使っていたアプリに文章がペーストされます。";
+"Could Not Delete Transcriptions" = "文字起こしを削除できませんでした";
+"Transcription and speech work without a key by using macOS. A key adds translation and the provider's voices, models and languages, and the provider charges for their use." = "文字起こしと読み上げは、キーがなくてもmacOSの機能で使えます。キーを追加すると、翻訳と、各社の声、モデル、言語も使えます。料金は各社から請求されます。";
+"Fewer Lines" = "行数を減らす";
+"More Lines" = "行数を増やす";
+"char" = "文字";
+"word" = "単語";
+
+/* ===== Transcription history and translation ===== */
+"Could Not Save to the History" = "履歴に保存できませんでした";
+"Translates with %1$@. %2$@: %3$@" = "%1$@で翻訳します。%2$@: %3$@";

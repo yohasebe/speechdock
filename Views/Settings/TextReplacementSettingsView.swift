@@ -2,179 +2,30 @@ import SwiftUI
 
 struct TextReplacementSettingsView: View {
     @StateObject private var service = TextReplacementService.shared
-    @State private var selectedRuleIDs: Set<UUID> = []
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                // Built-in Patterns Section
-                builtInPatternsSection
-
-                Divider()
-
-                // Custom Rules Section
-                customRulesSection
-            }
-            .padding()
-        }
-        .scrollIndicators(.visible)
-    }
-
-    // MARK: - Built-in Patterns Section
-
-    private var builtInPatternsSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Built-in Patterns")
-                .font(.headline)
-
-            Text("Automatically replace common patterns like URLs and emails.")
-                .font(.callout)
-                .foregroundColor(.secondary)
-
-            VStack(spacing: 4) {
-                ForEach(BuiltInPattern.allCases, id: \.self) { pattern in
-                    BuiltInPatternRowView(pattern: pattern, service: service)
-                }
-            }
-            .padding(8)
-            .background(Color(nsColor: .controlBackgroundColor))
-            .cornerRadius(8)
-        }
-    }
-
-    // MARK: - Custom Rules Section
-
-    private var customRulesSection: some View {
-        VStack(spacing: 0) {
-            // Header
-            headerView
-
-            // Rules table
-            if service.rules.isEmpty {
-                emptyStateView
-            } else {
-                rulesListView
+        SettingsPage {
+            Section {
+                ForEach(BuiltInPattern.allCases, id: \.self) { BuiltInPatternRowView(pattern: $0, service: service) }
+            } footer: {
+                SettingsNote("Replaced when text is read aloud, copied or pasted.")
             }
 
-            // Footer with buttons
-            footerView
-        }
-    }
-
-    // MARK: - Header
-
-    private var headerView: some View {
-        HStack {
-            Text("Custom Rules")
-                .font(.headline)
-
-            Spacer()
-
-            Text("\(service.rules.count) rules")
-                .font(.callout)
-                .foregroundColor(.secondary)
-        }
-        .padding(.bottom, 8)
-    }
-
-    // MARK: - Empty State
-
-    private var emptyStateView: some View {
-        VStack(spacing: 8) {
-            Image(systemName: "text.badge.plus")
-                .font(.system(size: 24))
-                .foregroundColor(.secondary)
-
-            Text("No custom rules")
-                .font(.callout)
-                .foregroundColor(.secondary)
-
-            Text("Add rules for specific text replacements.")
-                .font(.callout)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 20)
-        .background(Color(nsColor: .controlBackgroundColor))
-        .cornerRadius(8)
-    }
-
-    // MARK: - Rules List
-
-    private var rulesListView: some View {
-        VStack(spacing: 0) {
-            // Column headers
-            HStack(spacing: 8) {
-                // Spacer for toggle
-                Spacer()
-                    .frame(width: 50)
-
-                Text("Find")
-                    .font(.callout)
-                    .fontWeight(.semibold)
-                    .foregroundColor(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                Text("Replace With")
-                    .font(.callout)
-                    .fontWeight(.semibold)
-                    .foregroundColor(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                // Spacer for delete button
-                Spacer()
-                    .frame(width: 30)
-            }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-
-            Divider()
-
-            // Scrollable list
-            LazyVStack(spacing: 4) {
+            Section("Your Replacements") {
                 ForEach(service.rules) { rule in
-                    RuleRowView(
-                        rule: rule,
-                        onUpdate: { updatedRule in
-                            service.updateRule(updatedRule)
-                        },
-                        onDelete: {
-                            if let index = service.rules.firstIndex(where: { $0.id == rule.id }) {
-                                service.removeRule(at: index)
-                            }
-                        }
-                    )
+                    RuleRowView(rule: rule, onUpdate: service.updateRule) {
+                        if let index = service.rules.firstIndex(where: { $0.id == rule.id }) { service.removeRule(at: index) }
+                    }
+                }
+                HStack {
+                    Button("Add") { service.addRule() }
+                    Spacer()
+                    Button("Import...") { service.importRules(merge: true) }
+                    Button("Export...") { service.exportRules() }
+                        .disabled(service.rules.isEmpty)
                 }
             }
-            .padding(.vertical, 4)
         }
-        .background(Color(nsColor: .controlBackgroundColor))
-        .cornerRadius(8)
-    }
-
-    // MARK: - Footer
-
-    private var footerView: some View {
-        HStack {
-            // Add button
-            Button(action: { service.addRule() }) {
-                Label("Add", systemImage: "plus")
-            }
-
-            Spacer()
-
-            // Import/Export buttons
-            Button("Import...") {
-                service.importRules(merge: true)
-            }
-
-            Button("Export...") {
-                service.exportRules()
-            }
-            .disabled(service.rules.isEmpty)
-        }
-        .padding(.top, 8)
     }
 }
 
@@ -201,9 +52,7 @@ struct RuleRowView: View {
     var body: some View {
         HStack(spacing: 8) {
             // Enable toggle
-            Toggle("", isOn: $isEnabled)
-                .toggleStyle(.switch)
-                .controlSize(.small)
+            Toggle(findText, isOn: $isEnabled)
                 .labelsHidden()
                 .onChange(of: isEnabled) { _, newValue in
                     var updated = rule
@@ -212,8 +61,9 @@ struct RuleRowView: View {
                 }
 
             // Find text field
-            TextField("Find", text: $findText)
+            TextField("Find", text: $findText, prompt: Text("Find"))
                 .textFieldStyle(.roundedBorder)
+                .labelsHidden()
                 .frame(maxWidth: .infinity)
                 .onChange(of: findText) { _, newValue in
                     var updated = rule
@@ -222,8 +72,9 @@ struct RuleRowView: View {
                 }
 
             // Replace text field
-            TextField("Replace", text: $replaceText)
+            TextField("Replace With", text: $replaceText, prompt: Text("Replace With"))
                 .textFieldStyle(.roundedBorder)
+                .labelsHidden()
                 .frame(maxWidth: .infinity)
                 .onChange(of: replaceText) { _, newValue in
                     var updated = rule
@@ -234,13 +85,11 @@ struct RuleRowView: View {
             // Delete button
             Button(action: onDelete) {
                 Image(systemName: "trash")
-                    .foregroundColor(.red)
             }
             .buttonStyle(.borderless)
             .help("Delete rule")
+            .accessibilityLabel("\(NSLocalizedString("Delete rule", comment: "Text replacement")): \(findText)")
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
     }
 }
 
@@ -263,9 +112,7 @@ struct BuiltInPatternRowView: View {
     var body: some View {
         HStack(spacing: 8) {
             // Enable toggle
-            Toggle("", isOn: $isEnabled)
-                .toggleStyle(.switch)
-                .controlSize(.small)
+            Toggle(pattern.displayName, isOn: $isEnabled)
                 .labelsHidden()
                 .onChange(of: isEnabled) { _, newValue in
                     service.setBuiltInPatternEnabled(pattern, enabled: newValue)
@@ -277,12 +124,13 @@ struct BuiltInPatternRowView: View {
 
             // Arrow indicator
             Image(systemName: "arrow.right")
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .font(.callout)
 
             // Replacement text field
             TextField("Replacement", text: $replacement)
                 .textFieldStyle(.roundedBorder)
+                .labelsHidden()
                 .frame(maxWidth: .infinity)
                 .onChange(of: replacement) { _, newValue in
                     service.setBuiltInPatternReplacement(pattern, replacement: newValue)
@@ -294,16 +142,11 @@ struct BuiltInPatternRowView: View {
                 service.setBuiltInPatternReplacement(pattern, replacement: pattern.defaultReplacement)
             }) {
                 Image(systemName: "arrow.counterclockwise")
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
             .buttonStyle(.borderless)
             .help("Reset to default")
+            .accessibilityLabel("\(NSLocalizedString("Reset to default", comment: "Text replacement")): \(pattern.displayName)")
         }
-        .padding(.vertical, 4)
     }
-}
-
-#Preview {
-    TextReplacementSettingsView()
-        .frame(width: 500, height: 500)
 }

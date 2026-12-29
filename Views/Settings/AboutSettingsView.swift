@@ -1,131 +1,41 @@
 import SwiftUI
 
 struct AboutSettingsView: View {
-    @ObservedObject private var sparkleUpdater = SparkleUpdater.shared
-    private let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
-    private let buildNumber = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
+    @ObservedObject private var updater = SparkleUpdater.shared
+    private let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
 
     var body: some View {
-        VStack(spacing: 12) {
-            Spacer()
-
-            // App Icon
+        VStack(spacing: 6) {
             Image(nsImage: NSApp.applicationIconImage)
                 .resizable()
                 .frame(width: 96, height: 96)
-
-            // App Name & Version
-            Text("SpeechDock")
-                .font(.system(size: 20, weight: .bold))
-
-            Text("Version \(appVersion) (\(buildNumber))")
-                .font(.callout)
-                .foregroundColor(.secondary)
-
-            // Copyright
-            Text("\u{00A9} 2026 Yoichiro Hasebe")
-                .font(.callout)
-                .foregroundColor(.secondary)
-
-            // Links
+            Text(verbatim: "SpeechDock")
+                .font(.title2.weight(.semibold))
+            Text(String(format: NSLocalizedString("Version %@", comment: "About"), version))
+                .foregroundStyle(.secondary)
+                .textSelection(.enabled)
+            Button("Check for Updates...") { updater.checkForUpdates() }
+                .disabled(!updater.canCheckForUpdates)
+                .padding(.vertical, 12)
             HStack(spacing: 16) {
-                Button(action: {
-                    if let url = URL(string: "https://github.com/yohasebe/SpeechDock") {
-                        NSWorkspace.shared.open(url)
-                    }
-                }) {
-                    HStack(spacing: 4) {
-                        Image(systemName: "link")
-                        Text("GitHub")
-                    }
-                    .font(.callout)
-                }
-                .buttonStyle(.link)
-
-                Button(action: {
-                    if let url = URL(string: "https://github.com/yohasebe/speechdock") {
-                        NSWorkspace.shared.open(url)
-                    }
-                }) {
-                    HStack(spacing: 4) {
-                        Image(systemName: "book")
-                        Text("Documentation")
-                    }
-                    .font(.callout)
-                }
-                .buttonStyle(.link)
+                link("Documentation", "https://yohasebe.github.io/speechdock/")
+                link("Release Notes", "https://github.com/yohasebe/speechdock/releases")
             }
-
-            Divider()
-                .frame(width: 200)
-
-            // Check for Updates
-            Button(action: {
-                sparkleUpdater.checkForUpdates()
-            }) {
-                HStack(spacing: 6) {
-                    Image(systemName: "arrow.triangle.2.circlepath")
-                    Text("Check for Updates...")
-                }
+            HStack(spacing: 16) {
+                Text("Support Development").foregroundStyle(.secondary)
+                link("GitHub Sponsors", "https://github.com/sponsors/yohasebe")
+                link("Buy Me a Coffee", "https://buymeacoffee.com/yohasebe")
+                link("Ko-fi", "https://ko-fi.com/yohasebe")
             }
-            .disabled(!sparkleUpdater.canCheckForUpdates)
-
-            Divider()
-                .frame(width: 200)
-
-            // Support Links
-            VStack(spacing: 6) {
-                Text(NSLocalizedString("Support Development", comment: "About view support section title"))
-                    .font(.callout)
-                    .foregroundColor(.secondary)
-
-                HStack(spacing: 16) {
-                    Button(action: {
-                        if let url = URL(string: "https://github.com/sponsors/yohasebe") {
-                            NSWorkspace.shared.open(url)
-                        }
-                    }) {
-                        HStack(spacing: 3) {
-                            Image(systemName: "heart.fill")
-                                .foregroundColor(.pink)
-                            Text("GitHub Sponsors")
-                        }
-                        .font(.callout)
-                    }
-                    .buttonStyle(.link)
-
-                    Button(action: {
-                        if let url = URL(string: "https://buymeacoffee.com/yohasebe") {
-                            NSWorkspace.shared.open(url)
-                        }
-                    }) {
-                        HStack(spacing: 3) {
-                            Image(systemName: "cup.and.saucer.fill")
-                                .foregroundColor(.orange)
-                            Text("Buy Me a Coffee")
-                        }
-                        .font(.callout)
-                    }
-                    .buttonStyle(.link)
-
-                    Button(action: {
-                        if let url = URL(string: "https://ko-fi.com/yohasebe") {
-                            NSWorkspace.shared.open(url)
-                        }
-                    }) {
-                        HStack(spacing: 3) {
-                            Image(systemName: "heart.circle.fill")
-                                .foregroundColor(.red)
-                            Text("Ko-fi")
-                        }
-                        .font(.callout)
-                    }
-                    .buttonStyle(.link)
-                }
-            }
-
-            Spacer()
+            Text(verbatim: "© 2026 Yoichiro Hasebe")
+                .foregroundStyle(.secondary)
+                .padding(.top, 12)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    @ViewBuilder
+    private func link(_ title: LocalizedStringKey, _ address: String) -> some View {
+        if let url = URL(string: address) { Link(title, destination: url) }
     }
 }

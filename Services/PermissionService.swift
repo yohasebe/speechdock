@@ -81,8 +81,21 @@ final class PermissionService {
 
     // MARK: - Monitoring
 
+    /// The screens that show permissions. Monitoring runs while any of them is open.
+    enum Monitor { case setupWindow, settings }
+    private var monitors: Set<Monitor> = []
+
+    func startMonitoring(for monitor: Monitor) {
+        monitors.insert(monitor)
+        startMonitoring()
+    }
+
+    func stopMonitoring(for monitor: Monitor) {
+        monitors.remove(monitor)
+        if monitors.isEmpty { stopMonitoring() }
+    }
+
     /// Start monitoring permission changes via polling and system notifications.
-    /// Call when the permission setup window is shown.
     func startMonitoring() {
         guard !isMonitoring else { return }
         isMonitoring = true
@@ -95,7 +108,6 @@ final class PermissionService {
     }
 
     /// Stop monitoring permission changes.
-    /// Call when the permission setup window is closed.
     func stopMonitoring() {
         isMonitoring = false
 

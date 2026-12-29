@@ -86,7 +86,7 @@ final class TranslationServiceTests: XCTestCase {
     func testLanguageCode_DisplayName() {
         XCTAssertEqual(LanguageCode.english.displayName, "English")
         XCTAssertEqual(LanguageCode.japanese.displayName, "日本語")
-        XCTAssertEqual(LanguageCode.auto.displayName, "Auto")
+        XCTAssertEqual(LanguageCode.auto.displayName, NSLocalizedString("Auto", comment: ""))
     }
 
     func testLanguageCode_RawValue() {

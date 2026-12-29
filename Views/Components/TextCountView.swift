@@ -13,9 +13,11 @@ struct TextCountView: View {
     }
 
     var body: some View {
-        Text("\(charCount) \(NSLocalizedString("chars", comment: "Character count label")) / \(wordCount) \(NSLocalizedString("words", comment: "Word count label"))")
+        let chars = charCount == 1 ? NSLocalizedString("char", comment: "One character") : NSLocalizedString("chars", comment: "Character count label")
+        let words = wordCount == 1 ? NSLocalizedString("word", comment: "One word") : NSLocalizedString("words", comment: "Word count label")
+        Text("\(charCount) \(chars) / \(wordCount) \(words)")
             .font(.callout)
-            .foregroundColor(.secondary)
+            .foregroundStyle(.secondary)
             .fixedSize()
     }
 }

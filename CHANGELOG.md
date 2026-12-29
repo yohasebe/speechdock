@@ -5,6 +5,37 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Settings > Transcription sets how many transcriptions the history keeps, from none to 100; new installations keep 25.
+- The history menu groups transcriptions by day and shows their times, and deleting the history asks first.
+- Text left unsaved in a panel comes back the next time it opens when another feature closed the panel.
+
+### Changed
+- The menu bar item opens a standard macOS menu, with separate items for recording with the floating mic and for showing it.
+- The transcription and speech panels are redesigned with one layout: settings at the top, a round record or play button at the bottom centre, and less used actions in the "…" menu.
+- The paste button names the app it pastes into, and pasting asks for another destination when the chosen window has closed.
+- The transcription panel shows a waveform, the elapsed time and the audio source while recording.
+- Settings are regrouped: General holds the panel style, text size, launch at login and permissions, and each API key is one row.
+- The panels, Settings, subtitles, floating mic and shortcut list share the same colours, icons and wording in all six languages.
+- A new panel style applies the next time a panel opens instead of closing the open panel.
+- macOS transcription needs a chosen language and starts with the language of your Mac.
+- The translate button names the provider when it differs from the one you chose.
+
+### Fixed
+- Opening Settings no longer switches the audio input from an app or the Mac back to the microphone.
+- A transcription opened from the history over text in the panel can be undone with Command-Z, and cannot be opened while recording.
+- Hiding the floating mic during a recording in the panel no longer pastes the text into another app.
+- Closing the panel cancels a file transcription, so its result no longer appears in other text.
+- Recording while a translation is shown adds to the original text.
+- Reading text aloud or from the screen waits until the floating mic has pasted its text instead of discarding it.
+- Cancelling a screen text selection brings the speech panel and its text back.
+- A transcription that cannot be written to the history is reported and stays in the panel.
+- AppleScript reports an error when a quick transcription cannot start because another transcription is running.
+- The text-to-speech shortcut stops speech that is still being prepared.
+- Closing subtitles after a recording no longer saves it to the history twice.
+
 ## [0.1.43] - 2026-12-25
 
 ### Changed

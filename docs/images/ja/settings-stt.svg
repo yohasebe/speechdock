@@ -1,83 +1,82 @@
-<svg xmlns="http://www.w3.org/2000/svg" role="img" width="868" height="688" viewBox="0 0 868 688" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Hiragino Sans', 'Noto Sans JP', Arial, sans-serif">
-  <title>音声認識</title>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="808" height="532" viewBox="0 0 808 532" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Hiragino Sans', 'Noto Sans JP', Arial, sans-serif">
+  <title>文字起こし</title>
   <defs>
     <filter id="window-shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000" flood-opacity="0.18"/></filter>
     <filter id="control-shadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#000" flood-opacity="0.12"/></filter>
-    <clipPath id="settings-window"><rect x="24" y="24" width="820" height="640" rx="12"/></clipPath>
+    <clipPath id="settings-window"><rect x="24" y="24" width="760" height="484" rx="12"/></clipPath>
   </defs>
-  <rect x="24" y="24" width="820" height="640" rx="12" fill="#fbfbfb" stroke="#000" stroke-opacity="0.12" filter="url(#window-shadow)"/>
+  <rect x="24" y="24" width="760" height="484" rx="12" fill="#ffffff" stroke="#000" stroke-opacity="0.12" filter="url(#window-shadow)"/>
   <g clip-path="url(#settings-window)">
-  <rect x="24" y="24" width="210" height="640" rx="0" fill="#ebebed"/>
-  <path d="M234.5 24V664" stroke="black" stroke-opacity="0.08"/>
-  <circle cx="44" cy="44" r="6" fill="#ff5f57" stroke="black" stroke-opacity="0.1"/>
-  <circle cx="64" cy="44" r="6" fill="#febc2e" stroke="black" stroke-opacity="0.1"/>
-  <circle cx="84" cy="44" r="6" fill="#28c840" stroke="black" stroke-opacity="0.1"/>
-  <rect x="34" y="76" width="190" height="30" rx="6" fill="#000" fill-opacity="0.08"/>
-  <g transform="translate(46 83) scale(1.0)" color="#007aff"><rect x="5.5" y="1" width="5" height="8.5" rx="2.5" fill="currentColor"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></g>
-  <text x="72" y="95.9" font-size="13" font-weight="400" fill="#1d1d1f">音声認識</text>
-  <g transform="translate(46 115) scale(1.0)" color="#007aff"><path d="M1.8 6h2.6L8 3v10L4.4 10H1.8z" fill="currentColor"/><path d="M10.5 5.6a3.4 3.4 0 0 1 0 4.8M12.6 3.6a6.2 6.2 0 0 1 0 8.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/></g>
-  <text x="72" y="127.9" font-size="13" font-weight="400" fill="#1d1d1f">テキスト読み上げ</text>
-  <g transform="translate(46 147) scale(1.0)" color="#007aff"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.2" fill="none"/><ellipse cx="8" cy="8" rx="3" ry="6.5" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M1.5 8h13" stroke="currentColor" stroke-width="1.2"/></g>
-  <text x="72" y="159.9" font-size="13" font-weight="400" fill="#1d1d1f">翻訳</text>
-  <g transform="translate(46 179) scale(1.0)" color="#007aff"><path d="M3 2h10a1.5 1.5 0 0 1 1.5 1.5v6.5A1.5 1.5 0 0 1 13 11.5H7l-3 3v-3H3A1.5 1.5 0 0 1 1.5 10V3.5A1.5 1.5 0 0 1 3 2z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" fill="none"/><path d="M4.5 6h3M9 6h2.5M4.5 8.5h5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></g>
-  <text x="72" y="191.9" font-size="13" font-weight="400" fill="#1d1d1f">字幕</text>
-  <g transform="translate(46 211) scale(1.0)" color="#007aff"><rect x="1" y="3.5" width="14" height="9" rx="1.5" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M3.5 6h1M6 6h1M8.5 6h1M11 6h1.5M3.5 8.2h1M6 8.2h1M8.5 8.2h1M11 8.2h1.5M5 10.4h6" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></g>
-  <text x="72" y="223.9" font-size="13" font-weight="400" fill="#1d1d1f">ショートカット</text>
-  <g transform="translate(46 243) scale(1.0)" color="#007aff"><circle cx="4" cy="4" r="3" fill="currentColor"/><path d="M4 2.5v3M2.5 4h3" stroke="white" stroke-width="1" stroke-linecap="round"/><path d="M8.5 4h6M1.5 8.5h13M1.5 12.5h13" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></g>
-  <text x="72" y="255.9" font-size="13" font-weight="400" fill="#1d1d1f">テキスト置換</text>
-  <g transform="translate(46 275) scale(1.0)" color="#007aff"><path d="M14 2l-6.5 7.2 1.3 1.3L15 4z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" fill="none"/><path d="M6.6 10.1c-1.6-.4-3 .6-3.2 2.2-.1 1-.7 1.6-1.9 1.9 2.6.9 5.6.2 5.9-2.3z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" fill="none"/></g>
-  <text x="72" y="287.9" font-size="13" font-weight="400" fill="#1d1d1f">外観</text>
-  <g transform="translate(46 307) scale(1.0)" color="#007aff"><circle cx="8" cy="4.6" r="3.1" stroke="currentColor" stroke-width="1.3" fill="none"/><circle cx="8" cy="3.9" r=".9" fill="currentColor"/><path d="M8 7.7v6.8M8 11h2M8 13h1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></g>
-  <text x="72" y="319.9" font-size="13" font-weight="400" fill="#1d1d1f">APIキー</text>
-  <g transform="translate(46 339) scale(1.0)" color="#007aff"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.3" fill="none"/><circle cx="8" cy="5" r=".9" fill="currentColor"/><path d="M7 7.3h1.1v4.2M6.8 11.5h2.6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" fill="none"/></g>
-  <text x="72" y="351.9" font-size="13" font-weight="400" fill="#1d1d1f">このアプリについて</text>
-  <text x="266" y="68.9" font-size="13" font-weight="700" fill="#1d1d1f">プロバイダとモデル</text>
-  <rect x="254" y="80" width="570" height="208" rx="10" fill="#000" fill-opacity="0.035"/>
-  <text x="266" y="102.9" font-size="13" font-weight="400" fill="#1d1d1f">プロバイダ</text>
-  <rect x="792" y="88" width="20" height="20" rx="5" fill="#000" fill-opacity="0.06"/>
-  <g transform="translate(796 92) scale(0.75)" color="#1d1d1f"><path d="M5 6.2L8 3.4l3 2.8M5 9.8L8 12.6l3-2.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
-  <text x="740" y="102.9" font-size="13" font-weight="400" fill="#1d1d1f">macOS</text>
-  <path d="M266 116.5H812" stroke="black" stroke-opacity="0.08"/>
-  <text x="266" y="136" font-size="12" font-weight="400" fill="#7a7a7e">Apple Speech（オフライン、リアルタイム、時間制限なし）</text>
-  <path d="M266 147.5H812" stroke="black" stroke-opacity="0.08"/>
-  <text x="266" y="167" font-size="12" font-weight="400" fill="#e07800">APIキーセクションでAPIキーを設定すると、他のプロバイダも利用できます</text>
-  <path d="M266 178.5H812" stroke="black" stroke-opacity="0.08"/>
-  <text x="266" y="200.9" font-size="13" font-weight="400" fill="#1d1d1f">モデル</text>
-  <rect x="792" y="186" width="20" height="20" rx="5" fill="#000" fill-opacity="0.06"/>
-  <g transform="translate(796 190) scale(0.75)" color="#1d1d1f"><path d="M5 6.2L8 3.4l3 2.8M5 9.8L8 12.6l3-2.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
-  <text x="699" y="200.9" font-size="13" font-weight="400" fill="#1d1d1f">Apple Speech</text>
-  <text x="266" y="222" font-size="12" font-weight="400" fill="#7a7a7e">デバイス内での音声認識（macOS 26以降）</text>
-  <path d="M266 233.5H812" stroke="black" stroke-opacity="0.08"/>
-  <text x="266" y="255.9" font-size="13" font-weight="400" fill="#1d1d1f">言語</text>
-  <rect x="792" y="241" width="20" height="20" rx="5" fill="#000" fill-opacity="0.06"/>
-  <g transform="translate(796 245) scale(0.75)" color="#1d1d1f"><path d="M5 6.2L8 3.4l3 2.8M5 9.8L8 12.6l3-2.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
-  <text x="745" y="255.9" font-size="13" font-weight="400" fill="#1d1d1f">日本語</text>
-  <text x="266" y="277" font-size="12" font-weight="400" fill="#7a7a7e">話す言語を選択してください。macOSの音声認識にはこの言語を使います。</text>
-  <text x="266" y="322.9" font-size="13" font-weight="700" fill="#1d1d1f">音声入力</text>
-  <rect x="254" y="334" width="570" height="129" rx="10" fill="#000" fill-opacity="0.035"/>
-  <text x="266" y="356.9" font-size="13" font-weight="400" fill="#1d1d1f">音声ソース</text>
-  <rect x="792" y="342" width="20" height="20" rx="5" fill="#000" fill-opacity="0.06"/>
-  <g transform="translate(796 346) scale(0.75)" color="#1d1d1f"><path d="M5 6.2L8 3.4l3 2.8M5 9.8L8 12.6l3-2.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
-  <text x="747" y="356.9" font-size="13" font-weight="400" fill="#1d1d1f">マイク</text>
-  <g transform="translate(727 345) scale(0.875)" color="#1d1d1f"><rect x="5.5" y="1" width="5" height="8.5" rx="2.5" fill="currentColor"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></g>
-  <text x="266" y="378" font-size="12" font-weight="400" fill="#7a7a7e">マイクから録音</text>
-  <text x="266" y="397" font-size="12" font-weight="400" fill="#7a7a7e">アプリ個別の音声キャプチャはメニューバーとSTTパネルで利用できます。</text>
-  <path d="M266 408.5H812" stroke="black" stroke-opacity="0.08"/>
-  <text x="266" y="430.9" font-size="13" font-weight="400" fill="#1d1d1f">マイク</text>
-  <rect x="792" y="416" width="20" height="20" rx="5" fill="#000" fill-opacity="0.06"/>
-  <g transform="translate(796 420) scale(0.75)" color="#1d1d1f"><path d="M5 6.2L8 3.4l3 2.8M5 9.8L8 12.6l3-2.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
-  <text x="668" y="430.9" font-size="13" font-weight="400" fill="#1d1d1f">システムデフォルト</text>
-  <text x="266" y="452" font-size="12" font-weight="400" fill="#7a7a7e">音声認識に使用するマイクデバイスを選択してください。</text>
-  <text x="266" y="497.9" font-size="13" font-weight="700" fill="#1d1d1f">録音とパネル</text>
-  <rect x="254" y="509" width="570" height="106" rx="10" fill="#000" fill-opacity="0.035"/>
-  <text x="266" y="529.9" font-size="13" font-weight="700" fill="#1d1d1f">パネル動作</text>
-  <text x="266" y="545.9" font-size="13" font-weight="400" fill="#1d1d1f">自動録音開始</text>
-  <text x="266" y="563" font-size="12" font-weight="400" fill="#7a7a7e">有効にすると、STTパネルを開いた時に自動で録音が開始されます。</text>
-  <rect x="778" y="539.5" width="34" height="20" rx="10" fill="#000" fill-opacity="0.1"/>
-  <circle cx="788" cy="549.5" r="8.5" fill="white" filter="url(#control-shadow)"/>
-  <text x="266" y="586.9" font-size="13" font-weight="400" fill="#1d1d1f">ペースト後にパネルを閉じる</text>
-  <text x="266" y="604" font-size="12" font-weight="400" fill="#7a7a7e">有効にすると、テキストのペースト後にSTTパネルが自動的に閉じます。</text>
-  <rect x="778" y="580.5" width="34" height="20" rx="10" fill="#000" fill-opacity="0.1"/>
-  <circle cx="788" cy="590.5" r="8.5" fill="white" filter="url(#control-shadow)"/>
+  <rect x="24" y="64" width="200" height="444" rx="0" fill="#f5f5f7"/>
+  <path d="M24 64h760M224 64V508" stroke="#000" stroke-opacity="0.08"/>
+  <circle cx="43" cy="44" r="6" fill="#ff5f57" stroke="#000" stroke-opacity="0.1"/>
+  <circle cx="63" cy="44" r="6" fill="#febc2e" stroke="#000" stroke-opacity="0.1"/>
+  <circle cx="83" cy="44" r="6" fill="#28c840" stroke="#000" stroke-opacity="0.1"/>
+  <text x="108" y="48.9" font-size="13" font-weight="700" fill="#1d1d1f">文字起こし</text>
+  <rect x="43" y="80.5" width="21" height="21" rx="5.5" fill="#858a94"/>
+  <g transform="translate(47 84.5) scale(0.8125)" color="#ffffff"><circle cx="8" cy="8" r="4" stroke="currentColor" stroke-width="3.4" fill="none"/><circle cx="8" cy="8" r="6.3" stroke="currentColor" stroke-width="2" stroke-dasharray="2.75 2.2" fill="none"/></g>
+  <text x="72" y="95.9" font-size="13" font-weight="400" fill="#1d1d1f">一般</text>
+  <rect x="34" y="108" width="180" height="34" rx="8" fill="#406996"/>
+  <rect x="43" y="114.5" width="21" height="21" rx="5.5" fill="#bd574d"/>
+  <g transform="translate(47 118.5) scale(0.8125)" color="#ffffff"><rect x="5.5" y="1" width="5" height="8.5" rx="2.5" fill="currentColor"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></g>
+  <text x="72" y="129.9" font-size="13" font-weight="400" fill="#ffffff">文字起こし</text>
+  <rect x="43" y="148.5" width="21" height="21" rx="5.5" fill="#406996"/>
+  <g transform="translate(47 152.5) scale(0.8125)" color="#ffffff"><path d="M1.8 6h2.6L8 3v10L4.4 10H1.8z" fill="currentColor"/><path d="M10.5 5.6a3.4 3.4 0 0 1 0 4.8M12.6 3.6a6.2 6.2 0 0 1 0 8.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/></g>
+  <text x="72" y="163.9" font-size="13" font-weight="400" fill="#1d1d1f">読み上げ</text>
+  <rect x="43" y="182.5" width="21" height="21" rx="5.5" fill="#579194"/>
+  <g transform="translate(47 186.5) scale(0.8125)" color="#ffffff"><rect x="1" y="1.5" width="9" height="8.5" rx="1.8" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M3.6 8l1.9-4.8L7.4 8M4.2 6.6h2.6" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M11.8 6h1.4A1.8 1.8 0 0 1 15 7.8v5a1.8 1.8 0 0 1-1.8 1.8H8.6a1.8 1.8 0 0 1-1.8-1.8V11.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" fill="none"/><path d="M9 9.8h4M11 8.8v1M12.4 9.8c-.4 1.5-1.6 2.5-3.2 3M10 10.5c.5 1 1.5 1.9 2.7 2.3" stroke="currentColor" stroke-width="1" stroke-linecap="round" fill="none"/></g>
+  <text x="72" y="197.9" font-size="13" font-weight="400" fill="#1d1d1f">翻訳</text>
+  <rect x="43" y="216.5" width="21" height="21" rx="5.5" fill="#7873a8"/>
+  <g transform="translate(47 220.5) scale(0.8125)" color="#ffffff"><path fill-rule="evenodd" d="M3 1.5h10A1.8 1.8 0 0 1 14.8 3.3v6.9A1.8 1.8 0 0 1 13 12H7.5l-3.2 2.8V12H3A1.8 1.8 0 0 1 1.2 10.2V3.3A1.8 1.8 0 0 1 3 1.5zM4 6v1.2h3.5V6zM8.7 6v1.2H12V6zM4 8.4v1.2h5V8.4z" fill="currentColor"/></g>
+  <text x="72" y="231.9" font-size="13" font-weight="400" fill="#1d1d1f">字幕</text>
+  <rect x="43" y="250.5" width="21" height="21" rx="5.5" fill="#c2915c"/>
+  <g transform="translate(47 254.5) scale(0.8125)" color="#ffffff"><path d="M1 12.5L4.5 3.5 8 12.5M2.2 9.5h4.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="11.8" cy="10" r="2.5" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M14.3 7.3v5.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></g>
+  <text x="72" y="265.9" font-size="13" font-weight="400" fill="#1d1d1f">テキスト置換</text>
+  <rect x="43" y="284.5" width="21" height="21" rx="5.5" fill="#858a94"/>
+  <g transform="translate(47 288.5) scale(0.8125)" color="#ffffff"><path fill-rule="evenodd" d="M2.5 3.5h11A1.5 1.5 0 0 1 15 5v6a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 11V5a1.5 1.5 0 0 1 1.5-1.5zM3 5.5v1.2h1.4V5.5zM5.9 5.5v1.2h1.4V5.5zM8.8 5.5v1.2h1.4V5.5zM11.6 5.5v1.2H13V5.5zM4.5 9v1.2h7V9z" fill="currentColor"/></g>
+  <text x="72" y="299.9" font-size="13" font-weight="400" fill="#1d1d1f">ショートカット</text>
+  <rect x="43" y="318.5" width="21" height="21" rx="5.5" fill="#94806b"/>
+  <g transform="translate(47 322.5) scale(0.8125)" color="#ffffff"><path fill-rule="evenodd" d="M8 .8a3.9 3.9 0 0 0-1.5 7.5v5.5L8 15.4l1.9-1.9-1.2-1.3 1.2-1.3-1-1V8.3A3.9 3.9 0 0 0 8 .8zM8 2.7a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z" fill="currentColor"/></g>
+  <text x="72" y="333.9" font-size="13" font-weight="400" fill="#1d1d1f">APIキー</text>
+  <rect x="43" y="352.5" width="21" height="21" rx="5.5" fill="#858a94"/>
+  <g transform="translate(47 356.5) scale(0.8125)" color="#ffffff"><circle cx="8" cy="2.8" r="1.5" fill="currentColor"/><path d="M6 6.5h2.3v7M5.5 13.5h5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+  <text x="72" y="367.9" font-size="13" font-weight="400" fill="#1d1d1f">このアプリについて</text>
+  <rect x="244" y="80" width="520" height="152" rx="10" fill="#f7f7f8"/>
+  <text x="256" y="103.9" font-size="13" font-weight="400" fill="#1d1d1f">プロバイダ</text>
+  <circle cx="742" cy="99" r="10" fill="#000" fill-opacity="0.07"/>
+  <g transform="translate(736 93) scale(0.75)" color="#1d1d1f"><path d="M5 6.2L8 3.4l3 2.8M5 9.8L8 12.6l3-2.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+  <text x="680" y="103.9" font-size="13" font-weight="400" fill="#7a7a7e">macOS</text>
+  <path d="M256 118h496" stroke="#000" stroke-opacity="0.08"/>
+  <text x="256" y="141.9" font-size="13" font-weight="400" fill="#1d1d1f">モデル</text>
+  <circle cx="742" cy="137" r="10" fill="#000" fill-opacity="0.07"/>
+  <g transform="translate(736 131) scale(0.75)" color="#1d1d1f"><path d="M5 6.2L8 3.4l3 2.8M5 9.8L8 12.6l3-2.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+  <text x="639" y="141.9" font-size="13" font-weight="400" fill="#7a7a7e">Apple Speech</text>
+  <path d="M256 156h496" stroke="#000" stroke-opacity="0.08"/>
+  <text x="256" y="179.9" font-size="13" font-weight="400" fill="#1d1d1f">言語</text>
+  <circle cx="742" cy="175" r="10" fill="#000" fill-opacity="0.07"/>
+  <g transform="translate(736 169) scale(0.75)" color="#1d1d1f"><path d="M5 6.2L8 3.4l3 2.8M5 9.8L8 12.6l3-2.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+  <text x="685" y="179.9" font-size="13" font-weight="400" fill="#7a7a7e">日本語</text>
+  <path d="M256 194h496" stroke="#000" stroke-opacity="0.08"/>
+  <text x="256" y="217.9" font-size="13" font-weight="400" fill="#1d1d1f">音声の入力</text>
+  <circle cx="742" cy="213" r="10" fill="#000" fill-opacity="0.07"/>
+  <g transform="translate(736 207) scale(0.75)" color="#1d1d1f"><path d="M5 6.2L8 3.4l3 2.8M5 9.8L8 12.6l3-2.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+  <text x="687" y="217.9" font-size="13" font-weight="400" fill="#7a7a7e">マイク</text>
+  <text x="256" y="252" font-size="12" font-weight="400" fill="#7a7a7e">APIキーのないプロバイダは表示されません。キーは「APIキー」で追加できます。</text>
+  <text x="256" y="289.9" font-size="13" font-weight="700" fill="#1d1d1f">パネル</text>
+  <rect x="244" y="301" width="520" height="76" rx="10" fill="#f7f7f8"/>
+  <text x="256" y="324.9" font-size="13" font-weight="400" fill="#1d1d1f">パネルを開いたら録音を始める</text>
+  <rect x="718" y="312" width="34" height="16" rx="8" fill="#000" fill-opacity="0.13"/>
+  <rect x="719.5" y="313.5" width="20" height="13" rx="6.5" fill="#ffffff" filter="url(#control-shadow)"/>
+  <path d="M256 339h496" stroke="#000" stroke-opacity="0.08"/>
+  <text x="256" y="362.9" font-size="13" font-weight="400" fill="#1d1d1f">ペーストしたらパネルを閉じる</text>
+  <rect x="718" y="350" width="34" height="16" rx="8" fill="#000" fill-opacity="0.13"/>
+  <rect x="719.5" y="351.5" width="20" height="13" rx="6.5" fill="#ffffff" filter="url(#control-shadow)"/>
+  <text x="256" y="411.9" font-size="13" font-weight="700" fill="#1d1d1f">履歴</text>
+  <rect x="244" y="423" width="520" height="38" rx="10" fill="#f7f7f8"/>
+  <text x="256" y="446.9" font-size="13" font-weight="400" fill="#1d1d1f">残す件数</text>
+  <circle cx="742" cy="442" r="10" fill="#000" fill-opacity="0.07"/>
+  <g transform="translate(736 436) scale(0.75)" color="#1d1d1f"><path d="M5 6.2L8 3.4l3 2.8M5 9.8L8 12.6l3-2.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+  <text x="649" y="446.9" font-size="13" font-weight="400" fill="#7a7a7e">最新の 25 件</text>
+  <text x="256" y="481" font-size="12" font-weight="400" fill="#7a7a7e">この Mac に保存されます。メニューバーのメニューの「文字起こしの履歴」から開けます。</text>
   </g>
 </svg>

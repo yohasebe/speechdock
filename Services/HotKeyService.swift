@@ -109,8 +109,8 @@ final class HotKeyService {
         // Create new hotkey
         ttsHotKey = RegisteredHotKey(keyCode: ttsKeyCombo.key.carbonKeyCode, modifiers: ttsKeyCombo.modifiers.carbonFlags)
         if let status = ttsHotKey?.status, status != 0 {
-            registrationErrors["Text to Speech"] = String(format: NSLocalizedString("Shortcut could not be registered (error %d). Choose another combination.", comment: "Hotkey registration error"), status)
-        } else { registrationErrors.removeValue(forKey: "Text to Speech") }
+            registrationErrors["Speak Selected Text"] = String(format: NSLocalizedString("Shortcut could not be registered (error %d). Choose another combination.", comment: "Hotkey registration error"), status)
+        } else { registrationErrors.removeValue(forKey: "Speak Selected Text") }
         logger.info("TTS HotKey registered: \(self.ttsKeyCombo.displayString)")
 
         ttsHotKey?.keyDownHandler = { [weak self] in
@@ -126,8 +126,8 @@ final class HotKeyService {
         // Create new hotkey
         ocrHotKey = RegisteredHotKey(keyCode: ocrKeyCombo.key.carbonKeyCode, modifiers: ocrKeyCombo.modifiers.carbonFlags)
         if let status = ocrHotKey?.status, status != 0 {
-            registrationErrors["OCR"] = String(format: NSLocalizedString("Shortcut could not be registered (error %d). Choose another combination.", comment: "Hotkey registration error"), status)
-        } else { registrationErrors.removeValue(forKey: "OCR") }
+            registrationErrors["Speak Text on Screen"] = String(format: NSLocalizedString("Shortcut could not be registered (error %d). Choose another combination.", comment: "Hotkey registration error"), status)
+        } else { registrationErrors.removeValue(forKey: "Speak Text on Screen") }
         logger.info("OCR HotKey registered: \(self.ocrKeyCombo.displayString)")
 
         ocrHotKey?.keyDownHandler = { [weak self] in
@@ -143,8 +143,8 @@ final class HotKeyService {
         // Create new hotkey
         subtitleHotKey = RegisteredHotKey(keyCode: subtitleKeyCombo.key.carbonKeyCode, modifiers: subtitleKeyCombo.modifiers.carbonFlags)
         if let status = subtitleHotKey?.status, status != 0 {
-            registrationErrors["Subtitle"] = String(format: NSLocalizedString("Shortcut could not be registered (error %d). Choose another combination.", comment: "Hotkey registration error"), status)
-        } else { registrationErrors.removeValue(forKey: "Subtitle") }
+            registrationErrors["Subtitles"] = String(format: NSLocalizedString("Shortcut could not be registered (error %d). Choose another combination.", comment: "Hotkey registration error"), status)
+        } else { registrationErrors.removeValue(forKey: "Subtitles") }
         logger.info("Subtitle HotKey registered: \(self.subtitleKeyCombo.displayString)")
 
         subtitleHotKey?.keyDownHandler = { [weak self] in
@@ -158,8 +158,8 @@ final class HotKeyService {
 
         shortcutHUDHotKey = RegisteredHotKey(keyCode: shortcutHUDKeyCombo.key.carbonKeyCode, modifiers: shortcutHUDKeyCombo.modifiers.carbonFlags)
         if let status = shortcutHUDHotKey?.status, status != 0 {
-            registrationErrors["Keyboard Shortcuts"] = String(format: NSLocalizedString("Shortcut could not be registered (error %d). Choose another combination.", comment: "Hotkey registration error"), status)
-        } else { registrationErrors.removeValue(forKey: "Keyboard Shortcuts") }
+            registrationErrors["Show Shortcuts"] = String(format: NSLocalizedString("Shortcut could not be registered (error %d). Choose another combination.", comment: "Hotkey registration error"), status)
+        } else { registrationErrors.removeValue(forKey: "Show Shortcuts") }
         logger.info("ShortcutHUD HotKey registered: \(self.shortcutHUDKeyCombo.displayString)")
 
         shortcutHUDHotKey?.keyDownHandler = { [weak self] in
@@ -173,8 +173,8 @@ final class HotKeyService {
 
         quickTranscriptionHotKey = RegisteredHotKey(keyCode: quickTranscriptionKeyCombo.key.carbonKeyCode, modifiers: quickTranscriptionKeyCombo.modifiers.carbonFlags)
         if let status = quickTranscriptionHotKey?.status, status != 0 {
-            registrationErrors["Quick Transcription"] = String(format: NSLocalizedString("Shortcut could not be registered (error %d). Choose another combination.", comment: "Hotkey registration error"), status)
-        } else { registrationErrors.removeValue(forKey: "Quick Transcription") }
+            registrationErrors["Record with Floating Mic"] = String(format: NSLocalizedString("Shortcut could not be registered (error %d). Choose another combination.", comment: "Hotkey registration error"), status)
+        } else { registrationErrors.removeValue(forKey: "Record with Floating Mic") }
         logger.info("QuickTranscription HotKey registered: \(self.quickTranscriptionKeyCombo.displayString)")
 
         quickTranscriptionHotKey?.keyDownHandler = { [weak self] in

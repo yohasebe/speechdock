@@ -59,6 +59,7 @@ targets:
         CODE_SIGN_IDENTITY: "Developer ID Application: Yoichiro Hasebe (25ME8D76FY)"
         DEVELOPMENT_TEAM: 25ME8D76FY
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
       configs:
         Debug:
           PRODUCT_BUNDLE_IDENTIFIER: com.speechdock.app.dev

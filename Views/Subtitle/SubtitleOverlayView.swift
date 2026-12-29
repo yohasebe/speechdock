@@ -99,6 +99,7 @@ struct SubtitleOverlayView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .environment(\.colorScheme, .dark)  // The box is dark in both appearances.
         .overlay(alignment: .top) {
             WindowDragHandle(color: .white.withAlphaComponent(0.6))
                 .frame(height: 16)
@@ -206,8 +207,8 @@ struct SubtitleOverlayView: View {
     @ViewBuilder
     private var headerView: some View {
         HStack(spacing: 12) {
-            Button { appState.hideSubtitleMode() } label: {
-                Image(systemName: "xmark.circle.fill")
+            Button { appState.subtitleModeEnabled = false } label: {
+                Image(systemName: "xmark").font(.system(size: 12, weight: .semibold)).foregroundStyle(.white.opacity(0.7))
             }
             .buttonStyle(.plain)
             .help("Close subtitles")
@@ -215,39 +216,20 @@ struct SubtitleOverlayView: View {
 
             // Recording indicator with stop button (left side)
             if appState.isRecording {
-                HStack(spacing: 6) {
-                    Circle()
-                        .fill(Color.red)
-                        .frame(width: 10, height: 10)
-                    Text("Recording")
-                        .font(.system(size: 15))
-                        .foregroundColor(.white.opacity(0.6))
-
-                    // Translation in progress indicator (shown next to Recording)
-                    if appState.subtitleTranslationEnabled && appState.subtitleTranslationState.isTranslating {
-                        ProgressView()
-                            .scaleEffect(0.6)
-                            .frame(width: 12, height: 12)
+                Button { appState.stopActiveRecording() } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "stop.fill").font(.system(size: 11))
+                        Text("Stop").font(.system(size: 13, weight: .medium))
                     }
-
-                    // Stop button
-                    Button {
-                        appState.stopRecording()
-                    } label: {
-                        HStack(spacing: 4) {
-                            Image(systemName: "stop.fill")
-                                .font(.system(size: 12))
-                            Text("Stop")
-                                .font(.system(size: 13, weight: .medium))
-                        }
-                        .foregroundColor(.white.opacity(0.7))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(Color.white.opacity(0.15))
-                        .cornerRadius(4)
-                    }
-                    .buttonStyle(.plain)
-
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 10)
+                    .frame(height: 24)
+                    .background(Palette.recording, in: RoundedRectangle(cornerRadius: 7))
+                }
+                .buttonStyle(.plain)
+                RecordingWaveform(barCount: 16, color: .white.opacity(0.7))
+                if appState.subtitleTranslationEnabled && appState.subtitleTranslationState.isTranslating {
+                    ProgressView().controlSize(.small).colorScheme(.dark)
                 }
             }
 
@@ -269,7 +251,7 @@ struct SubtitleOverlayView: View {
             } label: {
                 Image(systemName: showControls ? "chevron.up" : "slider.horizontal.3")
                     .font(.system(size: 13))
-                    .foregroundColor(.white.opacity(0.5))
+                    .foregroundColor(.white.opacity(0.65))
             }
             .buttonStyle(.plain)
             .help(showControls ? "Hide controls" : "Show controls")
@@ -281,7 +263,7 @@ struct SubtitleOverlayView: View {
                 } label: {
                     Image(systemName: "arrow.counterclockwise")
                         .font(.system(size: 12))
-                        .foregroundColor(.white.opacity(0.5))
+                        .foregroundColor(.white.opacity(0.65))
                 }
                 .buttonStyle(.plain)
                 .help("Reset to default position")
@@ -300,14 +282,14 @@ struct SubtitleOverlayView: View {
             Button {
                 appState.subtitleTranslationEnabled.toggle()
             } label: {
-                Image(systemName: appState.subtitleTranslationEnabled ? "globe.badge.chevron.backward" : "globe")
+                Image(systemName: "translate")
                     .font(.system(size: 13))
-                    .foregroundColor(appState.subtitleTranslationEnabled ? .blue : .white.opacity(0.5))
+                    .foregroundColor(appState.subtitleTranslationEnabled ? .white : .white.opacity(0.65))
             }
             .buttonStyle(.plain)
             .disabled(appState.isSTTLanguageSameAsTranslationTarget)
             .help(appState.isSTTLanguageSameAsTranslationTarget
-                  ? "STT language is the same as translation target"
+                  ? "The spoken language is already the target language"
                   : appState.subtitleTranslationEnabled ? "Disable translation" : "Enable translation")
 
             // Provider and language selector
@@ -335,7 +317,7 @@ struct SubtitleOverlayView: View {
             HStack(spacing: 4) {
                 Image(systemName: "textformat.size")
                     .font(.system(size: 12))
-                    .foregroundColor(.white.opacity(0.4))
+                    .foregroundColor(.white.opacity(0.7))
 
                 HStack(spacing: 3) {
                     Button {
@@ -345,13 +327,15 @@ struct SubtitleOverlayView: View {
                     } label: {
                         Image(systemName: "minus")
                             .font(.system(size: 12, weight: .medium))
-                            .foregroundColor(.white.opacity(0.6))
+                            .foregroundColor(.white.opacity(0.8))
                     }
                     .buttonStyle(.plain)
+                    .help("Smaller")
+                    .accessibilityLabel("Smaller")
 
                     Text("\(Int(appState.subtitleFontSize))")
                         .font(.system(size: 12, weight: .medium, design: .monospaced))
-                        .foregroundColor(.white.opacity(0.6))
+                        .foregroundColor(.white.opacity(0.8))
                         .frame(width: 24)
 
                     Button {
@@ -361,9 +345,11 @@ struct SubtitleOverlayView: View {
                     } label: {
                         Image(systemName: "plus")
                             .font(.system(size: 12, weight: .medium))
-                            .foregroundColor(.white.opacity(0.6))
+                            .foregroundColor(.white.opacity(0.8))
                     }
                     .buttonStyle(.plain)
+                    .help("Larger")
+                    .accessibilityLabel("Larger")
                 }
             }
 
@@ -371,7 +357,7 @@ struct SubtitleOverlayView: View {
             HStack(spacing: 4) {
                 Image(systemName: "line.3.horizontal")
                     .font(.system(size: 12))
-                    .foregroundColor(.white.opacity(0.4))
+                    .foregroundColor(.white.opacity(0.7))
 
                 HStack(spacing: 3) {
                     Button {
@@ -381,13 +367,15 @@ struct SubtitleOverlayView: View {
                     } label: {
                         Image(systemName: "minus")
                             .font(.system(size: 12, weight: .medium))
-                            .foregroundColor(.white.opacity(0.6))
+                            .foregroundColor(.white.opacity(0.8))
                     }
                     .buttonStyle(.plain)
+                    .help("Fewer Lines")
+                    .accessibilityLabel("Fewer Lines")
 
                     Text("\(appState.subtitleMaxLines)")
                         .font(.system(size: 12, weight: .medium, design: .monospaced))
-                        .foregroundColor(.white.opacity(0.6))
+                        .foregroundColor(.white.opacity(0.8))
                         .frame(width: 14)
 
                     Button {
@@ -397,9 +385,11 @@ struct SubtitleOverlayView: View {
                     } label: {
                         Image(systemName: "plus")
                             .font(.system(size: 12, weight: .medium))
-                            .foregroundColor(.white.opacity(0.6))
+                            .foregroundColor(.white.opacity(0.8))
                     }
                     .buttonStyle(.plain)
+                    .help("More Lines")
+                    .accessibilityLabel("More Lines")
                 }
             }
         }
@@ -438,10 +428,7 @@ struct SubtitleLanguageMenu: View {
             HStack(spacing: 2) {
                 Text(appState.translationTargetLanguage.displayName)
                     .font(.system(size: 12, weight: .medium))
-                    .foregroundColor(.white.opacity(0.6))
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 9))
-                    .foregroundColor(.white.opacity(0.4))
+                    .foregroundColor(.white.opacity(0.8))
             }
         }
         .menuStyle(.borderlessButton)
@@ -520,7 +507,7 @@ struct SubtitleProviderMenu: View {
                 }
             }
             .font(.system(size: 12))
-            .foregroundColor(.white.opacity(0.6))
+            .foregroundColor(.white.opacity(0.8))
         }
         .menuStyle(.borderlessButton)
         .fixedSize()

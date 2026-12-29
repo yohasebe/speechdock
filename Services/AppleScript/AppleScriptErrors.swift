@@ -24,7 +24,6 @@ enum AppleScriptErrorCode: Int {
     case ttsSavePathInvalid = 1015
     case ttsSaveDirectoryNotFound = 1016
     case ttsSaveFailed = 1017
-    case ttsTextTooShort = 1018
 
     // STT (1020-1029)
     case sttProviderNotSupported = 1020

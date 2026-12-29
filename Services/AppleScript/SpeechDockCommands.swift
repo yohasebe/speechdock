@@ -141,11 +141,6 @@ class SaveAudioCommand: NSScriptCommand {
             return nil
         }
 
-        guard text.count >= 5 else {
-            setAppleScriptError(.ttsTextTooShort, message: "Text must be at least 5 characters long for audio synthesis.")
-            return nil
-        }
-
         guard let filePath = evaluatedArguments?["toFile"] as? String, !filePath.isEmpty else {
             setAppleScriptError(.ttsSavePathInvalid, message: "A file path is required. Use: save audio \"text\" to file \"/path/to/output.mp3\"")
             return nil
@@ -343,10 +338,8 @@ class StartQuickTranscriptionCommand: NSScriptCommand {
             let manager = FloatingMicButtonManager.shared
 
             // Check if already recording
-            if appState.isRecording {
-                self.setAppleScriptError(.sttAlreadyRecording,
-                    message: "Quick transcription is already recording. Use 'stop quick transcription' to stop.")
-                self.resumeExecution(withResult: nil)
+            if appState.isTranscriptionBusy {
+                self.refuseWhileTranscribing()
                 return
             }
 
@@ -367,6 +360,12 @@ class StartQuickTranscriptionCommand: NSScriptCommand {
             NSApp.activate(ignoringOtherApps: true)
             // Small delay to ensure activation completes
             try? await Task.sleep(nanoseconds: 100_000_000)  // 100ms
+
+            // Something else may have started while the app came to the front.
+            if appState.isTranscriptionBusy {
+                self.refuseWhileTranscribing()
+                return
+            }
 
             // Show floating mic button if not visible
             if !appState.showFloatingMicButton {
@@ -403,7 +402,7 @@ class StopQuickTranscriptionCommand: NSScriptCommand {
             let manager = FloatingMicButtonManager.shared
 
             // Check if recording
-            if !appState.isRecording && appState.transcriptionState != .preparing {
+            if !appState.isQuickRecording {
                 self.setAppleScriptError(.sttNotRecording,
                     message: "Quick transcription is not currently recording.")
                 self.resumeExecution(withResult: nil)
@@ -440,7 +439,12 @@ class ToggleQuickTranscriptionCommand: NSScriptCommand {
             // Small delay to ensure activation completes
             try? await Task.sleep(nanoseconds: 100_000_000)  // 100ms
 
-            AppState.shared.toggleQuickTranscription()
+            let appState = AppState.shared
+            guard appState.isQuickRecording || !appState.isTranscriptionBusy else {
+                self.refuseWhileTranscribing()
+                return
+            }
+            appState.toggleQuickTranscription()
             self.resumeExecution(withResult: nil)
         }
         return nil
@@ -524,6 +528,10 @@ class ShowTTSPanelCommand: NSScriptCommand {
             // Small delay to ensure activation completes
             try? await Task.sleep(nanoseconds: 100_000_000)  // 100ms
 
+            guard !AppState.shared.isFloatingMicBusy else {
+                self.refuseWhileTranscribing()
+                return
+            }
             AppState.shared.showTTSPanel()
             self.resumeExecution(withResult: nil)
         }
@@ -552,6 +560,10 @@ class ToggleTTSPanelCommand: NSScriptCommand {
             // Small delay to ensure activation completes
             try? await Task.sleep(nanoseconds: 100_000_000)  // 100ms
 
+            guard !AppState.shared.isFloatingMicBusy else {
+                self.refuseWhileTranscribing()
+                return
+            }
             AppState.shared.toggleTTSPanelVisibility()
             self.resumeExecution(withResult: nil)
         }
@@ -636,6 +648,10 @@ class StartOCRCommand: NSScriptCommand {
             // Small delay to ensure activation completes
             try? await Task.sleep(nanoseconds: 100_000_000)  // 100ms
 
+            guard !AppState.shared.isFloatingMicBusy else {
+                self.refuseWhileTranscribing()
+                return
+            }
             AppState.shared.startOCR()
             self.resumeExecution(withResult: nil)
         }
@@ -688,5 +704,12 @@ class HideSubtitleCommand: NSScriptCommand {
             self.resumeExecution(withResult: nil)
         }
         return nil
+    }
+}
+
+private extension NSScriptCommand {
+    func refuseWhileTranscribing() {
+        setAppleScriptError(.sttAlreadyRecording, message: "A recording or transcription is already running.")
+        resumeExecution(withResult: nil)
     }
 }

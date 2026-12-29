@@ -31,8 +31,6 @@ final class ShortcutHUDManager {
         // Dismiss any existing panel
         dismiss()
 
-        let dismissString = hotKeyService?.shortcutHUDKeyCombo.displayString ?? "⌃⌥/"
-
         // Wrap actions to dismiss HUD before executing
         let wrappedActions = globalActions.mapValues { action in
             return { [weak self] in
@@ -44,7 +42,6 @@ final class ShortcutHUDManager {
         let hudView = ShortcutHUDView(
             hotKeyService: hotKeyService,
             shortcutManager: shortcutManager,
-            dismissShortcutString: dismissString,
             globalActions: wrappedActions
         )
 

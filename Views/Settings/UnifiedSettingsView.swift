@@ -8,24 +8,23 @@ struct UnifiedSettingsView: View {
         NavigationSplitView {
             List(selection: $navigation.selectedCategory) {
                 ForEach(SettingsCategory.allCases) { category in
-                    Label {
-                        Text(category.displayName)
-                    } icon: {
-                        Image(systemName: category.icon)
-                            .foregroundColor(category.iconColor)
-                    }
+                    Label { Text(category.displayName) } icon: { SymbolTile(symbol: category.icon, color: category.color) }
+                        .padding(.vertical, 3)
                     .tag(category)
                 }
             }
             .navigationSplitViewColumnWidth(min: 180, ideal: 200, max: 220)
         } detail: {
-            detailView(for: navigation.selectedCategory ?? .speechToText)
+            detailView(for: navigation.selectedCategory ?? .general)
+                .navigationTitle((navigation.selectedCategory ?? .general).displayName)
         }
     }
 
     @ViewBuilder
     private func detailView(for category: SettingsCategory) -> some View {
         switch category {
+        case .general:
+            GeneralSettingsView()
         case .speechToText:
             STTSettingsView()
         case .textToSpeech:
@@ -38,8 +37,6 @@ struct UnifiedSettingsView: View {
             ShortcutSettingsView()
         case .textReplacement:
             TextReplacementSettingsView()
-        case .appearance:
-            AppearanceSettingsView()
         case .apiKeys:
             APISettingsView()
         case .about:

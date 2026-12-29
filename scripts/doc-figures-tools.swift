@@ -13,8 +13,8 @@ let toolFigures: [Figure] = [
 
 /// Symbols these figures use besides the shared ones, on the same 16 × 16 grid.
 let toolIcons: [String: String] = [
+    "arrow.uturn.backward": #"<path d="M3 5.5h6.5a3.7 3.7 0 0 1 0 7.5H5.5M5.7 2.5L2.7 5.5l3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>"#,
     "checkmark": #"<path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>"#,
-    "arrow.up.arrow.down": #"<path d="M5 13V3M2.5 5.5L5 3l2.5 2.5M11 3v10M8.5 10.5L11 13l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>"#,
     "pointer": #"<path d="M3 1.5v11.5l3-2.8 2 4.3 2-.9-2-4.2h4.2z" fill="black" stroke="white" stroke-width="0.9" stroke-linejoin="round"/>"#,
 ]
 
@@ -73,14 +73,6 @@ func panelShortcuts(_ strings: Strings, category: String) -> [PanelShortcut] {
     }
 }
 
-/// A translated format string whose source interpolates into a literal, as in
-/// `Text("Press ESC or \(shortcut) to dismiss")`.
-func format(_ strings: Strings, key: String, shownAs literal: String, in view: String, _ argument: String) -> String {
-    guard source(view).contains(literal) else { fail("\(view) no longer shows \(literal)") }
-    guard let value = strings.table[key] else { fail("\(strings.language).lproj has no \"\(key)\"") }
-    return value.replacingOccurrences(of: "%@", with: argument)
-}
-
 // MARK: - Drawing helpers
 
 let monospaced = "ui-monospace, 'SF Mono', Menlo, monospace"
@@ -128,129 +120,91 @@ func quickTranscription(_ strings: Strings) -> String {
     }
     svg.add(##"<path d="M\##(f(doc.x + 24)) \##(f(doc.y + 48))v20" stroke="#1d1d1f" stroke-width="1.5"/>"##)
 
-    // The HUD, above the button
+    // The transcribed text, above the button
     let hudX = doc.x + doc.w + 40, hudY: CGFloat = 40
-    svg.rect(hudX, hudY, hudWidth, hudHeight, radius: 12, fill: "#000", opacity: 0.85, filter: "window-shadow")
-    let headerY = hudY + 12 + Style.callout.lineHeight / 2
-    var x = hudX + 16
-    svg.add(##"<circle cx="\##(f(x + 4))" cy="\##(f(headerY))" r="4" fill="#ff3b30"/>"##)
-    x += 8 + 6
-    x += svg.text(strings.label("Recording...", in: hud), x: x, centerY: headerY, .sized(12, .regular), color: "#fff", opacity: 0.8) + 6
-    let stop = strings.label("%@ to stop", in: hud).replacingOccurrences(of: "%@", with: defaultShortcut("quickTranscriptionDefault"))
-    svg.text(stop, x: x, centerY: headerY, .sized(12, .regular), color: "#fff", opacity: 0.8)
+    svg.rect(hudX, hudY, hudWidth, hudHeight, radius: 12, fill: Color.card, stroke: "#000", strokeOpacity: 0.1, filter: "window-shadow")
+    let headerY = hudY + 12 + 12
+    waveform(svg, bars: 18, x: hudX + 16, centerY: headerY, color: Color.recording)
+    let stopWidth = svg.text(strings.label("Stop", in: hud), x: hudX + hudWidth - 16, centerY: headerY, .callout, color: Color.secondary, anchorEnd: true)
+    keyCap(svg, defaultShortcut("quickTranscriptionDefault"), right: hudX + hudWidth - 16 - stopWidth - 6, centerY: headerY)
     let textStyle = Style.sized(fontSize, .medium)
     for (index, line) in wrap(text, textStyle, limit: (hudWidth - 32) * 0.98).prefix(4).enumerated() {
-        svg.text(line, x: hudX + 16, centerY: headerY + Style.callout.lineHeight / 2 + 8 + lineHeight * (CGFloat(index) + 0.5), textStyle, color: "#fff", opacity: 0.9)
+        svg.text(line, x: hudX + 16, centerY: headerY + 12 + 8 + lineHeight * (CGFloat(index) + 0.5), textStyle, color: Color.label)
     }
 
     // The button: red while recording, with its pulse ring
-    let cx = hudX + hudWidth / 2, cy = hudY + hudHeight + 10 + buttonSize / 2
+    let cx = hudX + hudWidth / 2, cy = hudY + hudHeight + 16 + buttonSize / 2
     let inner = (buttonSize - 4) / 2
-    svg.add(##"<circle cx="\##(f(cx))" cy="\##(f(cy))" r="\##(f(inner * 1.25))" fill="none" stroke="#ff3b30" stroke-opacity="0.35" stroke-width="2"/>"##)
+    svg.add(##"<circle cx="\##(f(cx))" cy="\##(f(cy))" r="\##(f(inner * 1.25))" fill="none" stroke="\##(Color.recording)" stroke-opacity="0.5" stroke-width="2"/>"##)
     svg.add(##"<circle cx="\##(f(cx))" cy="\##(f(cy))" r="\##(f(buttonSize / 2))" fill="#f4f4f6" fill-opacity="0.85" filter="url(#control-shadow)"/>"##)
-    svg.add(##"<circle cx="\##(f(cx))" cy="\##(f(cy))" r="\##(f(inner))" fill="#ff3b30" fill-opacity="0.9" stroke="#ff3b30" stroke-width="1.5"/>"##)
+    svg.add(##"<circle cx="\##(f(cx))" cy="\##(f(cy))" r="\##(f(inner))" fill="\##(Color.recording)"/>"##)
     svg.icon("stop.fill", x: cx - 9, centerY: cy, size: 18, color: Color.white)
 
-    return svg.document(width: canvasWidth, height: canvasHeight, title: strings.label("Quick Transcription", in: "Views/ShortcutHUD/ShortcutHUDView.swift"))
+    return svg.document(width: canvasWidth, height: canvasHeight, title: strings.label("Record with Floating Mic", in: "App/StatusMenu.swift"))
 }
 
-/// The TTS panel showing a translation, with the Original button to go back.
+/// The speech panel showing a translation, with the button to go back.
 func translationControls(_ strings: Strings) -> String {
-    let view = "Views/FloatingWindow/TTSFloatingView.swift"
     // The panel shows the translation; the original was in the other language.
     let text = sample(strings,
-        en: "どのアプリでも文字を選んでショートカットを押すと、SpeechDock が読み上げます。",
+        en: "どのアプリでも、文章を選んでショートカットを押すと、SpeechDock が読み上げます。",
         ja: "Select text in any app and press the shortcut, and SpeechDock reads it aloud.")
     let svg = SVG()
-    panelSurface(svg, height: panelHeight)
-    ttsHeader(svg, strings)
-    textArea(svg, top: panelAreaTop, height: panelAreaHeight, text: text, fontSize: 18, tint: Color.blue, eraserEnabled: false)
-    translationRow(svg, strings, centerY: panelTranslationY, target: languages(strings).target, button: .original)
-
-    let y = panelActionY
-    var x = margin + panelPad + 8
-    svg.icon("text.viewfinder", x: x, centerY: y, size: 14, color: Color.secondary)
-    x += 14 + 4
-    x += svg.text(strings.label("OCR", in: view), x: x, centerY: y, .callout, color: Color.secondary) + 8 + 12
-    svg.text(countText(strings, text), x: x, centerY: y, .callout, color: Color.secondary)
-    actionButtons(svg, centerY: y, [
-        (strings.label("Speak", in: view), "speaker.wave.2.fill", true),
-        (strings.label("Save Audio", in: view), "square.and.arrow.down", false),
-    ])
-    return svg.document(width: panelWidth + margin * 2, height: panelHeight + margin * 2, title: strings.label("Translation", in: "Views/Settings/SettingsCategory.swift"))
+    speechWindow(svg, strings)
+    panelSheet(svg, strings, text: text)
+    panelButton(svg, x: margin + 12, title: strings.label("Show Original", in: translationView), icon: "arrow.uturn.backward")
+    speechFooter(svg, strings)
+    return panelDocument(svg, title: strings.label("Translation", in: "\(settingsDirectory)/SettingsCategory.swift"))
 }
 
-/// The window selector the STT panel's Target button opens.
+/// The window list with previews, opened from the paste button's menu.
 func selectPasteTarget(_ strings: Strings) -> String {
-    let view = "Views/FloatingWindow/TranscriptionFloatingView.swift"
+    let view = transcriptionView
     let text = sample(strings,
         en: "Thanks for the update. I'll review the draft this afternoon and send my comments by tomorrow.",
         ja: "ご連絡ありがとうございます。今日の午後に下書きを確認し、明日までにコメントを送ります。")
     // Windows of macOS's own apps, with neutral titles
     let windows: [(app: String, title: String, tint: String)] = strings.language == "ja"
-        ? [("テキストエディット", "週次報告", "#8e9aaf"), ("メモ", "アイデア", "#c9a227"), ("メール", "新規メッセージ", "#3d8bfd")]
-        : [("TextEdit", "Weekly Update", "#8e9aaf"), ("Notes", "Ideas", "#c9a227"), ("Mail", "New Message", "#3d8bfd")]
-
-    let popoverWidth: CGFloat = 500 + 32, popoverHeight: CGFloat = 400 + 32
+        ? [("テキストエディット", "週次報告", "#8e9aaf"), ("メモ", "アイデア", "#c9a227"), ("メール", "新規メッセージ", "#5b86b5")]
+        : [("TextEdit", "Weekly Update", "#8e9aaf"), ("Notes", "Ideas", "#c9a227"), ("Mail", "New Message", "#5b86b5")]
     let svg = SVG()
-    panelSurface(svg, height: panelHeight)
-    sttHeader(svg, strings)
-    textArea(svg, top: panelAreaTop, height: panelAreaHeight, text: text, fontSize: 18)
-    translationRow(svg, strings, centerY: panelTranslationY, target: languages(strings).target, button: .translate(enabled: true))
-    let group = targetGroup(svg, strings, centerY: panelActionY, selected: true, expanded: true, pasteEnabled: true)
-    svg.text(countText(strings, text), x: margin + panelPad + group.width + 8, centerY: panelActionY, .callout, color: Color.secondary)
-    actionButtons(svg, centerY: panelActionY, [
-        (strings.label("Record", in: view), "mic.fill", true),
-        (strings.label("Save Text", in: view), "square.and.arrow.down", false),
-        (strings.label("Copy", in: view), "doc.on.doc", false),
-    ])
+    transcriptionWindow(svg, strings)
+    panelSheet(svg, strings, text: text)
+    let arrowX = transcriptionFooter(svg, strings, destination: (windows[0].app, windows[0].tint)) - 60
 
-    // The popover, its arrow pointing at the Target button
-    let arrowX = group.targetCenter
-    let top = panelActionY + 13 + 12
-    let left = max(margin - 8, arrowX - 90)
-    svg.add(##"<path d="M\##(f(left + 12)) \##(f(top))H\##(f(arrowX - 11))L\##(f(arrowX)) \##(f(top - 11))L\##(f(arrowX + 11)) \##(f(top))H\##(f(left + popoverWidth - 12))a12 12 0 0 1 12 12V\##(f(top + popoverHeight - 12))a12 12 0 0 1-12 12H\##(f(left + 12))a12 12 0 0 1-12-12V\##(f(top + 12))a12 12 0 0 1 12-12z" fill="#f6f6f6" stroke="#000" stroke-opacity="0.12" filter="url(#window-shadow)"/>"##)
+    // The popover, its arrow pointing at the paste button
+    let popoverWidth: CGFloat = 520, popoverHeight: CGFloat = 320
+    let top = panelFooterY + 15 + 14, left = margin + panelWidth - popoverWidth + 8
+    svg.add(##"<path d="M\##(f(left + 12)) \##(f(top))H\##(f(arrowX - 11))L\##(f(arrowX)) \##(f(top - 11))L\##(f(arrowX + 11)) \##(f(top))H\##(f(left + popoverWidth - 12))a12 12 0 0 1 12 12V\##(f(top + popoverHeight - 12))a12 12 0 0 1-12 12H\##(f(left + 12))a12 12 0 0 1-12-12V\##(f(top + 12))a12 12 0 0 1 12-12z" fill="#f8f8f9" stroke="#000" stroke-opacity="0.12" filter="url(#window-shadow)"/>"##)
 
-    // The 500 × 400 frame centers its content vertically.
-    let contentHeight = 300 + 8 + Style.callout.lineHeight
-    let contentX = left + 16, contentY = top + 16 + (400 - contentHeight) / 2
-    let column: CGFloat = (500 - 8) / 2
-    // Left: the focused window's preview
-    let bubbleHeight: CGFloat = 8 + 150 + 4 + Style.callout.lineHeight + 8
-    svg.rect(contentX, contentY, column, bubbleHeight, radius: 12, fill: Color.window, filter: "control-shadow")
-    let thumb = (x: contentX + 8, y: contentY + 8, w: column - 16, h: CGFloat(150))
-    svg.rect(thumb.x, thumb.y, thumb.w, thumb.h, radius: 8, fill: Color.white, stroke: "#000", strokeOpacity: 0.1)
+    // Left: the windows, one of them highlighted
+    let listWidth: CGFloat = 240
+    for (index, window) in windows.enumerated() {
+        let cy = top + 10 + 24 + CGFloat(index) * 48
+        let isSelected = index == 0
+        if isSelected { svg.rect(left + 10, cy - 22, listWidth - 20, 44, radius: 7, fill: Color.accent) }
+        appIcon(svg, x: left + 20, centerY: cy, size: 24, tint: window.tint)
+        svg.text(window.app, x: left + 52, centerY: cy - 8, .body, color: isSelected ? Color.white : Color.label)
+        svg.text(window.title, x: left + 52, centerY: cy + 9, .callout, color: isSelected ? Color.white : Color.secondary, opacity: isSelected ? 0.8 : 1)
+    }
+    svg.add(##"<path d="M\##(f(left + listWidth)) \##(f(top))v\##(f(popoverHeight))" stroke="#000" stroke-opacity="0.1"/>"##)
+
+    // Right: what the window looks like, and the button to take it
+    let use = strings.label("Use This Window", in: view)
+    let previewX = left + listWidth + 14, previewWidth = popoverWidth - listWidth - 28
+    let thumb = (x: previewX, y: top + 42, w: previewWidth, h: CGFloat(178))
+    svg.rect(thumb.x, thumb.y, thumb.w, thumb.h, radius: 8, fill: Color.white, stroke: "#000", strokeOpacity: 0.12, filter: "control-shadow")
     svg.add(##"<path d="M\##(f(thumb.x)) \##(f(thumb.y + 18))h\##(f(thumb.w))" stroke="#000" stroke-opacity="0.08"/>"##)
     for (index, lineWidth) in ([0.45, 0.9, 0.82, 0.88, 0.6, 0.85, 0.7] as [CGFloat]).enumerated() {
-        let y = thumb.y + 32 + CGFloat(index) * 14 + (index > 0 ? 6 : 0)
-        svg.rect(thumb.x + 14, y, (thumb.w - 28) * lineWidth, index == 0 ? 7 : 5, radius: 2, fill: "#000", opacity: index == 0 ? 0.35 : 0.15)
+        let y = thumb.y + 34 + CGFloat(index) * 17 + (index > 0 ? 6 : 0)
+        svg.rect(thumb.x + 16, y, (thumb.w - 32) * lineWidth, index == 0 ? 8 : 5, radius: 2, fill: "#000", opacity: index == 0 ? 0.35 : 0.15)
     }
-    let caption = windows[0].app
-    svg.text(caption, x: contentX + (column - width(caption, .callout)) / 2, centerY: thumb.y + thumb.h + 4 + Style.callout.lineHeight / 2, .callout, color: Color.secondary)
+    let useWidth = width(use, .bodyMedium) + 28, useY = top + popoverHeight - 14 - 13
+    let useX = previewX + (previewWidth - useWidth) / 2
+    svg.rect(useX, useY - 13, useWidth, 26, radius: 7, fill: Color.accent)
+    svg.text(use, x: useX + 14, centerY: useY, .bodyMedium, color: Color.white)
 
-    // Right: the windows, the selected one focused
-    let listX = contentX + column + 8
-    svg.rect(listX, contentY, column, 300, radius: 8, fill: Color.window, filter: "window-shadow")
-    for (index, window) in windows.enumerated() {
-        let rowY = contentY + 8 + 4 + CGFloat(index) * (42 + 2)
-        let rowX = listX + 8, rowWidth = column - 16
-        if index == 0 { svg.rect(rowX, rowY, rowWidth, 42, radius: 4, fill: Color.accent, opacity: 0.2) }
-        let cy = rowY + 21
-        appIcon(svg, x: rowX + 8, centerY: cy, size: 28, tint: window.tint)
-        svg.text(window.app, x: rowX + 8 + 28 + 8, centerY: cy - 8, .calloutMedium, color: Color.label)
-        svg.text(window.title, x: rowX + 8 + 28 + 8, centerY: cy + 8, .callout, color: Color.secondary)
-        if index == 0 { svg.icon("checkmark", x: rowX + rowWidth - 8 - 14, centerY: cy, size: 14, color: Color.accent) }
-    }
-
-    let hint = strings.label("Use arrow keys to preview", in: view)
-    let hintY = contentY + 300 + 8 + Style.callout.lineHeight / 2
-    let hintWidth = 12 + 4 + width(hint, .callout)
-    let hintX = left + (popoverWidth - hintWidth) / 2
-    svg.icon("arrow.up.arrow.down", x: hintX, centerY: hintY, size: 12, color: Color.secondary)
-    svg.text(hint, x: hintX + 16, centerY: hintY, .callout, color: Color.secondary)
-
-    let height = top + popoverHeight + margin
-    return svg.document(width: panelWidth + margin * 2, height: height, title: strings.label("Select Target", in: "Models/KeyboardShortcutSettings.swift"))
+    return panelDocument(svg, title: strings.label("Paste Destination", in: view), extraHeight: top + popoverHeight - margin - panelHeight + 8)
 }
 
 /// Dragging out a screen region for OCR, over abstract screen content.
@@ -268,7 +222,7 @@ func ocrSelection(_ strings: Strings) -> String {
     // The overlay dims everything outside the selection
     let rect = (x: CGFloat(28), y: CGFloat(60), w: CGFloat(476), h: CGFloat(240))
     svg.add(##"<path d="M0 0H\##(f(canvasWidth))V\##(f(canvasHeight))H0Z M\##(f(rect.x)) \##(f(rect.y))v\##(f(rect.h))h\##(f(rect.w))v-\##(f(rect.h))Z" fill="#000" fill-opacity="0.3" fill-rule="evenodd"/>"##)
-    svg.rect(rect.x, rect.y, rect.w, rect.h, radius: 0, fill: Color.blue, opacity: 0.2)
+    svg.rect(rect.x, rect.y, rect.w, rect.h, radius: 0, fill: "#007aff", opacity: 0.2)
     svg.add(##"<rect x="\##(f(rect.x))" y="\##(f(rect.y))" width="\##(f(rect.w))" height="\##(f(rect.h))" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="5 3"/>"##)
     for (cx, cy) in [(rect.x, rect.y), (rect.x + rect.w, rect.y), (rect.x, rect.y + rect.h), (rect.x + rect.w, rect.y + rect.h)] {
         svg.add(##"<circle cx="\##(f(cx))" cy="\##(f(cy))" r="3" fill="#fff"/>"##)
@@ -284,124 +238,93 @@ func ocrSelection(_ strings: Strings) -> String {
     svg.rect(labelX, labelY, labelWidth, labelHeight, radius: 0, fill: "#000", opacity: 0.7)
     monospacedText(svg, label, x: labelX + space, centerY: labelY + labelHeight / 2, size: 12, weight: 500, color: "#fff")
 
-    return svg.document(width: canvasWidth, height: canvasHeight, title: strings.label("OCR Region to TTS", in: "Views/MenuBarView.swift"))
+    return svg.document(width: canvasWidth, height: canvasHeight, title: strings.label("Speak Text on Screen", in: "Views/ShortcutHUD/ShortcutHUDView.swift"))
 }
 
 /// The keyboard shortcut list, with the default shortcuts.
 func shortcutsOverlay(_ strings: Strings) -> String {
     let view = "Views/ShortcutHUD/ShortcutHUDView.swift"
-    let global = [
-        ("Toggle STT Panel", "sttDefault"), ("Toggle TTS Panel", "ttsDefault"), ("OCR Region to TTS", "ocrDefault"),
-        ("Toggle Subtitle Mode", "subtitleDefault"), ("Quick Transcription", "quickTranscriptionDefault"), ("Show Shortcuts", "shortcutHUDDefault"),
-    ].map { PanelShortcut(name: strings.label($0.0, in: view), shortcut: defaultShortcut($0.1)) }
-    let columns: [[(title: String, items: [PanelShortcut])]] = [
-        [(strings.label("Global Hotkeys", in: view), global),
-         (strings.label("STT Panel", in: view), panelShortcuts(strings, category: "STT Panel"))],
-        [(strings.label("TTS Panel", in: view), panelShortcuts(strings, category: "TTS Panel")),
-         (strings.label("Common", in: view), panelShortcuts(strings, category: "Common"))],
+    typealias Section = (title: String, items: [PanelShortcut])
+    let columns: [[Section]] = [
+        [(strings.label("In Any App", in: view), globalShortcuts(strings, in: view)),
+         (strings.label("Transcription Panel", in: view), panelShortcuts(strings, category: "STT Panel"))],
+        [(strings.label("Speech Panel", in: view), panelShortcuts(strings, category: "TTS Panel")),
+         (strings.label("Both Panels", in: view), panelShortcuts(strings, category: "Common"))],
     ]
-
-    let nameStyle = Style.sized(13, .regular)
-    let rowHeight: CGFloat = 4 + max(nameStyle.lineHeight, 21) + 4
-    func badgeWidth(_ shortcut: String) -> CGFloat { 7 + monospacedWidth(shortcut, size: 12) + 7 }
-    func rowWidth(_ item: PanelShortcut) -> CGFloat {
-        let name: CGFloat = max(140, width(item.name, nameStyle))
-        return 7 + name + 14 + 4 + 14 + badgeWidth(item.shortcut) + 7
-    }
+    let rowHeight: CGFloat = 30, rowGap: CGFloat = 7, sectionGap: CGFloat = 16
+    let sectionStyle = Style.sized(12, .semibold), titleStyle = Style.sized(19, .semibold)
     let columnWidths: [CGFloat] = columns.map { column in
-        column.flatMap(\.items).map(rowWidth).max() ?? 0
+        column.flatMap(\.items).map { 7 + max(140, width($0.name, .body)) + 14 + 4 + 14 + keyCapWidth($0.shortcut) + 7 }.max() ?? 0
     }
-    let titleStyle = Style.sized(12, .bold)
-    func columnHeight(_ column: [(title: String, items: [PanelShortcut])]) -> CGFloat {
-        column.map { titleStyle.lineHeight + 3 + CGFloat($0.items.count) * (7 + rowHeight) }.reduce(0, +) + CGFloat(column.count - 1) * 16
+    func columnHeight(_ column: [Section]) -> CGFloat {
+        column.map { sectionStyle.lineHeight + 3 + CGFloat($0.items.count) * (rowGap + rowHeight) }.reduce(0, +) + CGFloat(column.count - 1) * sectionGap
     }
     let columnsHeight = columns.map(columnHeight).max() ?? 0
-    let footerStyle = Style.sized(12, .regular)
-    let hudWidth = 24 + columnWidths.reduce(0, +) + 32 + 24
-    let hudHeight = 24 + 36 + 20 + 1 + 20 + columnsHeight + 20 + footerStyle.lineHeight + 24
-    let canvasWidth = hudWidth + 80, canvasHeight = hudHeight + 80
+    let listWidth = 24 + columnWidths.reduce(0, +) + 32 + 24
+    let listHeight = 24 + titleStyle.lineHeight + 20 + columnsHeight + 20 + 22 + 24
 
     let svg = SVG()
-    svg.rect(0, 0, canvasWidth, canvasHeight, radius: 0, fill: "#e7eaf0")
-    let left: CGFloat = 40, top: CGFloat = 40
-    svg.rect(left, top, hudWidth, hudHeight, radius: 16, fill: "#000", opacity: 0.75, filter: "window-shadow")
+    let left = margin, top = margin
+    let title = strings.label("Keyboard Shortcuts", in: view)
+    svg.rect(left, top, listWidth, listHeight, radius: 13, fill: Color.window, stroke: "#000", strokeOpacity: 0.1, filter: "window-shadow")
+    svg.text(title, x: left + 24, centerY: top + 24 + titleStyle.lineHeight / 2, titleStyle, color: Color.label)
 
-    // Header: the app icon, name and title
-    let headerY = top + 24 + 18
-    svg.definitions.append(##"<linearGradient id="app-icon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1580f0"/><stop offset="1" stop-color="#3aa0ff"/></linearGradient>"##)
-    svg.rect(left + 24, headerY - 16, 32, 32, radius: 7, fill: "url(#app-icon)")
-    svg.icon("waveform.badge.microphone", x: left + 24 + 6, centerY: headerY, size: 20, color: Color.white)
-    let nameX = left + 24 + 32 + 10
-    svg.text(strings.name("SpeechDock", in: view), x: nameX, centerY: headerY - 8, .sized(14, .semibold), color: "#fff")
-    svg.text(strings.label("Keyboard Shortcuts", in: view), x: nameX, centerY: headerY + 9, .sized(12, .regular), color: "#fff", opacity: 0.7)
-    let dividerY = top + 24 + 36 + 20
-    svg.add(##"<path d="M\##(f(left + 24)) \##(f(dividerY + 0.5))h\##(f(hudWidth - 48))" stroke="#fff" stroke-opacity="0.2"/>"##)
-
-    // The two columns
     var columnX = left + 24
     for (index, column) in columns.enumerated() {
-        var y = dividerY + 1 + 20
+        var y = top + 24 + titleStyle.lineHeight + 20
         for section in column {
-            svg.text(section.title, x: columnX, centerY: y + titleStyle.lineHeight / 2, titleStyle, color: "#fff", opacity: 0.7)
-            y += titleStyle.lineHeight + 3
+            svg.text(section.title, x: columnX, centerY: y + sectionStyle.lineHeight / 2, sectionStyle, color: Color.secondary)
+            y += sectionStyle.lineHeight + 3
             for item in section.items {
-                y += 7
-                let cy = y + rowHeight / 2
-                svg.text(item.name, x: columnX + 7, centerY: cy, nameStyle, color: "#fff", opacity: 0.9)
-                let badge = badgeWidth(item.shortcut)
-                let badgeX = columnX + columnWidths[index] - 7 - badge
-                svg.rect(badgeX, cy - 10.5, badge, 21, radius: 4, fill: "#fff", opacity: 0.15)
-                monospacedText(svg, item.shortcut, x: badgeX + 7, centerY: cy, size: 12, color: "#fff")
+                y += rowGap
+                svg.text(item.name, x: columnX + 7, centerY: y + rowHeight / 2, .body, color: Color.label)
+                keyCap(svg, item.shortcut, right: columnX + columnWidths[index] - 7, centerY: y + rowHeight / 2)
                 y += rowHeight
             }
-            y += 16
+            y += sectionGap
         }
         columnX += columnWidths[index] + 32
     }
 
-    // Footer
-    let footer = format(strings, key: "Press ESC or %@ to dismiss", shownAs: #"Text("Press ESC or \(dismissShortcutString) to dismiss")"#, in: view, defaultShortcut("shortcutHUDDefault"))
-    let footerY = top + hudHeight - 24 - footerStyle.lineHeight / 2
-    svg.text(footer, x: left + (hudWidth - width(footer, footerStyle)) / 2, centerY: footerY, footerStyle, color: "#fff", opacity: 0.5)
-
-    return svg.document(width: canvasWidth, height: canvasHeight, title: strings.label("Keyboard Shortcuts", in: view))
+    let close = strings.label("Close", in: view)
+    let footerY = top + listHeight - 24 - 11
+    let footerX = left + (listWidth - keyCapWidth("esc") - 7 - width(close, .callout)) / 2
+    let escape = keyCap(svg, strings.name("esc", in: view), x: footerX, centerY: footerY)
+    svg.text(close, x: footerX + escape + 7, centerY: footerY, .callout, color: Color.secondary)
+    return svg.document(width: listWidth + margin * 2, height: listHeight + margin * 2, title: title)
 }
 
-/// The STT panel while an audio file is dragged over its text area.
+/// The empty transcription panel while an audio file is dragged over it.
 func fileTranscription(_ strings: Strings) -> String {
-    let view = "Views/FloatingWindow/TranscriptionFloatingView.swift"
+    let view = transcriptionView
     let svg = SVG()
-    panelSurface(svg, height: panelHeight)
-    sttHeader(svg, strings)
+    transcriptionWindow(svg, strings)
+    panelSheet(svg, strings, text: "")
 
-    // The text area, highlighted for the drop
-    let left = margin + panelPad, areaWidth = panelWidth - panelPad * 2
-    textArea(svg, top: panelAreaTop, height: panelAreaHeight, text: "", fontSize: 18)
-    svg.rect(left, panelAreaTop, areaWidth, panelAreaHeight, radius: 8, fill: Color.accent, opacity: 0.1)
-    svg.add(##"<rect x="\##(f(left + 1.5))" y="\##(f(panelAreaTop + 1.5))" width="\##(f(areaWidth - 3))" height="\##(f(panelAreaHeight - 3))" rx="8" fill="none" stroke="\##(Color.accent)" stroke-width="3"/>"##)
-    let centerX = left + areaWidth / 2, centerY = panelAreaTop + panelAreaHeight / 2
-    let prompt = strings.label("Drop audio file to transcribe", in: view)
-    let promptStyle = Style.calloutMedium
-    let blockHeight = 36 + 8 + promptStyle.lineHeight
-    svg.icon("waveform.badge.magnifyingglass", x: centerX - 18, centerY: centerY - blockHeight / 2 + 18, size: 36, color: Color.accent)
-    svg.text(prompt, x: centerX - width(prompt, promptStyle) / 2, centerY: centerY + blockHeight / 2 - promptStyle.lineHeight / 2, promptStyle, color: Color.accent)
+    // What the empty panel says
+    let centerX = margin + panelWidth / 2, centerY = panelTextTop + panelTextHeight / 2
+    let titleStyle = Style.sized(19, .semibold)
+    let title = strings.label("Turn speech into text", in: view)
+    svg.text(title, x: centerX - width(title, titleStyle) / 2, centerY: centerY - 38, titleStyle, color: Color.label)
+    let record = strings.label("Record", in: "Models/KeyboardShortcutSettings.swift")
+    guard let keys = panelShortcuts(strings, category: "STT Panel").first(where: { $0.name == record })?.shortcut else { fail("no shortcut to record") }
+    let action = strings.label("starts recording", in: view)
+    let rowLeft = centerX - (keyCapWidth(keys) + 7 + width(action, .body)) / 2
+    svg.text(action, x: rowLeft + keyCap(svg, keys, x: rowLeft, centerY: centerY - 2) + 7, centerY: centerY - 2, .body, color: Color.secondary)
+    let note = strings.label("You can also drop an audio file here.", in: view)
+    svg.text(note, x: centerX - width(note, .body) / 2, centerY: centerY + 30, .body, color: Color.secondary)
+
+    // The border while a file is over the sheet
+    svg.add(##"<rect x="\##(f(margin + 11.5))" y="\##(f(panelTextTop + 1.5))" width="\##(f(panelWidth - 23))" height="\##(f(panelTextHeight - 3))" rx="9" fill="none" stroke="\##(Color.accent)" stroke-width="3"/>"##)
 
     // The file being dragged, with the pointer
-    let fileX = centerX + 150, fileY = centerY - 34
+    let fileX = centerX + 210, fileY = centerY - 34
     svg.add(##"<path d="M\##(f(fileX)) \##(f(fileY))h34l14 14v50h-48z" fill="#fbfbfb" stroke="#b8b8bd" stroke-width="1"/><path d="M\##(f(fileX + 34)) \##(f(fileY))v14h14" fill="#e6e6ea" stroke="#b8b8bd" stroke-width="1"/>"##)
     svg.icon("waveform", x: fileX + 12, centerY: fileY + 38, size: 24, color: Color.secondary)
     let fileName = "interview.m4a"
     svg.text(fileName, x: fileX + 24 - width(fileName, .callout) / 2, centerY: fileY + 64 + 4 + Style.callout.lineHeight / 2, .callout, color: Color.label)
     svg.icon("pointer", x: fileX + 38, centerY: fileY + 46, size: 18, color: "#000")
 
-    translationRow(svg, strings, centerY: panelTranslationY, target: languages(strings).target, button: .translate(enabled: false))
-    targetGroup(svg, strings, centerY: panelActionY, selected: false, expanded: false, pasteEnabled: false)
-    var end = margin + panelWidth - panelPad
-    faded(svg, 0.4) {
-        end = actionButton(svg, right: end, centerY: panelActionY, title: strings.label("Copy", in: view), icon: "doc.on.doc", prominent: false) - 8
-        end = actionButton(svg, right: end, centerY: panelActionY, title: strings.label("Save Text", in: view), icon: "square.and.arrow.down", prominent: false) - 8
-    }
-    _ = actionButton(svg, right: end, centerY: panelActionY, title: strings.label("Record", in: view), icon: "mic.fill", prominent: true)
-
-    return svg.document(width: panelWidth + margin * 2, height: panelHeight + margin * 2, title: prompt)
+    transcriptionFooter(svg, strings, destination: nil, hasText: false)
+    return panelDocument(svg, title: note)
 }

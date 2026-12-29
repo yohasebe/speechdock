@@ -48,7 +48,7 @@ Resources/SpeechDock.entitlements
 Resources/SpeechDock.sdef
 Resources/*.lproj/{InfoPlist,Localizable}.strings
 Resources/Assets.xcassets/Contents.json
-Resources/Assets.xcassets/{AppIcon.appiconset,MenuBarIcon.imageset}/Contents.json
+Resources/Assets.xcassets/{AccentColor.colorset,AppIcon.appiconset,MenuBarIcon.imageset}/Contents.json
 Resources/Assets.xcassets/AppIcon.appiconset/icon_*.png
 Resources/Assets.xcassets/MenuBarIcon.imageset/menubar*.png
 

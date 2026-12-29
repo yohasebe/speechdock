@@ -8,84 +8,42 @@ struct TranslationSettingsView: View {
     var body: some View {
         @Bindable var appState = appState
 
-        Form {
+        SettingsPage {
             Section {
-                Text("The provider and target language apply to both the panel Translate button and subtitle translation. The model applies to the panel; subtitles use the provider's default model for speed.")
-                    .font(.callout)
-                    .foregroundColor(.secondary)
-
                 Picker("Provider", selection: $appState.translationProvider) {
-                    ForEach(availableProviders) { provider in
-                        Text(provider.displayName).tag(provider)
-                    }
+                    ForEach(availableProviders) { Text($0.displayName).tag($0) }
                 }
-
-                Text(appState.translationProvider.description)
-                    .font(.callout)
-                    .foregroundColor(.secondary)
-
                 if appState.translationProvider != .macOS {
                     Picker("Model", selection: $appState.selectedTranslationModel) {
-                        ForEach(appState.translationProvider.availableModels) { model in
-                            Text(model.name).tag(model.id)
-                        }
+                        ForEach(appState.translationProvider.availableModels) { Text($0.name).tag($0.id) }
                     }
                 }
-
-                HStack {
-                    Text("Target Language")
-                    Spacer()
-                    if isLoadingLanguages {
-                        ProgressView()
-                            .scaleEffect(0.7)
-                    } else {
-                        Picker("", selection: $appState.translationTargetLanguage) {
-                            ForEach(availableLanguages) { language in
-                                Text(language.displayName).tag(language)
-                            }
-                        }
-                        .labelsHidden()
-                        .frame(width: 150)
+                if isLoadingLanguages {
+                    LabeledContent("Translate to") { ProgressView().controlSize(.small) }
+                } else {
+                    Picker("Translate to", selection: $appState.translationTargetLanguage) {
+                        ForEach(availableLanguages) { Text($0.displayName).tag($0) }
                     }
                 }
-
+            } footer: {
                 if appState.translationProvider == .macOS {
-                    Text("Only languages with installed language packs are shown. Install more in System Settings > General > Language & Region > Translation Languages.")
-                        .font(.callout)
-                        .foregroundColor(.secondary)
+                    SettingsNote("Languages appear here once downloaded in System Settings > General > Language & Region > Translation Languages.")
+                } else {
+                    SettingsNote("Subtitles use the provider's default model instead of the one chosen here.")
                 }
-            } header: {
-                Text("Translation")
             }
 
-            Section {
-                Text("Real-time translation for subtitle mode (STT). Active only when subtitle mode is enabled.")
-                    .font(.callout)
-                    .foregroundColor(.secondary)
-
-                SubtitleTranslationSettings(appState: appState)
-            } header: {
-                Text("Subtitle Translation")
+            Section("Subtitles") {
+                Toggle("Translate subtitles", isOn: $appState.subtitleTranslationEnabled)
+                Toggle("Show the original above the translation", isOn: $appState.subtitleShowOriginal)
+                    .disabled(!appState.subtitleTranslationEnabled)
             }
         }
-        .formStyle(.grouped)
-        .scrollIndicators(.visible)
-        .task {
-            await loadAvailableLanguages()
-        }
-        .onChange(of: appState.translationProvider) { _, _ in
-            Task {
-                await loadAvailableLanguages()
-            }
-        }
+        .task(id: appState.translationProvider) { await loadAvailableLanguages() }
     }
 
     private var availableProviders: [TranslationProvider] {
-        TranslationProvider.allCases.filter { provider in
-            if !provider.requiresAPIKey { return provider.isAvailable }
-            guard let envKey = provider.envKeyName else { return false }
-            return APIKeyManager.shared.hasAPIKey(for: envKey)
-        }
+        TranslationProvider.allCases.filter(TranslationFactory.canUse)
     }
 
     private func loadAvailableLanguages() async {
@@ -98,34 +56,5 @@ struct TranslationSettingsView: View {
         }
 
         isLoadingLanguages = false
-    }
-}
-
-// MARK: - Subtitle Translation Settings
-
-/// Subtitle Translation settings (provider & language are shared from main Translation section)
-struct SubtitleTranslationSettings: View {
-    @Bindable var appState: AppState
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Toggle(isOn: $appState.subtitleTranslationEnabled) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Enable Real-Time Translation")
-                    Text("Translate subtitles to target language in real-time.")
-                        .font(.callout)
-                        .foregroundColor(.secondary)
-                }
-            }
-
-            Toggle(isOn: $appState.subtitleShowOriginal) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Show Original Text")
-                    Text("Display original text above the translation.")
-                        .font(.callout)
-                        .foregroundColor(.secondary)
-                }
-            }
-        }
     }
 }
