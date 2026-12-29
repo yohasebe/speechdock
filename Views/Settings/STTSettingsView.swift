@@ -52,10 +52,12 @@ struct STTSettingsView: View {
         return Binding(get: { history.limit }, set: { limit in
             // Asked again if a transcription was saved while the question was open.
             var confirmed: Set<UUID> = []
+            var asksAboutUnreadable = limit == 0 && history.hasUnreadableFiles
             while true {
                 let deleted = Set(history.allEntries.dropFirst(limit).map(\.id))
-                if deleted.isSubset(of: confirmed) { break }
-                guard HistoryAlert.confirmDeletion(count: deleted.count) else { return }
+                if deleted.isSubset(of: confirmed), !asksAboutUnreadable { break }
+                guard HistoryAlert.confirmDeletion(count: deleted.count, includesUnreadable: limit == 0 && history.hasUnreadableFiles) else { return }
+                asksAboutUnreadable = false
                 confirmed = deleted
             }
             HistoryAlert.reportingDeletionFailure { try history.setLimit(limit) }

@@ -3,10 +3,15 @@ import AppKit
 /// Questions and failures about the saved transcriptions.
 @MainActor
 enum HistoryAlert {
-    static func confirmDeletion(count: Int) -> Bool {
+    static func confirmDeletion(count: Int, includesUnreadable: Bool = false) -> Bool {
         let alert = NSAlert()
         alert.messageText = NSLocalizedString("Delete saved transcriptions?", comment: "Delete history alert title")
-        alert.informativeText = String(format: NSLocalizedString("Saved transcriptions to be deleted: %d. This cannot be undone.", comment: "Delete history alert message"), count)
+        var messages: [String] = []
+        if includesUnreadable {
+            messages.append(NSLocalizedString("An earlier history that could not be read is deleted too.", comment: "Delete history alert message"))
+        }
+        messages.append(String(format: NSLocalizedString("Saved transcriptions to be deleted: %d. This cannot be undone.", comment: "Delete history alert message"), count))
+        alert.informativeText = messages.joined(separator: "\n")
         alert.addButton(withTitle: NSLocalizedString("Delete", comment: "Delete button")).hasDestructiveAction = true
         alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "Cancel button"))
         return alert.runModal() == .alertFirstButtonReturn

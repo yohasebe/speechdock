@@ -481,3 +481,4 @@
 
 /* ===== Paste permission ===== */
 "Allow Pasting into Other Apps..." = "다른 앱에 붙여넣기 허용...";
+"An earlier history that could not be read is deleted too." = "읽을 수 없었던 이전 기록도 삭제합니다.";

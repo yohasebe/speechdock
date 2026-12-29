@@ -93,9 +93,10 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         let history = NSMenuItem(title: NSLocalizedString("Transcription History", comment: "Menu item"), action: nil, keyEquivalent: "")
         let entries = TranscriptionHistoryService.shared.allEntries
         Self.setImage(SymbolTile.image(symbol: "clock", color: Palette.recording), of: history)
-        history.isEnabled = !entries.isEmpty
+        let hasUnreadable = TranscriptionHistoryService.shared.hasUnreadableFiles
+        history.isEnabled = !entries.isEmpty || hasUnreadable
         history.submenu = historyMenu(entries, appState: appState)
-        history.isHidden = entries.isEmpty && TranscriptionHistoryService.shared.limit == 0
+        history.isHidden = entries.isEmpty && !hasUnreadable && TranscriptionHistoryService.shared.limit == 0
         menu.addItem(history)
     }
 
@@ -124,7 +125,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         submenu.addItem(.separator())
         submenu.addItem(ActionMenuItem(title: NSLocalizedString("Clear History...", comment: "Menu item")) {
             NSApp.activate(ignoringOtherApps: true)
-            guard HistoryAlert.confirmDeletion(count: entries.count) else { return }
+            guard HistoryAlert.confirmDeletion(count: entries.count, includesUnreadable: TranscriptionHistoryService.shared.hasUnreadableFiles) else { return }
             // Only what was counted; a transcription saved meanwhile stays.
             HistoryAlert.reportingDeletionFailure { try TranscriptionHistoryService.shared.delete(entries) }
         })

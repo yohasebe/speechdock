@@ -93,13 +93,16 @@ final class TranscriptionHistoryService {
     /// Changes how many are kept. Lowering it deletes the oldest ones; when the file
     /// cannot be written, nothing changes.
     func setLimit(_ newLimit: Int) throws {
+        if newLimit == 0 { try deleteUnreadableFiles() }
         if entries.count > newLimit { try replaceEntries(with: Array(entries.prefix(newLimit))) }
         limit = newLimit
         defaults.set(newLimit, forKey: Self.limitKey)
     }
 
-    /// Deletes the given transcriptions; when the file cannot be written, nothing changes.
+    /// Deletes the given transcriptions, and the files that could not be read, which may hold
+    /// more; when the file cannot be written, the transcriptions stay.
     func delete(_ deleted: [TranscriptionHistoryEntry]) throws {
+        try deleteUnreadableFiles()
         let ids = Set(deleted.map(\.id))
         try replaceEntries(with: entries.filter { !ids.contains($0.id) })
     }
@@ -156,6 +159,29 @@ final class TranscriptionHistoryService {
         }
     }
 
+    private static let unreadablePrefix = "transcription_history_unreadable_"
+
+    /// Whether deleting the history also deletes files that could not be read.
+    var hasUnreadableFiles: Bool { isFileUnreadable || (try? setAsideFiles().isEmpty) == false }
+
+    private func setAsideFiles() throws -> [URL] {
+        guard let directory = historyFileURL?.deletingLastPathComponent() else { return [] }
+        return try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.isRegularFileKey]).filter {
+            $0.lastPathComponent.hasPrefix(Self.unreadablePrefix) && $0.pathExtension == "json"
+                && (try? $0.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true
+        }
+    }
+
+    private func deleteUnreadableFiles() throws {
+        guard let url = historyFileURL else { return }
+        let manager = FileManager.default
+        if isFileUnreadable {
+            do { try manager.removeItem(at: url) } catch CocoaError.fileNoSuchFile {}
+            isFileUnreadable = false
+        }
+        for file in try setAsideFiles() { try manager.removeItem(at: file) }
+    }
+
     private func replaceEntries(with newEntries: [TranscriptionHistoryEntry]) throws {
         try save(newEntries)
         entries = newEntries
@@ -164,7 +190,7 @@ final class TranscriptionHistoryService {
     private func save(_ entries: [TranscriptionHistoryEntry]) throws {
         guard let url = historyFileURL else { throw CocoaError(.fileNoSuchFile) }
         if isFileUnreadable {
-            let kept = url.deletingLastPathComponent().appendingPathComponent("transcription_history_unreadable_\(UUID().uuidString).json")
+            let kept = url.deletingLastPathComponent().appendingPathComponent("\(Self.unreadablePrefix)\(UUID().uuidString).json")
             do {
                 try FileManager.default.moveItem(at: url, to: kept)
             } catch CocoaError.fileNoSuchFile {

@@ -34,7 +34,7 @@ final class ClipboardService {
         }
 
         // Perform clipboard operations synchronously on main thread
-        let success = await MainActor.run {
+        let changeCount: Int? = await MainActor.run {
             clipboardLock.lock()
             defer { clipboardLock.unlock() }
 
@@ -57,16 +57,16 @@ final class ClipboardService {
 
                 // Verify text is still what we set (no race condition)
                 if pasteboard.string(forType: .string) == text {
-                    return true
+                    return pasteboard.changeCount
                 } else {
                     dprint("ClipboardService: Clipboard content changed unexpectedly (attempt \(attempt))")
 
                 }
             }
-            return false
+            return nil
         }
 
-        guard success else {
+        guard let changeCount else {
             dprint("ClipboardService: Failed to set clipboard after 3 attempts")
 
             return false
@@ -103,7 +103,7 @@ final class ClipboardService {
                 return false
             }
             // Something copied since then must not be pasted in place of the text
-            if NSPasteboard.general.string(forType: .string) != text { copyToClipboard(text) }
+            if NSPasteboard.general.changeCount != changeCount { copyToClipboard(text) }
             simulatePasteWithCGEvent()
             return true
         }

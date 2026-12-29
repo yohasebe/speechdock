@@ -33,7 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reading text aloud or from the screen waits until the floating mic has pasted its text instead of discarding it.
 - The floating mic pastes only into the app it was started from, and leaves the text on the clipboard when another app is in front.
 - The transcription panel pastes only into the app named on its button, and leaves the text on the clipboard when that app is not in front.
-- A history file that cannot be read is set aside instead of being overwritten.
+- A history file that cannot be read is set aside instead of being overwritten, until the history is deleted or turned off.
 - Cancelling a screen text selection brings the speech panel and its text back.
 - A transcription that cannot be written to the history is reported and stays in the panel.
 - AppleScript reports an error when a quick transcription cannot start because another transcription is running.

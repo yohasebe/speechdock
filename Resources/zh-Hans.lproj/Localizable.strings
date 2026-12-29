@@ -481,3 +481,4 @@
 
 /* ===== Paste permission ===== */
 "Allow Pasting into Other Apps..." = "允许粘贴到其他 App...";
+"An earlier history that could not be read is deleted too." = "无法读取的旧历史记录也会一并删除。";

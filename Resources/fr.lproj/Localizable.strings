@@ -481,3 +481,4 @@
 
 /* ===== Paste permission ===== */
 "Allow Pasting into Other Apps..." = "Autoriser le collage dans d’autres apps...";
+"An earlier history that could not be read is deleted too." = "Un ancien historique illisible est aussi supprimé.";
