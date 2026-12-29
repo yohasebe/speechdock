@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Opening Settings no longer switches the audio input from an app or the Mac back to the microphone.
 - A transcription opened from the history over text in the panel can be undone with Command-Z, and cannot be opened while recording.
+- A message says when text could not be copied, and the transcription panel stays open with the text.
 - Hiding the floating mic during a recording in the panel no longer pastes the text into another app.
 - Closing the panel cancels a file transcription, so its result no longer appears in other text.
 - Recording while a translation is shown adds to the original text.

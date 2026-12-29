@@ -11,14 +11,12 @@ final class ClipboardService {
 
     private init() {}
 
-    /// Copy text to clipboard with thread safety
-    func copyToClipboard(_ text: String) {
-        clipboardLock.lock()
-        defer { clipboardLock.unlock() }
-
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
-        pasteboard.setString(text, forType: .string)
+    /// Copies the text, or says that it could not be copied.
+    @MainActor
+    func copyToClipboard(_ text: String) -> Bool {
+        if write(text) != nil { return true }
+        ClipboardNotice.shared.show(.notCopied)
+        return false
     }
 
     /// Puts the text on the clipboard and returns its change count, or nil when other
@@ -102,7 +100,7 @@ final class ClipboardService {
     /// Leaves the text on the clipboard and says that the app to paste into is unknown.
     @MainActor
     func copyWithoutTarget(_ text: String) {
-        copyToClipboard(text)
+        guard copyToClipboard(text) else { return }
         ClipboardNotice.shared.show(.unknownApp)
     }
 

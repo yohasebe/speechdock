@@ -498,4 +498,4 @@
 
 /* ===== Clipboard ===== */
 "Could Not Copy" = "Could Not Copy";
-"Another app keeps changing the clipboard. Please try again." = "Another app keeps changing the clipboard. Please try again.";
+"The text could not be put on the clipboard. Please try again." = "The text could not be put on the clipboard. Please try again.";

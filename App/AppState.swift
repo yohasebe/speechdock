@@ -17,7 +17,6 @@ enum TranscriptionState: Equatable {
     case error(String)
 }
 
-/// Panel window style for STT/TTS panels
 /// When the transcription and speech panels stay in front of other apps.
 enum PanelStyle: String, CaseIterable {
     case whileInUse
@@ -399,7 +398,7 @@ final class AppState {
         }
     }
 
-    /// Panel window style (floating or standard window)
+    /// When the panels stay in front of other apps
     var panelStyle: PanelStyle = .whileInUse {
         didSet {
             guard !isLoadingPreferences else { return }
@@ -714,6 +713,12 @@ final class AppState {
         else if isPanelRecording { stopRecording() }
     }
 
+    /// Whether the recording shortcut brings the open panel back. A panel hidden for the
+    /// subtitles stays hidden, and the shortcut records.
+    var bringsPanelBackFirst: Bool {
+        floatingWindowManager.isCovered && !(subtitleModeEnabled && subtitleHidePanelWhenActive)
+    }
+
     func toggleRecording() {
         if isRecordingActive {
             stopActiveRecording()
@@ -722,7 +727,7 @@ final class AppState {
             // If panel is not showing, show it first (and optionally start recording based on setting)
             if !showFloatingWindow {
                 showSTTPanel()
-            } else if floatingWindowManager.isCovered {
+            } else if bringsPanelBackFirst {
                 // As when it opens: the panel comes back, and records if set to
                 floatingWindowManager.bringToFront()
                 if sttAutoStart { startRecording() }
@@ -1302,6 +1307,9 @@ final class AppState {
             // Don't close the window, let user select a new destination
             return
         }
+
+        // The panel stays open with the text when it cannot be copied
+        guard ClipboardService.shared.copyToClipboard(processedText) else { return }
 
         let target = floatingWindowManager.pasteTarget
 

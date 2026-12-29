@@ -21,7 +21,10 @@ class CopyToClipboardCommand: NSScriptCommand {
                 return
             }
 
-            ClipboardService.shared.copyToClipboard(text)
+            if !ClipboardService.shared.copyToClipboard(text) {
+                self.scriptErrorNumber = -10000
+                self.scriptErrorString = "Could not copy the text to the clipboard."
+            }
             self.resumeExecution(withResult: nil)
         }
 

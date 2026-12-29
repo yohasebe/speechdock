@@ -488,4 +488,4 @@
 
 /* ===== Clipboard ===== */
 "Could Not Copy" = "无法拷贝";
-"Another app keeps changing the clipboard. Please try again." = "其他应用不断更改剪贴板。请重试。";
+"The text could not be put on the clipboard. Please try again." = "无法将文本放入剪贴板。请重试。";

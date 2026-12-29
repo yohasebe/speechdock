@@ -64,7 +64,7 @@ final class ClipboardNotice {
             case .unknownApp:
                 return NSLocalizedString("Not pasted, because the app to paste into is unknown. You can paste the copied text manually.", comment: "Paste guidance without a target app")
             case .notCopied:
-                return NSLocalizedString("Another app keeps changing the clipboard. Please try again.", comment: "Copy failure guidance")
+                return NSLocalizedString("The text could not be put on the clipboard. Please try again.", comment: "Copy failure guidance")
             }
         }
     }

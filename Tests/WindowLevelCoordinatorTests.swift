@@ -76,6 +76,19 @@ final class WindowLevelCoordinatorTests: XCTestCase {
         XCTAssertLessThan(panel.orderedIndex, other.orderedIndex)
     }
 
+    func testShortcutLeavesPanelHiddenForSubtitles() {
+        let state = AppState(startServices: false)
+        let before = (state.subtitleModeEnabled, state.subtitleHidePanelWhenActive)
+        defer { (state.subtitleModeEnabled, state.subtitleHidePanelWhenActive) = before }
+        state.subtitleHidePanelWhenActive = true
+        state.subtitleModeEnabled = false
+        XCTAssertTrue(state.bringsPanelBackFirst)
+        state.subtitleModeEnabled = true
+        XCTAssertFalse(state.bringsPanelBackFirst)
+        state.subtitleHidePanelWhenActive = false
+        XCTAssertTrue(state.bringsPanelBackFirst)
+    }
+
     func testWhenPanelsStayInFront() {
         let state = AppState(startServices: false)
         XCTAssertEqual(state.panelStyle, .whileInUse)

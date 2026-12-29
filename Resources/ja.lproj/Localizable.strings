@@ -498,4 +498,4 @@
 
 /* ===== Clipboard ===== */
 "Could Not Copy" = "コピーできませんでした";
-"Another app keeps changing the clipboard. Please try again." = "ほかのアプリがクリップボードを書き換え続けています。もう一度お試しください。";
+"The text could not be put on the clipboard. Please try again." = "テキストをクリップボードに入れられませんでした。もう一度お試しください。";

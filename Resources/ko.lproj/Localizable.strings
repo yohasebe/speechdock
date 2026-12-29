@@ -488,4 +488,4 @@
 
 /* ===== Clipboard ===== */
 "Could Not Copy" = "복사할 수 없음";
-"Another app keeps changing the clipboard. Please try again." = "다른 앱이 클립보드를 계속 변경하고 있습니다. 다시 시도하십시오.";
+"The text could not be put on the clipboard. Please try again." = "텍스트를 클립보드에 넣을 수 없습니다. 다시 시도하십시오.";

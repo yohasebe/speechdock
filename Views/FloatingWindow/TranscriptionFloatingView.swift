@@ -427,7 +427,7 @@ struct TranscriptionFloatingView: View {
     private func copyTextToClipboard() {
         guard !editedText.isEmpty else { return }
         let processedText = TextReplacementService.shared.applyReplacements(to: editedText)
-        ClipboardService.shared.copyToClipboard(processedText)
+        guard ClipboardService.shared.copyToClipboard(processedText) else { return }
 
         // Show "Copied!" feedback
         withAnimation(.easeInOut(duration: 0.2)) {

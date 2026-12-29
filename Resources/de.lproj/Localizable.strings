@@ -488,4 +488,4 @@
 
 /* ===== Clipboard ===== */
 "Could Not Copy" = "Kopieren nicht möglich";
-"Another app keeps changing the clipboard. Please try again." = "Eine andere App ändert ständig die Zwischenablage. Bitte versuchen Sie es erneut.";
+"The text could not be put on the clipboard. Please try again." = "Der Text konnte nicht in die Zwischenablage kopiert werden. Bitte versuchen Sie es erneut.";
