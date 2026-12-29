@@ -69,6 +69,7 @@ struct TTSFloatingView: View {
             loadOutputDevices()
         }
         .onChange(of: appState.ttsText) { _, newValue in showText(newValue) }
+        .onChange(of: appState.speechTextRevision) { _, _ in showText(appState.ttsText) }
         .onChange(of: textToTranslate, initial: true) { _, newValue in appState.speechPanelText = newValue }
         .onChange(of: appState.translationState) { oldState, newState in
             switch newState {
@@ -283,7 +284,11 @@ struct TTSVoiceMenu: View {
 
     /// The voice's name without the description some providers append after a hyphen.
     private var currentName: String {
-        guard let voice = availableVoices.first(where: { $0.id == appState.selectedTTSVoice }) else {
+        // The list may still be the last provider's, or not loaded yet. The toolbar keeps the width
+        // of what it shows first, so the name is looked up instead of showing the voice's ID.
+        let isCurrent = { (voice: TTSVoice) in voice.id == appState.selectedTTSVoice }
+        guard let voice = availableVoices.first(where: isCurrent)
+                ?? TTSFactory.makeService(for: appState.selectedTTSProvider).availableVoices().first(where: isCurrent) else {
             return appState.selectedTTSVoice.isEmpty ? NSLocalizedString("Auto", comment: "Voice") : appState.selectedTTSVoice
         }
         return voice.name.components(separatedBy: " - ").first ?? voice.name

@@ -357,6 +357,7 @@ struct TranscriptionFloatingView: View {
     private func handleAudioFileDrop(_ providers: [NSItemProvider]) -> Bool {
         // Don't accept drops while recording or transcribing
         guard !isBusy else { return false }
+        let panelID = appState.transcriptionPanelID
 
         for provider in providers {
             // Try to load as file URL
@@ -376,6 +377,7 @@ struct TranscriptionFloatingView: View {
                     // Check the format against the current provider and start
                     // transcription on the main thread
                     Task { @MainActor in
+                        guard appState.showFloatingWindow, appState.transcriptionPanelID == panelID else { return }
                         let sttProvider = appState.selectedRealtimeProvider
                         guard AudioFileSupport.accepts(url, for: sttProvider) else {
                             let formats = AudioFileSupport.formatHint(for: sttProvider)

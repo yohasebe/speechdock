@@ -22,7 +22,7 @@ All commands are sent via `tell application "SpeechDock"`.
 
 ### speak text
 
-Speak the given text using the current TTS provider and voice. Does not open the speech panel.
+Speak the given text using the current TTS provider and voice. Does not open the speech panel or change its text. Returns error 1024 while the floating mic is recording or pasting.
 
 ```applescript
 tell application "SpeechDock"
@@ -179,6 +179,8 @@ end tell
 If not recording, starts recording. If recording, stops and pastes the transcribed text. Returns error 1024 while another recording or transcription is running.
 
 ### Panels, subtitles, and OCR
+
+`show tts panel`, `toggle tts panel` and `start ocr` return error 1024 while the floating mic is recording or pasting.
 
 | Command | Action |
 |---|---|

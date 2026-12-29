@@ -6,10 +6,29 @@ final class STTFinalization: RealtimeSTTDelegate {
     private(set) var text: String
     init(text: String) { self.text = text }
 
-    static func finish(_ service: RealtimeSTTService, initialText: String) async -> String {
+    /// Returns the text received so far when the service does not finish within `limit`.
+    static func finish(_ service: RealtimeSTTService, initialText: String, limit: Duration = .seconds(10)) async -> String {
         let collector = STTFinalization(text: initialText)
         service.delegate = collector
-        await service.finishListening()
+        await withCheckedContinuation { continuation in
+            var isWaiting = true
+            var timeout: Task<Void, Never>?
+            let resume = {
+                guard isWaiting else { return }
+                isWaiting = false
+                timeout?.cancel()
+                continuation.resume()
+            }
+            timeout = Task {
+                guard (try? await Task.sleep(for: limit)) != nil else { return }
+                service.stopListening()
+                resume()
+            }
+            Task {
+                await service.finishListening()
+                resume()
+            }
+        }
         service.delegate = nil
         return collector.text.trimmingCharacters(in: .whitespacesAndNewlines)
     }

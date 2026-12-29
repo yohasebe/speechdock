@@ -118,6 +118,8 @@ final class AppState {
     @ObservationIgnored private var keptSpeechTexts = KeptTexts()
     /// The text last put into the speech panel from outside, to tell it from edited text.
     @ObservationIgnored private var loadedSpeechText = ""
+    /// Counts the texts put in from outside, so that the panel also shows one it has been edited from.
+    private(set) var speechTextRevision = 0
     /// Waits for the text selected in another app.
     @ObservationIgnored private var selectionTask: Task<Void, Never>?
     var selectedTTSProvider: TTSProvider = .macOS {
@@ -901,6 +903,7 @@ final class AppState {
         if !text.isEmpty { keptSpeechTexts.dropFetched() }
         ttsText = text
         loadedSpeechText = text
+        speechTextRevision += 1
     }
 
     /// Ends a running or shown translation, so that new speech is added to the original text.
@@ -1187,6 +1190,8 @@ final class AppState {
     /// Stop recording and immediately insert the text
     func stopRecordingAndInsert(_ text: String) {
         // Stop recording first
+        recordingStartTask?.cancel()
+        recordingStartTask = nil
         isRecording = false
         stopDurationTimer()
         realtimeSTTService?.stopListening()
@@ -1209,7 +1214,11 @@ final class AppState {
         hideWindowAndPaste(text)
     }
 
+    /// Tells one opening of the transcription panel from the next.
+    @ObservationIgnored private(set) var transcriptionPanelID = UUID()
+
     private func showFloatingWindowWithState() {
+        transcriptionPanelID = UUID()
         floatingWindowManager.showFloatingWindow(
             appState: self,
             onConfirm: { [weak self] text in
@@ -1411,7 +1420,7 @@ final class AppState {
         dprint("TTS: showTTSPanelWithText, text length: \(text.count)")
 
         // Shown when the speech panel opens next.
-        guard !isFloatingMicBusy else { return keptSpeechTexts.keep(text) }
+        guard !isFloatingMicBusy else { return keptSpeechTexts.keep(text, isDraft: false) }
 
         // Mutual exclusivity: close STT panel and cancel recording if active
         if showFloatingWindow || isRecordingActive {
@@ -1434,15 +1443,20 @@ final class AppState {
 
     /// Speak the current ttsText (can be called from panel button)
     func speakCurrentText() {
-        guard !ttsText.isEmpty else { return }
-        dprint("TTS: speakCurrentText, text length: \(ttsText.count), provider: \(selectedTTSProvider.rawValue)")
+        speak(ttsText)
+    }
+
+    /// Speaks a text without changing the one in the speech panel.
+    func speak(_ text: String) {
+        guard !text.isEmpty else { return }
+        dprint("TTS: speak, text length: \(text.count), provider: \(selectedTTSProvider.rawValue)")
 
 
         stopTTSPlayback()
         ttsState = .loading
 
         // Apply text replacement rules before speaking
-        let processedText = TextReplacementService.shared.applyReplacements(to: ttsText)
+        let processedText = TextReplacementService.shared.applyReplacements(to: text)
 
         // Start TTS playback
         ttsService = ttsServiceFactory(selectedTTSProvider)
@@ -1458,7 +1472,7 @@ final class AppState {
         ttsService?.audioOutputDeviceUID = selectedAudioOutputDeviceUID
 
         // Store the text being spoken
-        let cacheKey = synthesisKey(for: ttsText)
+        let cacheKey = synthesisKey(for: text)
         let generation = ttsGeneration
         guard let service = ttsService else { return }
 
@@ -1970,14 +1984,15 @@ final class AppState {
         }
 
         // Show STT panel if not already visible
-        if !showFloatingWindow {
+        let isNewPanel = !showFloatingWindow
+        if isNewPanel {
             currentTranscription = ""
             currentSessionTranscription = ""
             showFloatingWindowWithState()
         }
 
         // Start file transcription. The state changes at once, so that nothing else starts meanwhile.
-        let draft = showFloatingWindow && !transcriptionPanelText.isEmpty ? transcriptionPanelText : currentTranscription
+        let draft = isNewPanel ? "" : (transcriptionPanelText.isEmpty ? currentTranscription : transcriptionPanelText)
         transcriptionState = .transcribingFile
         startedByFloatingMic = false
         fileTranscriptionTask = Task { @MainActor in
@@ -2423,6 +2438,8 @@ extension AppState: HotKeyServiceDelegate {
         // not blocked by Thread.sleep. The wait durations and the clipboard
         // save/restore timing are kept identical to the previous implementation.
         Task { @MainActor in
+            // Copying now would mix with the clipboard the floating mic pastes from.
+            guard !self.isFloatingMicBusy else { return NSSound.beep() }
             var copiedText: String? = nil
 
             // An app the user has not allowed is asked about when its selection is read below

@@ -35,8 +35,11 @@ class SpeakTextCommand: NSScriptCommand {
                 }
             }
 
-            appState.ttsText = text
-            appState.speakCurrentText()
+            guard !appState.isFloatingMicBusy else {
+                self.refuseWhileTranscribing()
+                return
+            }
+            appState.speak(text)
             self.resumeExecution(withResult: nil)
         }
 

@@ -6,6 +6,8 @@ struct KeptTexts {
 
     mutating func keep(_ text: String, isDraft: Bool = true) {
         guard !text.isEmpty else { return }
+        // The same text fetched from elsewhere stays the user's own.
+        let isDraft = isDraft || items.contains { $0.text == text && $0.isDraft }
         items.removeAll { $0.text == text || (!isDraft && !$0.isDraft) }
         items.append((text, isDraft))
     }

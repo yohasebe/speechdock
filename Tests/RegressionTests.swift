@@ -44,6 +44,33 @@ final class RegressionTests: XCTestCase {
     }
 
     @MainActor
+    func testSpeakingAnotherTextLeavesThePanel() async {
+        let state = AppState(startServices: false)
+        let service = DelayedTTS()
+        let started = expectation(description: "speech started")
+        service.started = { started.fulfill() }
+        state.ttsServiceFactory = { _ in service }
+        state.ttsText = "Written"
+        state.speechPanelText = "Written"
+        state.speak("From a script")
+        await fulfillment(of: [started], timeout: 1)
+        XCTAssertEqual(state.ttsText, "Written")
+        XCTAssertEqual(state.speechPanelText, "Written")
+        state.stopTTS()
+        service.complete()
+    }
+
+    @MainActor
+    func testFinishingGivesUpOnAServiceThatDoesNotFinish() async {
+        let service = FinishingSTT()
+        service.finishes = false
+        let result = await STTFinalization.finish(service, initialText: "partial", limit: .milliseconds(50))
+        XCTAssertEqual(result, "partial")
+        XCTAssertFalse(service.isListening)
+        XCTAssertNil(service.delegate)
+    }
+
+    @MainActor
     func testFinalizationWaitsForTrailingResultAndDetachesDelegate() async {
         let service = FinishingSTT()
         let result = await STTFinalization.finish(service, initialText: "partial")
@@ -331,10 +358,12 @@ private final class FinishingSTT: RealtimeSTTService {
     var vadMinimumRecordingTime: TimeInterval = 0
     var vadSilenceDuration: TimeInterval = 0
     var finished = false
+    var finishes = true
     var finalText: String? = "final result"
     func startListening() async throws {}
     func stopListening() { isListening = false }
     func finishListening() async {
+        guard finishes else { return try! await Task.sleep(for: .seconds(1)) }
         stopListening()
         await Task.yield()
         if let finalText { delegate?.realtimeSTT(self, didReceiveFinalResult: finalText) }

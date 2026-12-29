@@ -327,7 +327,7 @@ final class FloatingMicButtonManager {
             if !finalText.isEmpty {
                 NotificationCenter.default.post(name: FloatingMicConstants.transcriptionUpdatedNotification,
                     object: finalText)
-                insertFinalText(finalText)
+                await insertFinalText(finalText)
             } else {
                 FloatingMicTextHUD.shared.hideUnlessShowingError()
             }
@@ -374,7 +374,8 @@ final class FloatingMicButtonManager {
         }
     }
 
-    private func insertFinalText(_ text: String) {
+    /// Returns when the text has been pasted or left on the clipboard.
+    private func insertFinalText(_ text: String) async {
         guard !text.isEmpty else { return }
 
         logger.debug("Inserting text via clipboard, length=\(text.count)")
@@ -413,45 +414,26 @@ final class FloatingMicButtonManager {
                 return
             }
 
-            // Delay to allow app activation
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
-                Task {
-                    let pasted = await ClipboardService.shared.copyAndPaste(text)
-
-                    try? await Task.sleep(nanoseconds: 200_000_000) // 0.2 seconds
-                    await MainActor.run {
-                        if pasted {
-                            ClipboardService.shared.restoreClipboardState(savedClipboardState)
-                            logger.debug("Text insertion completed, clipboard restored")
-                        } else {
-                            // Paste failed — keep text on clipboard for manual paste
-                            logger.warning("Paste failed, text preserved on clipboard")
-
-                        }
-                        FloatingMicTextHUD.shared.hideUnlessShowingError()
-                    }
-                }
+            // Allow for the app's activation; text never goes to an app other than the target.
+            for _ in 0..<10 {
+                try? await Task.sleep(for: .milliseconds(150))
+                if NSWorkspace.shared.frontmostApplication?.processIdentifier == targetApp.processIdentifier { break }
             }
-        } else {
-            logger.debug("No target app, pasting to current frontmost app")
-
-            // No target app, just paste to current frontmost
-            Task {
-                let pasted = await ClipboardService.shared.copyAndPaste(text)
-
-                try? await Task.sleep(nanoseconds: 200_000_000) // 0.2 seconds
-                await MainActor.run {
-                    if pasted {
-                        ClipboardService.shared.restoreClipboardState(savedClipboardState)
-                        logger.debug("Text insertion completed, clipboard restored")
-                    } else {
-                        logger.warning("Paste failed, text preserved on clipboard")
-
-                    }
-                    FloatingMicTextHUD.shared.hideUnlessShowingError()
-                }
+            guard NSWorkspace.shared.frontmostApplication?.processIdentifier == targetApp.processIdentifier else {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(text, forType: .string)
+                ClipboardNotice.shared.showCopied()
+                FloatingMicTextHUD.shared.hideUnlessShowingError()
+                return
             }
         }
+
+        let pasted = await ClipboardService.shared.copyAndPaste(text)
+        try? await Task.sleep(for: .milliseconds(200))
+        // A text that was not pasted stays on the clipboard for the user to paste.
+        if pasted { ClipboardService.shared.restoreClipboardState(savedClipboardState) }
+        logger.debug("Text insertion finished, pasted: \(pasted)")
+        FloatingMicTextHUD.shared.hideUnlessShowingError()
     }
 
     private func showTargetAppClosedAlert(appName: String?) {
@@ -495,7 +477,13 @@ final class FloatingMicButtonManager {
                     }
                     return
                 }
-                guard started, appState.transcriptionState == .preparing else { return }
+                guard appState.transcriptionState == .preparing else { return }
+                guard started else {
+                    // The service ended without an error and without listening.
+                    appState.stopRecording()
+                    FloatingMicTextHUD.shared.hide()
+                    return
+                }
                 appState.isRecording = true
                 appState.transcriptionState = .recording
 
@@ -818,8 +806,13 @@ extension FloatingMicButtonManager: RealtimeSTTDelegate {
 
     func realtimeSTT(_ service: RealtimeSTTService, didFailWithError error: Error) {
         guard let appState, appState.realtimeSTTService === service else { return }
-        appState.transcriptionState = .error(error.localizedDescription)
         let frame = buttonWindow?.frame
+        // Before the recording has begun, the start itself is given up.
+        if appState.transcriptionState == .preparing {
+            startTask?.cancel()
+            appState.stopRecording()
+        }
+        appState.transcriptionState = .error(error.localizedDescription)
         stopRecording()
         // Only a finishing in progress ends in this error; none means nothing to finish
         if finishRecordingTask != nil { finishingErrorMessage = error.localizedDescription }

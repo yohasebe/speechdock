@@ -115,6 +115,14 @@ final class HistoryEntryTests: XCTestCase {
         XCTAssertEqual(state.currentTranscription, "Spoken")
     }
 
+    func testOwnTextStaysADraftWhenFetchedAgain() {
+        var kept = KeptTexts()
+        kept.keep("Draft")
+        kept.keep("Draft", isDraft: false)
+        kept.keep("Selection", isDraft: false)
+        XCTAssertEqual((0..<2).map { _ in kept.takeLast().text }, ["Selection", "Draft"])
+    }
+
     func testKeptTexts() {
         var kept = KeptTexts()
         kept.keep("Draft")
