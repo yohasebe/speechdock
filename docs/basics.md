@@ -254,11 +254,34 @@ In the speech panel, matched text is highlighted with an orange underline and to
 | Speak Text on Screen | `Ctrl + Option + Shift + O` |
 | Subtitles | `Ctrl + Option + S` |
 | Record with Floating Mic | `Ctrl + Option + M` |
-| Show Shortcuts | `Ctrl + Option + /` |
+| Command Palette | `Ctrl + Option + /` |
 
 Customize in **Settings** > **Shortcuts**.
 
-Press `Ctrl + Option + /` to show all shortcuts:
+### Command Palette
+
+Press `Ctrl + Option + /` in any app to open the command palette, then press the key of a command. The app you were using stays active, so its selected text and the place to paste into stay as they are.
+
+<figure>
+  <img src="images/command-palette.svg" alt="Command Palette" style="max-width: 480px;">
+  <figcaption>Command Palette</figcaption>
+</figure>
+
+| Key | Command |
+|-----|---------|
+| `R` | Transcription |
+| `M` | Record with Floating Mic |
+| `F` | Transcribe Audio File |
+| `H` | Transcription History: choose one with `1`–`9` or the arrow keys |
+| `T` | Speak Selected Text |
+| `P` | Pause or resume, while speaking |
+| `O` | Speak Text on Screen |
+| `S` | Subtitles on or off |
+| `,` | Settings |
+
+You can also choose with the arrow keys and press `Return`. While recording or speaking, the command that stops it comes first, so `Return` alone stops it. `Esc` closes the palette, or goes back from the history and the shortcut list.
+
+Press `?` in the palette to see all shortcuts:
 
 <figure>
   <img src="images/shortcuts.svg" alt="Keyboard Shortcuts" style="max-width: 720px;">

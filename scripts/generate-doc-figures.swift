@@ -543,13 +543,14 @@ func ttsPanel(_ strings: Strings) -> String {
 
 /// The menu bar menu with nothing running.
 func menuBar(_ strings: Strings) -> String {
-    let view = "App/StatusMenu.swift"
+    let menu = "App/StatusMenu.swift", commands = "App/AppCommand.swift"
     struct Item {
         let icon: String, color: String, title: String
         var keys = ""
         var hasSubmenu = false
     }
     func item(_ icon: String, _ color: String, _ key: String, keys: String = "", hasSubmenu: Bool = false) -> Item {
+        let view = source(menu).contains("\"\(key)\"") ? menu : commands
         guard source(view).contains("\"\(icon)\"") else { fail("\(view) no longer shows the symbol \(icon)") }
         return Item(icon: icon, color: color, title: strings.label(key, in: view), keys: keys, hasSubmenu: hasSubmenu)
     }
@@ -645,7 +646,7 @@ func subtitleOverlay(_ strings: Strings) -> String {
     svg.text(spoken, x: left + 24, centerY: originalY, .sized(originalSize, .regular), color: "#fff", opacity: textOpacity * 0.6)
     let translatedY = originalY + ceil(originalSize * 1.4) / 2 + 8 + ceil(fontSize * 1.3) / 2
     svg.text(translated, x: left + 24, centerY: translatedY, .sized(fontSize, .medium), color: "#fff", opacity: textOpacity)
-    return svg.document(width: canvasWidth, height: canvasHeight, title: strings.label("Subtitles", in: "App/StatusMenu.swift"))
+    return svg.document(width: canvasWidth, height: canvasHeight, title: strings.label("Subtitles", in: "App/AppCommand.swift"))
 }
 
 /// The initial value of a stored property, as in `var subtitleFontSize: Double = 28.0 {`.

@@ -9,7 +9,7 @@ protocol HotKeyServiceDelegate: AnyObject {
     func ttsHotKeyPressed()
     func ocrHotKeyPressed()
     func subtitleHotKeyPressed()
-    func shortcutHUDHotKeyPressed()
+    func commandPaletteHotKeyPressed()
     func quickTranscriptionHotKeyPressed()
 }
 
@@ -20,7 +20,7 @@ final class HotKeyService {
     private var ttsHotKey: RegisteredHotKey?
     private var ocrHotKey: RegisteredHotKey?
     private var subtitleHotKey: RegisteredHotKey?
-    private var shortcutHUDHotKey: RegisteredHotKey?
+    private var commandPaletteHotKey: RegisteredHotKey?
     private var quickTranscriptionHotKey: RegisteredHotKey?
     private var isLoadingShortcuts = false
 
@@ -58,7 +58,7 @@ final class HotKeyService {
         }
     }
 
-    var shortcutHUDKeyCombo: KeyCombo {
+    var commandPaletteKeyCombo: KeyCombo {
         didSet {
             guard !isLoadingShortcuts else { return }
             saveShortcuts()
@@ -80,7 +80,7 @@ final class HotKeyService {
         self.ttsKeyCombo = KeyCombo.ttsDefault
         self.ocrKeyCombo = KeyCombo.ocrDefault
         self.subtitleKeyCombo = KeyCombo.subtitleDefault
-        self.shortcutHUDKeyCombo = KeyCombo.shortcutHUDDefault
+        self.commandPaletteKeyCombo = KeyCombo.commandPaletteDefault
         self.quickTranscriptionKeyCombo = KeyCombo.quickTranscriptionDefault
         loadShortcuts()
     }
@@ -145,16 +145,16 @@ final class HotKeyService {
         }
     }
 
-    func registerShortcutHUDHotKey() {
-        shortcutHUDHotKey = nil
+    func registerCommandPaletteHotKey() {
+        commandPaletteHotKey = nil
 
-        shortcutHUDHotKey = RegisteredHotKey(keyCode: shortcutHUDKeyCombo.key.carbonKeyCode, modifiers: shortcutHUDKeyCombo.modifiers.carbonFlags)
-        registrationErrors["Show Shortcuts"] = shortcutHUDHotKey?.problem
-        logger.info("ShortcutHUD HotKey registered: \(self.shortcutHUDKeyCombo.displayString)")
+        commandPaletteHotKey = RegisteredHotKey(keyCode: commandPaletteKeyCombo.key.carbonKeyCode, modifiers: commandPaletteKeyCombo.modifiers.carbonFlags)
+        registrationErrors["Command Palette"] = commandPaletteHotKey?.problem
+        logger.info("Command palette HotKey registered: \(self.commandPaletteKeyCombo.displayString)")
 
-        shortcutHUDHotKey?.keyDownHandler = { [weak self] in
-            logger.info("ShortcutHUD HotKey pressed!")
-            self?.delegate?.shortcutHUDHotKeyPressed()
+        commandPaletteHotKey?.keyDownHandler = { [weak self] in
+            logger.info("Command palette HotKey pressed!")
+            self?.delegate?.commandPaletteHotKeyPressed()
         }
     }
 
@@ -177,7 +177,7 @@ final class HotKeyService {
         registerTTSHotKey()
         registerOCRHotKey()
         registerSubtitleHotKey()
-        registerShortcutHUDHotKey()
+        registerCommandPaletteHotKey()
         registerQuickTranscriptionHotKey()
     }
 
@@ -186,7 +186,7 @@ final class HotKeyService {
         ttsHotKey = nil
         ocrHotKey = nil
         subtitleHotKey = nil
-        shortcutHUDHotKey = nil
+        commandPaletteHotKey = nil
         quickTranscriptionHotKey = nil
     }
 
@@ -226,11 +226,11 @@ final class HotKeyService {
             subtitleKeyCombo = KeyCombo(key: key, modifiers: NSEvent.ModifierFlags(rawValue: subtitleModifiers))
         }
 
-        // Load ShortcutHUD shortcut
+        // Load command palette shortcut
         if let hudKeyCode = defaults.object(forKey: "shortcutHUDKeyCode") as? UInt32,
            let hudModifiers = defaults.object(forKey: "shortcutHUDModifiers") as? UInt,
            let key = Key(carbonKeyCode: hudKeyCode) {
-            shortcutHUDKeyCombo = KeyCombo(key: key, modifiers: NSEvent.ModifierFlags(rawValue: hudModifiers))
+            commandPaletteKeyCombo = KeyCombo(key: key, modifiers: NSEvent.ModifierFlags(rawValue: hudModifiers))
         }
 
         // Load QuickTranscription shortcut
@@ -260,9 +260,9 @@ final class HotKeyService {
         defaults.set(subtitleKeyCombo.key.carbonKeyCode, forKey: "subtitleKeyCode")
         defaults.set(subtitleKeyCombo.modifiers.rawValue, forKey: "subtitleModifiers")
 
-        // Save ShortcutHUD shortcut
-        defaults.set(shortcutHUDKeyCombo.key.carbonKeyCode, forKey: "shortcutHUDKeyCode")
-        defaults.set(shortcutHUDKeyCombo.modifiers.rawValue, forKey: "shortcutHUDModifiers")
+        // Save command palette shortcut
+        defaults.set(commandPaletteKeyCombo.key.carbonKeyCode, forKey: "shortcutHUDKeyCode")
+        defaults.set(commandPaletteKeyCombo.modifiers.rawValue, forKey: "shortcutHUDModifiers")
 
         // Save QuickTranscription shortcut
         defaults.set(quickTranscriptionKeyCombo.key.carbonKeyCode, forKey: "quickTranscriptionKeyCode")
@@ -304,7 +304,7 @@ struct KeyCombo: Equatable {
     static let ttsDefault = KeyCombo(key: .t, modifiers: [.control, .option])
     static let ocrDefault = KeyCombo(key: .o, modifiers: [.control, .option, .shift])
     static let subtitleDefault = KeyCombo(key: .s, modifiers: [.control, .option])
-    static let shortcutHUDDefault = KeyCombo(key: .slash, modifiers: [.control, .option])
+    static let commandPaletteDefault = KeyCombo(key: .slash, modifiers: [.control, .option])
     static let quickTranscriptionDefault = KeyCombo(key: .m, modifiers: [.control, .option])
 }
 

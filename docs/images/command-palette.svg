@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="488" height="422" viewBox="0 0 488 422" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Hiragino Sans', 'Noto Sans JP', Arial, sans-serif">
+  <title>Command Palette</title>
+  <defs>
+    <filter id="window-shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000" flood-opacity="0.18"/></filter>
+    <filter id="control-shadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#000" flood-opacity="0.12"/></filter>
+  </defs>
+  <rect x="24" y="24" width="440" height="374" rx="13" fill="#ecedf0" stroke="#000" stroke-opacity="0.1" filter="url(#window-shadow)"/>
+  <rect x="32" y="32" width="424" height="36" rx="8" fill="#406996"/>
+  <rect x="40" y="38" width="24" height="24" rx="6" fill="#fff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="47.5" y="54.9" font-size="13" font-weight="600" fill="#1d1d1f">R</text>
+  <rect x="75" y="39.5" width="21" height="21" rx="5.5" fill="#bd574d"/>
+  <g transform="translate(79 43.5) scale(0.8125)" color="#ffffff"><rect x="5.5" y="1" width="5" height="8.5" rx="2.5" fill="currentColor"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></g>
+  <text x="107" y="55.3" font-size="14" font-weight="400" fill="#fff">Transcription</text>
+  <text x="417" y="54.5" font-size="12" font-weight="400" fill="#fff">⌃⌥R</text>
+  <rect x="40" y="74" width="24" height="24" rx="6" fill="#fff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="46" y="90.9" font-size="13" font-weight="600" fill="#1d1d1f">M</text>
+  <rect x="75" y="75.5" width="21" height="21" rx="5.5" fill="#bd574d"/>
+  <g transform="translate(79 79.5) scale(0.8125)" color="#ffffff"><rect x="4" y="1" width="5" height="8.5" rx="2.5" fill="currentColor"/><path d="M2 7.5a4.5 4.5 0 0 0 5.5 4.4M6.5 12v3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/><path d="M12 9v5M9.5 11.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></g>
+  <text x="107" y="91.3" font-size="14" font-weight="400" fill="#1d1d1f">Record with Floating Mic</text>
+  <text x="415" y="90.5" font-size="12" font-weight="400" fill="#7a7a7e">⌃⌥M</text>
+  <rect x="40" y="110" width="24" height="24" rx="6" fill="#fff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="48" y="126.9" font-size="13" font-weight="600" fill="#1d1d1f">F</text>
+  <rect x="75" y="111.5" width="21" height="21" rx="5.5" fill="#bd574d"/>
+  <g transform="translate(79 115.5) scale(0.8125)" color="#ffffff"><path d="M2 6v4M5 3.5v9M8 1.5v13M11 3.5v9M14 6v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></g>
+  <text x="107" y="127.3" font-size="14" font-weight="400" fill="#1d1d1f">Transcribe Audio File...</text>
+  <text x="448" y="126.5" font-size="12" font-weight="400" fill="#7a7a7e"></text>
+  <rect x="40" y="146" width="24" height="24" rx="6" fill="#fff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="47" y="162.9" font-size="13" font-weight="600" fill="#1d1d1f">H</text>
+  <rect x="75" y="147.5" width="21" height="21" rx="5.5" fill="#bd574d"/>
+  <g transform="translate(79 151.5) scale(0.8125)" color="#ffffff"><circle cx="8" cy="8" r="6.3" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M8 4.3V8H5.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+  <text x="107" y="163.3" font-size="14" font-weight="400" fill="#1d1d1f">Transcription History</text>
+  <text x="442" y="162.5" font-size="12" font-weight="400" fill="#7a7a7e">›</text>
+  <path d="M40 182.5H448" stroke="#000" stroke-opacity="0.1"/>
+  <rect x="40" y="195" width="24" height="24" rx="6" fill="#fff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="47.5" y="211.9" font-size="13" font-weight="600" fill="#1d1d1f">T</text>
+  <rect x="75" y="196.5" width="21" height="21" rx="5.5" fill="#406996"/>
+  <g transform="translate(79 200.5) scale(0.8125)" color="#ffffff"><path d="M1.8 6h2.6L8 3v10L4.4 10H1.8z" fill="currentColor"/><path d="M10.5 5.6a3.4 3.4 0 0 1 0 4.8M12.6 3.6a6.2 6.2 0 0 1 0 8.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/></g>
+  <text x="107" y="212.3" font-size="14" font-weight="400" fill="#1d1d1f">Speak Selected Text</text>
+  <text x="418" y="211.5" font-size="12" font-weight="400" fill="#7a7a7e">⌃⌥T</text>
+  <rect x="40" y="231" width="24" height="24" rx="6" fill="#fff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="46.5" y="247.9" font-size="13" font-weight="600" fill="#1d1d1f">O</text>
+  <rect x="75" y="232.5" width="21" height="21" rx="5.5" fill="#406996"/>
+  <g transform="translate(79 236.5) scale(0.8125)" color="#ffffff"><path d="M1.5 5V2.8A1.3 1.3 0 0 1 2.8 1.5H5M11 1.5h2.2a1.3 1.3 0 0 1 1.3 1.3V5M14.5 11v2.2a1.3 1.3 0 0 1-1.3 1.3H11M5 14.5H2.8a1.3 1.3 0 0 1-1.3-1.3V11M4.5 5.5h7M4.5 8h7M4.5 10.5h4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none"/></g>
+  <text x="107" y="248.3" font-size="14" font-weight="400" fill="#1d1d1f">Speak Text on Screen...</text>
+  <text x="404" y="247.5" font-size="12" font-weight="400" fill="#7a7a7e">⌃⌥⇧O</text>
+  <path d="M40 267.5H448" stroke="#000" stroke-opacity="0.1"/>
+  <rect x="40" y="280" width="24" height="24" rx="6" fill="#fff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="47.5" y="296.9" font-size="13" font-weight="600" fill="#1d1d1f">S</text>
+  <rect x="75" y="281.5" width="21" height="21" rx="5.5" fill="#7873a8"/>
+  <g transform="translate(79 285.5) scale(0.8125)" color="#ffffff"><path fill-rule="evenodd" d="M3 1.5h10A1.8 1.8 0 0 1 14.8 3.3v6.9A1.8 1.8 0 0 1 13 12H7.5l-3.2 2.8V12H3A1.8 1.8 0 0 1 1.2 10.2V3.3A1.8 1.8 0 0 1 3 1.5zM4 6v1.2h3.5V6zM8.7 6v1.2H12V6zM4 8.4v1.2h5V8.4z" fill="currentColor"/></g>
+  <text x="107" y="297.3" font-size="14" font-weight="400" fill="#1d1d1f">Subtitles</text>
+  <text x="418" y="296.5" font-size="12" font-weight="400" fill="#7a7a7e">⌃⌥S</text>
+  <rect x="40" y="316" width="24" height="24" rx="6" fill="#fff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="49.5" y="332.9" font-size="13" font-weight="600" fill="#1d1d1f">,</text>
+  <rect x="75" y="317.5" width="21" height="21" rx="5.5" fill="#858a94"/>
+  <g transform="translate(79 321.5) scale(0.8125)" color="#ffffff"><circle cx="8" cy="8" r="4" stroke="currentColor" stroke-width="3.4" fill="none"/><circle cx="8" cy="8" r="6.3" stroke="currentColor" stroke-width="2" stroke-dasharray="2.75 2.2" fill="none"/></g>
+  <text x="107" y="333.3" font-size="14" font-weight="400" fill="#1d1d1f">Settings...</text>
+  <text x="448" y="332.5" font-size="12" font-weight="400" fill="#7a7a7e"></text>
+  <path d="M24 354H464V385a13 13 0 0 1 -13 13H37a13 13 0 0 1 -13 -13z" fill="#000" fill-opacity="0.06"/>
+  <rect x="40" y="365" width="34" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="47" y="380.5" font-size="12" font-weight="500" fill="#1d1d1f">↑↓</text>
+  <text x="80" y="380.5" font-size="12" font-weight="400" fill="#7a7a7e">Select</text>
+  <rect x="132" y="365" width="50" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="139" y="380.5" font-size="12" font-weight="500" fill="#1d1d1f">return</text>
+  <text x="188" y="380.5" font-size="12" font-weight="400" fill="#7a7a7e">Run</text>
+  <rect x="226" y="365" width="35" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="233" y="380.5" font-size="12" font-weight="500" fill="#1d1d1f">esc</text>
+  <text x="267" y="380.5" font-size="12" font-weight="400" fill="#7a7a7e">Close</text>
+  <text x="375" y="380.5" font-size="12" font-weight="400" fill="#7a7a7e">All Shortcuts</text>
+  <rect x="348" y="365" width="21" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="355" y="380.5" font-size="12" font-weight="500" fill="#1d1d1f">?</text>
+</svg>

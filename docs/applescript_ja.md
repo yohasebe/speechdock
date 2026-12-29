@@ -135,7 +135,7 @@ end tell
 
 ### show shortcuts
 
-キーボードショートカットのチートシートパネルを表示します。
+コマンドパレットを開きます。開いているときは閉じます。
 
 ```applescript
 tell application "SpeechDock"
@@ -143,7 +143,7 @@ tell application "SpeechDock"
 end tell
 ```
 
-パネルには利用可能なすべてのキーボードショートカットが表示され、外側をクリックするかEscapeキーを押すと閉じることができます。
+パレットでは、1つのキーで機能を実行できます。外側をクリックするかEscapeキーを押すと閉じます。
 
 ### start quick transcription
 

@@ -101,6 +101,12 @@ final class WindowService {
         return app.bundleIdentifier
     }
 
+    /// The visible windows of all apps, the front one first.
+    func windowIDsFrontToBack() -> [CGWindowID] {
+        let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
+        return windows.compactMap { $0[kCGWindowNumber as String] as? CGWindowID }
+    }
+
     /// Get list of all visible windows (excluding SpeechDock's own windows)
     /// Note: Thumbnails are NOT generated here for performance. Call generateThumbnailAsync separately.
     func getAvailableWindows() -> [WindowInfo] {

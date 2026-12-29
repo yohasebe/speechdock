@@ -89,7 +89,7 @@
         </command>
 
         <!-- UI Commands -->
-        <command name="show shortcuts" code="SDckShSc" description="Display the keyboard shortcuts cheat sheet panel.">
+        <command name="show shortcuts" code="SDckShSc" description="Open the command palette, or close it if it is open.">
             <cocoa class="SpeechDock.ShowShortcutsCommand"/>
         </command>
 

@@ -131,7 +131,7 @@ end tell
 
 ### show shortcuts
 
-Display the keyboard shortcuts cheat sheet panel.
+Open the command palette, or close it if it is open.
 
 ```applescript
 tell application "SpeechDock"
@@ -139,7 +139,7 @@ tell application "SpeechDock"
 end tell
 ```
 
-The panel shows all available keyboard shortcuts and can be dismissed by clicking outside or pressing Escape.
+The palette runs a feature with one key. Clicking outside or pressing Escape closes it.
 
 ### start quick transcription
 

@@ -166,6 +166,13 @@ final class TextSelectionService {
         // Small delay before sending copy command to ensure target app is ready
         try? await Task.sleep(nanoseconds: 50_000_000)  // 50ms
 
+        // Only the app asked about may be copied from
+        if let targetApp, NSWorkspace.shared.frontmostApplication != targetApp {
+            // What the user copied meanwhile stays
+            if pasteboard.changeCount == clearedChangeCount { clipboardService.restoreClipboardState(savedState) }
+            return nil
+        }
+
         // Simulate Cmd+C to copy selection using CGEvent (no System Events permission required)
         copySelectionWithCGEvent()
 

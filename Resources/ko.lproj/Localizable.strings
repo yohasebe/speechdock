@@ -121,7 +121,6 @@
 "Background Opacity" = "배경 불투명도";
 
 /* ===== Settings - Shortcuts ===== */
-"Show Shortcuts" = "단축키 목록";
 "Press shortcut..." = "단축키를 입력하세요...";
 "Reset to default" = "기본값으로 재설정";
 
@@ -164,7 +163,6 @@
 "STT Panel" = "STT 패널";
 "TTS Panel" = "TTS 패널";
 "Common" = "공통";
-"Click to execute" = "클릭하여 실행";
 
 /* ===== AppDelegate - Permission Alert ===== */
 "Accessibility" = "손쉬운 사용";
@@ -492,3 +490,14 @@
 
 /* ===== Shortcuts ===== */
 "Also used by macOS. Choose another combination, or turn it off in System Settings > Keyboard > Keyboard Shortcuts." = "macOS에서도 사용 중입니다. 다른 조합을 선택하거나 시스템 설정 > 키보드 > 키보드 단축키에서 끄십시오.";
+
+/* ===== Command palette ===== */
+"Command Palette" = "명령 팔레트";
+"Speaking" = "읽는 중";
+"Paused" = "일시 정지됨";
+"On" = "켬";
+"Select" = "선택";
+"Run" = "실행";
+"Open" = "열기";
+"Back" = "뒤로";
+"All Shortcuts" = "모든 단축키";

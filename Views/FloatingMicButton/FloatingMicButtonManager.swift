@@ -247,6 +247,8 @@ final class FloatingMicButtonManager {
             return
         }
 
+        appState.cancelSelectionCopy()
+
         // Use the last known frontmost app (tracked by observer)
         targetApp = lastFrontmostApp
 

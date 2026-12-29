@@ -7,7 +7,7 @@ struct ShortcutSettingsView: View {
     @State private var ttsKeyCombo: KeyCombo = .ttsDefault
     @State private var ocrKeyCombo: KeyCombo = .ocrDefault
     @State private var subtitleKeyCombo: KeyCombo = .subtitleDefault
-    @State private var shortcutHUDKeyCombo: KeyCombo = .shortcutHUDDefault
+    @State private var commandPaletteKeyCombo: KeyCombo = .commandPaletteDefault
     @State private var quickTranscriptionKeyCombo: KeyCombo = .quickTranscriptionDefault
     @StateObject private var shortcutManager = ShortcutSettingsManager.shared
 
@@ -44,9 +44,9 @@ struct ShortcutSettingsView: View {
                         appState.hotKeyService?.subtitleKeyCombo = newValue
                     }
 
-                ShortcutRecorderView(title: NSLocalizedString("Show Shortcuts", comment: "Hotkey"), keyCombo: $shortcutHUDKeyCombo)
-                    .onChange(of: shortcutHUDKeyCombo) { _, newValue in
-                        appState.hotKeyService?.shortcutHUDKeyCombo = newValue
+                ShortcutRecorderView(title: NSLocalizedString("Command Palette", comment: "Hotkey"), keyCombo: $commandPaletteKeyCombo)
+                    .onChange(of: commandPaletteKeyCombo) { _, newValue in
+                        appState.hotKeyService?.commandPaletteKeyCombo = newValue
                     }
 
                 ShortcutRecorderView(title: NSLocalizedString("Record with Floating Mic", comment: "Hotkey"), keyCombo: $quickTranscriptionKeyCombo)
@@ -83,13 +83,13 @@ struct ShortcutSettingsView: View {
                     ttsKeyCombo = .ttsDefault
                     ocrKeyCombo = .ocrDefault
                     subtitleKeyCombo = .subtitleDefault
-                    shortcutHUDKeyCombo = .shortcutHUDDefault
+                    commandPaletteKeyCombo = .commandPaletteDefault
                     quickTranscriptionKeyCombo = .quickTranscriptionDefault
                     appState.hotKeyService?.sttKeyCombo = .sttDefault
                     appState.hotKeyService?.ttsKeyCombo = .ttsDefault
                     appState.hotKeyService?.ocrKeyCombo = .ocrDefault
                     appState.hotKeyService?.subtitleKeyCombo = .subtitleDefault
-                    appState.hotKeyService?.shortcutHUDKeyCombo = .shortcutHUDDefault
+                    appState.hotKeyService?.commandPaletteKeyCombo = .commandPaletteDefault
                     appState.hotKeyService?.quickTranscriptionKeyCombo = .quickTranscriptionDefault
                 }
 
@@ -104,7 +104,7 @@ struct ShortcutSettingsView: View {
                 ttsKeyCombo = service.ttsKeyCombo
                 ocrKeyCombo = service.ocrKeyCombo
                 subtitleKeyCombo = service.subtitleKeyCombo
-                shortcutHUDKeyCombo = service.shortcutHUDKeyCombo
+                commandPaletteKeyCombo = service.commandPaletteKeyCombo
                 quickTranscriptionKeyCombo = service.quickTranscriptionKeyCombo
             }
         }

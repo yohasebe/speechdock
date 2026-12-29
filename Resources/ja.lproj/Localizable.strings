@@ -121,7 +121,6 @@
 "Background Opacity" = "背景の不透明度";
 
 /* ===== Settings - Shortcuts ===== */
-"Show Shortcuts" = "ショートカット一覧";
 "Press shortcut..." = "ショートカットを入力...";
 "Reset to default" = "初期設定に戻す";
 
@@ -164,7 +163,6 @@
 "STT Panel" = "STTパネル";
 "TTS Panel" = "TTSパネル";
 "Common" = "共通";
-"Click to execute" = "クリックで実行";
 
 /* ===== AppDelegate - Permission Alert ===== */
 "Accessibility" = "アクセシビリティ";
@@ -502,3 +500,14 @@
 
 /* ===== Shortcuts ===== */
 "Also used by macOS. Choose another combination, or turn it off in System Settings > Keyboard > Keyboard Shortcuts." = "macOS でも使われています。別の組み合わせを選ぶか、システム設定 > キーボード > キーボードショートカットでオフにしてください。";
+
+/* ===== Command palette ===== */
+"Command Palette" = "コマンドパレット";
+"Speaking" = "読み上げ中";
+"Paused" = "一時停止中";
+"On" = "オン";
+"Select" = "選択";
+"Run" = "実行";
+"Open" = "開く";
+"Back" = "戻る";
+"All Shortcuts" = "キー一覧";

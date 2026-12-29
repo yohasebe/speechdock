@@ -121,7 +121,6 @@
 "Background Opacity" = "Hintergrunddeckkraft";
 
 /* ===== Settings - Shortcuts ===== */
-"Show Shortcuts" = "Kurzbefehle anzeigen";
 "Press shortcut..." = "Kurzbefehl drücken ...";
 "Reset to default" = "Auf Standard zurücksetzen";
 
@@ -164,7 +163,6 @@
 "STT Panel" = "STT-Bedienfeld";
 "TTS Panel" = "TTS-Bedienfeld";
 "Common" = "Allgemein";
-"Click to execute" = "Zum Ausführen klicken";
 
 /* ===== AppDelegate - Permission Alert ===== */
 "Accessibility" = "Bedienungshilfen";
@@ -492,3 +490,14 @@
 
 /* ===== Shortcuts ===== */
 "Also used by macOS. Choose another combination, or turn it off in System Settings > Keyboard > Keyboard Shortcuts." = "Wird auch von macOS verwendet. Wählen Sie eine andere Kombination oder deaktivieren Sie sie unter Systemeinstellungen > Tastatur > Tastaturkurzbefehle.";
+
+/* ===== Command palette ===== */
+"Command Palette" = "Befehlspalette";
+"Speaking" = "Wird vorgelesen";
+"Paused" = "Angehalten";
+"On" = "Ein";
+"Select" = "Auswählen";
+"Run" = "Ausführen";
+"Open" = "Öffnen";
+"Back" = "Zurück";
+"All Shortcuts" = "Alle Kurzbefehle";

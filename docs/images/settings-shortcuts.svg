@@ -63,7 +63,7 @@
   <rect x="612" y="263" width="140" height="24" rx="6" fill="#000" fill-opacity="0.08"/>
   <text x="664" y="279.9" font-size="13" font-weight="400" fill="#1d1d1f">⌃⌥M</text>
   <path d="M256 294h496" stroke="#000" stroke-opacity="0.08"/>
-  <text x="256" y="317.9" font-size="13" font-weight="400" fill="#1d1d1f">Show Shortcuts</text>
+  <text x="256" y="317.9" font-size="13" font-weight="400" fill="#1d1d1f">Command Palette</text>
   <rect x="612" y="301" width="140" height="24" rx="6" fill="#000" fill-opacity="0.08"/>
   <text x="668" y="317.9" font-size="13" font-weight="400" fill="#1d1d1f">⌃⌥/</text>
   <text x="256" y="352" font-size="12" font-weight="400" fill="#7a7a7e">Click a shortcut, then press the new keys. Include at least one of ⌘, ⌥, ⌃ and ⇧.</text>

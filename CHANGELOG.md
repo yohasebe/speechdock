@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- A command palette (Control-Option-/) runs the main features from the keyboard with one key each, without leaving the app in use.
+
+### Changed
+- The command palette replaces the shortcut list; press ? in the palette to see all shortcuts.
+- Speaking cannot be started from the menu during a transcription, which it used to discard.
+- The transcription panel pastes into the front window of the app you were using unless you choose another.
+
 ## [0.2.0] - 2026-12-29
 
 ### Added

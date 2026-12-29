@@ -121,7 +121,6 @@
 "Background Opacity" = "Background Opacity";
 
 /* ===== Settings - Shortcuts ===== */
-"Show Shortcuts" = "Show Shortcuts";
 "Press shortcut..." = "Press shortcut...";
 "Reset to default" = "Reset to default";
 
@@ -164,7 +163,6 @@
 "STT Panel" = "STT Panel";
 "TTS Panel" = "TTS Panel";
 "Common" = "Common";
-"Click to execute" = "Click to execute";
 
 /* ===== AppDelegate - Permission Alert ===== */
 "Accessibility" = "Accessibility";
@@ -502,3 +500,14 @@
 
 /* ===== Shortcuts ===== */
 "Also used by macOS. Choose another combination, or turn it off in System Settings > Keyboard > Keyboard Shortcuts." = "Also used by macOS. Choose another combination, or turn it off in System Settings > Keyboard > Keyboard Shortcuts.";
+
+/* ===== Command palette ===== */
+"Command Palette" = "Command Palette";
+"Speaking" = "Speaking";
+"Paused" = "Paused";
+"On" = "On";
+"Select" = "Select";
+"Run" = "Run";
+"Open" = "Open";
+"Back" = "Back";
+"All Shortcuts" = "All Shortcuts";

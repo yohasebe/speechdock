@@ -190,10 +190,19 @@ final class FloatingWindowManager: ObservableObject {
 
         // A destination that has gone is kept, so that pasting says so and asks for
         // another instead of using a window nobody chose.
-        if selectedWindow == nil { selectedWindow = availableWindows.first }
+        if selectedWindow == nil {
+            selectedWindow = Self.defaultDestination(in: availableWindows, of: previousApp?.processIdentifier,
+                                                     frontToBack: WindowService.shared.windowIDsFrontToBack())
+        }
 
         // Start loading thumbnails asynchronously
         loadThumbnailsAsync()
+    }
+
+    /// The window to paste into unless the user chooses one: the front window of the app in use,
+    /// or the front window of all when SpeechDock itself was in use.
+    static func defaultDestination(in windows: [WindowInfo], of app: pid_t?, frontToBack: [CGWindowID]) -> WindowInfo? {
+        frontToBack.lazy.compactMap { id in windows.first { $0.id == id && (app == getpid() || $0.ownerPID == app) } }.first
     }
 
     /// Load thumbnails for all available windows asynchronously

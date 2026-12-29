@@ -37,58 +37,24 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     // MARK: - Items
 
     private func addTranscriptionItems(_ appState: AppState) {
-        let keys = appState.hotKeyService
-        // A recording is stopped from the item that matches where it was started.
-        let isPanelRecording = appState.isPanelRecording
-        let isQuickRecording = appState.isQuickRecording
-        let isBusy = appState.isTranscriptionBusy
-        let stopRecording = NSLocalizedString("Stop Recording", comment: "Menu item")
-
-        add(isPanelRecording ? stopRecording : NSLocalizedString("Transcription", comment: "Menu item"),
-            symbol: isPanelRecording ? "stop.fill" : "mic.fill", tile: Palette.recording,
-            keys: keys?.sttKeyCombo,
-            isEnabled: !isBusy || isPanelRecording) { appState.toggleRecording() }
-        add(isQuickRecording ? stopRecording : NSLocalizedString("Record with Floating Mic", comment: "Menu item"),
-            symbol: isQuickRecording ? "stop.fill" : "mic.badge.plus", tile: Palette.recording,
-            keys: keys?.quickTranscriptionKeyCombo,
-            isEnabled: !isBusy || isQuickRecording) { appState.toggleQuickTranscription() }
+        add(.panelRecording(appState))
+        add(.floatingMicRecording(appState))
     }
 
     private func addSpeechItems(_ appState: AppState) {
-        let keys = appState.hotKeyService
-        switch appState.ttsState {
-        case .speaking, .paused, .loading:
-            add(NSLocalizedString("Stop Speaking", comment: "Menu item"), symbol: "stop.fill", tile: Palette.accent, keys: keys?.ttsKeyCombo) { appState.stopTTS() }
-        case .idle, .error:
-            add(NSLocalizedString("Speak Selected Text", comment: "Menu item"), symbol: "speaker.wave.2.fill", tile: Palette.accent, keys: keys?.ttsKeyCombo,
-                isEnabled: !appState.isFloatingMicBusy) {
-                appState.startTTS(frontmostApp: NSWorkspace.shared.frontmostApplication)
-            }
-        }
-        add(NSLocalizedString("Speak Text on Screen...", comment: "Menu item"),
-            symbol: "text.viewfinder", tile: Palette.accent,
-            keys: keys?.ocrKeyCombo,
-            isEnabled: !appState.isFloatingMicBusy && !appState.ocrCoordinator.isSelecting && !appState.ocrCoordinator.isProcessing) { appState.startOCR() }
+        add(.speech(appState))
+        add(.speakScreen(appState))
     }
 
     private func addDisplayItems(_ appState: AppState) {
-        add(NSLocalizedString("Subtitles", comment: "Menu item"),
-            symbol: "captions.bubble.fill", tile: Palette.violet,
-            keys: appState.hotKeyService?.subtitleKeyCombo,
-            isOn: appState.subtitleModeEnabled) { appState.toggleSubtitleMode() }
+        add(.subtitles(appState))
         add(NSLocalizedString("Show Floating Mic", comment: "Menu item"),
             symbol: "pip", tile: Palette.violet,
             isOn: appState.showFloatingMicButton) { appState.toggleFloatingMicButton() }
     }
 
     private func addFileItems(_ appState: AppState) {
-        let provider = appState.selectedRealtimeProvider
-        let file = add(NSLocalizedString("Transcribe Audio File...", comment: "Menu item"),
-                       symbol: "waveform", tile: Palette.recording,
-                       isEnabled: provider.supportsFileTranscription && !appState.isTranscriptionBusy) {
-            appState.openAudioFileForTranscription()
-        }
-        file.toolTip = provider.fileTranscriptionDescription
+        add(.audioFile(appState)).toolTip = appState.selectedRealtimeProvider.fileTranscriptionDescription
 
         let history = NSMenuItem(title: NSLocalizedString("Transcription History", comment: "Menu item"), action: nil, keyEquivalent: "")
         let entries = TranscriptionHistoryService.shared.allEntries
@@ -133,8 +99,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     }
 
     private func addAppItems() {
-        let settings = add(NSLocalizedString("Settings...", comment: "Menu item"), symbol: "gearshape.fill", tile: Palette.slate) { WindowManager.shared.openSettingsWindow() }
-        settings.keyEquivalent = ","
+        add(.settings()).keyEquivalent = ","
         add(NSLocalizedString("Check for Updates...", comment: "Menu item"), symbol: "arrow.triangle.2.circlepath", tile: Palette.slate,
             isEnabled: SparkleUpdater.shared.canCheckForUpdates) { SparkleUpdater.shared.checkForUpdates() }
         add(NSLocalizedString("SpeechDock Help", comment: "Menu item"), symbol: "questionmark", tile: Palette.slate) { Self.openHelp() }
@@ -143,6 +108,12 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             (NSApp.delegate as? AppDelegate)?.isExplicitQuit = true
             NSApp.terminate(nil)
         }
+    }
+
+    @discardableResult
+    private func add(_ command: AppCommand) -> NSMenuItem {
+        add(command.title, symbol: command.symbol, tile: command.tile, keys: command.keys, isOn: command.isOn,
+            isEnabled: command.isEnabled, action: command.action)
     }
 
     @discardableResult

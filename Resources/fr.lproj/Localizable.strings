@@ -121,7 +121,6 @@
 "Background Opacity" = "Opacité de l’arrière-plan";
 
 /* ===== Settings - Shortcuts ===== */
-"Show Shortcuts" = "Afficher les raccourcis";
 "Press shortcut..." = "Appuyez sur un raccourci...";
 "Reset to default" = "Rétablir les valeurs par défaut";
 
@@ -164,7 +163,6 @@
 "STT Panel" = "Panneau STT";
 "TTS Panel" = "Panneau TTS";
 "Common" = "Commun";
-"Click to execute" = "Cliquez pour exécuter";
 
 /* ===== AppDelegate - Permission Alert ===== */
 "Accessibility" = "Accessibilité";
@@ -492,3 +490,14 @@
 
 /* ===== Shortcuts ===== */
 "Also used by macOS. Choose another combination, or turn it off in System Settings > Keyboard > Keyboard Shortcuts." = "Également utilisé par macOS. Choisissez une autre combinaison ou désactivez-le dans Réglages Système > Clavier > Raccourcis clavier.";
+
+/* ===== Command palette ===== */
+"Command Palette" = "Palette de commandes";
+"Speaking" = "Lecture en cours";
+"Paused" = "En pause";
+"On" = "Activé";
+"Select" = "Sélectionner";
+"Run" = "Exécuter";
+"Open" = "Ouvrir";
+"Back" = "Retour";
+"All Shortcuts" = "Tous les raccourcis";

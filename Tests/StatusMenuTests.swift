@@ -65,7 +65,7 @@ final class StatusMenuTests: XCTestCase {
     func testMenuKeyEquivalents() {
         XCTAssertEqual(KeyCombo(key: .space, modifiers: [.command, .shift]).menuKeyEquivalent, " ")
         XCTAssertEqual(KeyCombo.ttsDefault.menuKeyEquivalent, "t")
-        XCTAssertEqual(KeyCombo.shortcutHUDDefault.menuKeyEquivalent, "/")
+        XCTAssertEqual(KeyCombo.commandPaletteDefault.menuKeyEquivalent, "/")
         XCTAssertEqual(KeyCombo(key: .f5, modifiers: []).menuKeyEquivalent?.unicodeScalars.first?.value, UInt32(NSF5FunctionKey))
         XCTAssertNil(KeyCombo(key: .volumeUp, modifiers: []).menuKeyEquivalent)
     }

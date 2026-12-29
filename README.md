@@ -118,6 +118,7 @@ The button can be dragged anywhere on screen, and its position is saved.
 
 ### Additional Features
 
+- Command palette (`Ctrl + Option + /`) that runs every main feature with one key
 - Global keyboard shortcuts for STT and TTS
 - Customizable panel shortcuts with modifier key support
 - Panel windows for real-time transcription with paste target selection
@@ -211,7 +212,7 @@ SpeechDock stays in the Dock while a transcription or speech panel, Settings, or
 | Speak Text on Screen | `Ctrl + Option + Shift + O` |
 | Subtitles | `Ctrl + Option + S` |
 | Record with Floating Mic | `Ctrl + Option + M` |
-| Show Shortcuts | `Ctrl + Option + /` |
+| Command Palette | `Ctrl + Option + /` |
 
 Shortcuts can be customized in **Settings** > **Shortcuts**.
 

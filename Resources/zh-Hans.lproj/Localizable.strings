@@ -121,7 +121,6 @@
 "Background Opacity" = "背景不透明度";
 
 /* ===== Settings - Shortcuts ===== */
-"Show Shortcuts" = "显示快捷键";
 "Press shortcut..." = "按下快捷键...";
 "Reset to default" = "恢复默认";
 
@@ -164,7 +163,6 @@
 "STT Panel" = "STT 面板";
 "TTS Panel" = "TTS 面板";
 "Common" = "通用";
-"Click to execute" = "点击执行";
 
 /* ===== AppDelegate - Permission Alert ===== */
 "Accessibility" = "辅助功能";
@@ -492,3 +490,14 @@
 
 /* ===== Shortcuts ===== */
 "Also used by macOS. Choose another combination, or turn it off in System Settings > Keyboard > Keyboard Shortcuts." = "macOS 也在使用。请选择其他组合，或在“系统设置”>“键盘”>“键盘快捷键”中将其关闭。";
+
+/* ===== Command palette ===== */
+"Command Palette" = "命令面板";
+"Speaking" = "正在朗读";
+"Paused" = "已暂停";
+"On" = "开";
+"Select" = "选择";
+"Run" = "运行";
+"Open" = "打开";
+"Back" = "返回";
+"All Shortcuts" = "所有快捷键";

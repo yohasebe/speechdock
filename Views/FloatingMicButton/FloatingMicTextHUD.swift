@@ -5,7 +5,7 @@ import os.log
 private let logger = Logger(subsystem: "com.speechdock", category: "FloatingMicHUD")
 
 /// A small HUD panel that shows transcription text in real-time
-/// Draggable and semi-transparent like ShortcutHUD
+/// Draggable and semi-transparent like the command palette
 @MainActor
 final class FloatingMicTextHUD {
     static let shared = FloatingMicTextHUD()

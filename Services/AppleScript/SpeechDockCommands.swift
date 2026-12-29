@@ -273,11 +273,7 @@ class ShowShortcutsCommand: NSScriptCommand {
                 return
             }
 
-            // Ensure app is activated when called from AppleScript
-            NSApp.activate(ignoringOtherApps: true)
-            // Small delay to ensure activation completes
-            try? await Task.sleep(nanoseconds: 50_000_000)  // 50ms
-            AppState.shared.toggleShortcutHUD()
+            AppState.shared.toggleCommandPalette()
             self.resumeExecution(withResult: nil)
         }
         return nil

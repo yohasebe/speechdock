@@ -124,6 +124,7 @@ final class AppState {
     private(set) var speechTextRevision = 0
     /// Waits for the text selected in another app.
     @ObservationIgnored private var selectionTask: Task<Void, Never>?
+    @ObservationIgnored private var selectionCopyTask: Task<Void, Never>?
     var selectedTTSProvider: TTSProvider = .macOS {
         didSet {
             guard !isLoadingPreferences else { return }
@@ -698,12 +699,15 @@ final class AppState {
         }
     }
 
+    /// Whether something is being spoken, is paused, or is about to be spoken.
+    var isSpeechActive: Bool { ttsState == .loading || ttsState == .speaking || ttsState == .paused }
+
     /// Whether the open panel stays in front of other apps right now.
     var panelStaysInFront: Bool {
         switch panelStyle {
         case .always: return true
         case .never: return false
-        case .whileInUse: return isTranscriptionBusy || ttsState == .loading || ttsState == .speaking || ttsState == .paused
+        case .whileInUse: return isTranscriptionBusy || isSpeechActive
         }
     }
 
@@ -806,20 +810,8 @@ final class AppState {
         manager.toggleRecording()
     }
 
-    /// Toggle shortcut HUD panel
-    func toggleShortcutHUD() {
-        let actions: [String: () -> Void] = [
-            "toggleSTT": { [weak self] in self?.toggleRecording() },
-            "toggleTTS": { [weak self] in self?.toggleTTS() },
-            "ocr": { [weak self] in self?.startOCR() },
-            "subtitle": { [weak self] in self?.toggleSubtitleMode() },
-            "quickTranscription": { [weak self] in self?.toggleQuickTranscription() },
-        ]
-        ShortcutHUDManager.shared.toggle(
-            hotKeyService: hotKeyService,
-            shortcutManager: ShortcutSettingsManager.shared,
-            globalActions: actions
-        )
+    func toggleCommandPalette() {
+        CommandPaletteManager.shared.toggle(appState: self)
     }
 
     /// Update subtitle overlay visibility based on current state
@@ -849,7 +841,7 @@ final class AppState {
         }
 
         // Mutual exclusivity: close TTS panel and stop TTS if active
-        if showTTSWindow || ttsState == .speaking || ttsState == .paused || ttsState == .loading {
+        if showTTSWindow || isSpeechActive {
             leaveSpeechPanel()
         }
 
@@ -878,7 +870,7 @@ final class AppState {
     /// Closes whichever panel is open for the floating mic and keeps its text.
     func leavePanels() {
         if showFloatingWindow { leaveTranscriptionPanel() }
-        if showTTSWindow || ttsState == .speaking || ttsState == .paused || ttsState == .loading { leaveSpeechPanel() }
+        if showTTSWindow || isSpeechActive { leaveSpeechPanel() }
     }
 
     /// Closes the transcription panel for another feature. Text that the history does not
@@ -971,11 +963,12 @@ final class AppState {
     /// Start recording (can be called from panel button or auto-start)
     func startRecording() {
         guard !isTranscriptionBusy else { return }
+        cancelSelectionCopy()
         let feature: PermissionFeature = selectedAudioInputSourceType == .microphone ? .microphoneRecording : .systemAudioRecording
         guard PermissionService.shared.ensureAccess(for: feature) else { return }
 
         // Mutual exclusivity: close TTS panel and stop TTS if active
-        if showTTSWindow || ttsState == .speaking || ttsState == .paused || ttsState == .loading {
+        if showTTSWindow || isSpeechActive {
             leaveSpeechPanel()
         }
 
@@ -1352,14 +1345,6 @@ final class AppState {
     }
 
     // MARK: - TTS Methods
-
-    func toggleTTS(frontmostApp: NSRunningApplication? = nil, precopiedText: String? = nil) {
-        if ttsState == .speaking || ttsState == .paused || ttsState == .loading {
-            stopTTS()
-        } else {
-            startTTS(frontmostApp: frontmostApp, precopiedText: precopiedText)
-        }
-    }
 
     func startTTS(frontmostApp: NSRunningApplication? = nil, precopiedText: String? = nil) {
         dprint("TTS: startTTS called, frontmostApp: \(frontmostApp?.localizedName ?? "nil"), precopiedText: \(precopiedText != nil)")
@@ -1767,7 +1752,7 @@ final class AppState {
         if showFloatingWindow || isRecordingActive {
             leaveTranscriptionPanel()
         }
-        if showTTSWindow || ttsState == .speaking || ttsState == .paused || ttsState == .loading {
+        if showTTSWindow || isSpeechActive {
             leaveSpeechPanel()
         }
 
@@ -2008,6 +1993,7 @@ final class AppState {
         }
 
         guard !isTranscriptionBusy else { return }
+        cancelSelectionCopy()
         returnToOriginalText()
 
         // Cancel any existing file transcription task (defensive)
@@ -2015,7 +2001,7 @@ final class AppState {
         fileTranscriptionTask = nil
 
         // Mutual exclusivity: close TTS panel if active
-        if showTTSWindow || ttsState == .speaking || ttsState == .paused || ttsState == .loading {
+        if showTTSWindow || isSpeechActive {
             leaveSpeechPanel()
         }
 
@@ -2457,6 +2443,7 @@ final class AppState {
 extension AppState: HotKeyServiceDelegate {
     nonisolated func hotKeyPressed() {
         Task { @MainActor in
+            CommandPaletteManager.shared.close()
             self.toggleRecording()
         }
     }
@@ -2465,56 +2452,49 @@ extension AppState: HotKeyServiceDelegate {
         // Capture frontmost app IMMEDIATELY before any async scheduling
         let frontmostApp = NSWorkspace.shared.frontmostApplication
 
-        // Skip if SpeechDock itself is frontmost (no text to copy from ourselves)
-        let isSpeechDockFrontmost = frontmostApp?.bundleIdentifier == Bundle.main.bundleIdentifier
-        dprint("TTS HotKey: Captured frontmost app: \(frontmostApp?.localizedName ?? "none") (bundle: \(frontmostApp?.bundleIdentifier ?? "none")), isSpeechDock: \(isSpeechDockFrontmost)")
-
-
-        // Run the copy sequence as an async task so the hotkey callback thread is
-        // not blocked by Thread.sleep. The wait durations and the clipboard
-        // save/restore timing are kept identical to the previous implementation.
         Task { @MainActor in
-            // Copying now would mix with the clipboard the floating mic pastes from.
-            guard !self.isFloatingMicBusy else { return NSSound.beep() }
-            var copiedText: String? = nil
-
-            // An app the user has not allowed is asked about when its selection is read below
-            if !isSpeechDockFrontmost, let targetApp = frontmostApp, AppControlAccess.allows(targetApp) {
-                // Save original clipboard content before overwriting
-                let savedClipboardState = ClipboardService.shared.saveClipboardState()
-
-                // Ensure target app is activated and has keyboard focus
-                targetApp.activate()
-                try? await Task.sleep(nanoseconds: 50_000_000)  // 50ms for activation
-
-                // Send Cmd+C while target app is frontmost
-                let clipboardChangeCount = NSPasteboard.general.changeCount
-                self.sendCopyCommand()
-
-                // Wait for copy to complete
-                try? await Task.sleep(nanoseconds: 150_000_000)  // 150ms for clipboard
-
-                // Check if clipboard was updated
-                let newChangeCount = NSPasteboard.general.changeCount
-                if newChangeCount != clipboardChangeCount {
-                    // Read the best available text representation, preferring HTML/RTF
-                    // so that paragraph breaks are preserved (plain text collapses them)
-                    copiedText = TextSelectionService.shared.readBestTextFromPasteboard()
-                }
-                dprint("TTS HotKey: Clipboard changed: \(newChangeCount != clipboardChangeCount), text length: \(copiedText?.count ?? 0)")
-
-
-                // Restore original clipboard content after capturing text
-                if copiedText != nil {
-                    ClipboardService.shared.restoreClipboardState(savedClipboardState)
-                    dprint("TTS HotKey: Restored original clipboard content")
-
-                }
-            }
-
-            self.toggleTTS(frontmostApp: frontmostApp, precopiedText: copiedText)
+            CommandPaletteManager.shared.close()
+            self.speakSelection(from: frontmostApp)
         }
     }
+
+    /// Speaks the text selected in an app, or stops while something is spoken.
+    /// The text is copied before the speech panel opens and takes the focus.
+    @MainActor func speakSelection(from app: NSRunningApplication?) {
+        selectionCopyTask?.cancel()
+        guard !isSpeechActive else { return stopTTS() }
+        // Copying now would mix with the clipboard the floating mic pastes from.
+        guard !isFloatingMicBusy else { return NSSound.beep() }
+        // An app the user has not allowed is asked about when its selection is read after the panel opens
+        guard let app, app.processIdentifier != getpid(), AppControlAccess.allows(app) else { return startTTS(frontmostApp: app) }
+
+        let wasTranscribing = isTranscriptionBusy
+        selectionCopyTask = Task {
+            let clipboard = ClipboardService.shared.saveClipboardState()
+            app.activate()
+            try? await Task.sleep(for: .milliseconds(50))
+            // Another app may have come to the front; its text is not what the user meant
+            guard !Task.isCancelled else { return }
+            guard NSWorkspace.shared.frontmostApplication == app else { return NSSound.beep() }
+
+            let changeCount = NSPasteboard.general.changeCount
+            sendCopyCommand()
+            try? await Task.sleep(for: .milliseconds(150))
+            // A copy made in another app is the user's own: neither spoken nor replaced
+            guard NSWorkspace.shared.frontmostApplication == app else { return NSSound.beep() }
+            var text: String?
+            if NSPasteboard.general.changeCount != changeCount {
+                text = TextSelectionService.shared.readBestTextFromPasteboard()
+                if text != nil { ClipboardService.shared.restoreClipboardState(clipboard) }
+            }
+            // What the user started meanwhile goes on
+            guard !Task.isCancelled, !isSpeechActive, !ocrCoordinator.isSelecting, wasTranscribing || !isTranscriptionBusy else { return }
+            startTTS(frontmostApp: app, precopiedText: text)
+        }
+    }
+
+    /// Gives up a selection still being copied, for a transcription that starts now.
+    @MainActor func cancelSelectionCopy() { selectionCopyTask?.cancel() }
 
     /// Send Cmd+C via CGEvent (called synchronously from hotkey handler)
     private nonisolated func sendCopyCommand() {
@@ -2537,24 +2517,27 @@ extension AppState: HotKeyServiceDelegate {
 
     nonisolated func ocrHotKeyPressed() {
         Task { @MainActor in
+            CommandPaletteManager.shared.close()
             self.startOCR()
         }
     }
 
     nonisolated func subtitleHotKeyPressed() {
         Task { @MainActor in
+            CommandPaletteManager.shared.close()
             self.toggleSubtitleMode()
         }
     }
 
-    nonisolated func shortcutHUDHotKeyPressed() {
+    nonisolated func commandPaletteHotKeyPressed() {
         Task { @MainActor in
-            self.toggleShortcutHUD()
+            self.toggleCommandPalette()
         }
     }
 
     nonisolated func quickTranscriptionHotKeyPressed() {
         Task { @MainActor in
+            CommandPaletteManager.shared.close()
             self.toggleQuickTranscription()
         }
     }

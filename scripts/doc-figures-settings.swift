@@ -371,7 +371,7 @@ func settingsSubtitle(_ strings: Strings) -> String {
 /// The shortcuts that work in any app, as Settings and the shortcut list name them.
 func globalShortcuts(_ strings: Strings, in view: String) -> [PanelShortcut] {
     [("Transcription", "sttDefault"), ("Speak Selected Text", "ttsDefault"), ("Speak Text on Screen", "ocrDefault"),
-     ("Subtitles", "subtitleDefault"), ("Record with Floating Mic", "quickTranscriptionDefault"), ("Show Shortcuts", "shortcutHUDDefault")]
+     ("Subtitles", "subtitleDefault"), ("Record with Floating Mic", "quickTranscriptionDefault"), ("Command Palette", "commandPaletteDefault")]
         .map { PanelShortcut(name: strings.label($0.0, in: view), shortcut: defaultShortcut($0.1)) }
 }
 

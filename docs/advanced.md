@@ -223,7 +223,7 @@ Stopping subtitles keeps the overlay and its text visible. Use Close to remove i
 
 ### Spaces and full screen
 
-Subtitles, the floating mic, its HUD, the shortcut panel, and the menu open on the current Space and can accompany another app in full screen. They do not appear on every Space. Open or invoke a tool again to bring it to the active Space. Editable STT/speech panels activate SpeechDock and show its Dock icon; opening them from another app’s full screen moves to a normal desktop Space. Settings follows normal macOS window behavior. OCR captures the selected display region using ScreenCaptureKit.
+Subtitles, the floating mic, its HUD, the command palette, and the menu open on the current Space and can accompany another app in full screen. They do not appear on every Space. Open or invoke a tool again to bring it to the active Space. Editable STT/speech panels activate SpeechDock and show its Dock icon; opening them from another app’s full screen moves to a normal desktop Space. Settings follows normal macOS window behavior. OCR captures the selected display region using ScreenCaptureKit.
 
 ---
 

@@ -7,6 +7,7 @@ let toolFigures: [Figure] = [
     ("translation-controls", translationControls),
     ("select-paste-target", selectPasteTarget),
     ("ocr-selection", ocrSelection),
+    ("command-palette", commandPalette),
     ("shortcuts", shortcutsOverlay),
     ("file-transcription", fileTranscription),
 ]
@@ -140,7 +141,7 @@ func quickTranscription(_ strings: Strings) -> String {
     svg.add(##"<circle cx="\##(f(cx))" cy="\##(f(cy))" r="\##(f(inner))" fill="\##(Color.recording)"/>"##)
     svg.icon("stop.fill", x: cx - 9, centerY: cy, size: 18, color: Color.white)
 
-    return svg.document(width: canvasWidth, height: canvasHeight, title: strings.label("Record with Floating Mic", in: "App/StatusMenu.swift"))
+    return svg.document(width: canvasWidth, height: canvasHeight, title: strings.label("Record with Floating Mic", in: "App/AppCommand.swift"))
 }
 
 /// The speech panel showing a translation, with the button to go back.
@@ -238,12 +239,76 @@ func ocrSelection(_ strings: Strings) -> String {
     svg.rect(labelX, labelY, labelWidth, labelHeight, radius: 0, fill: "#000", opacity: 0.7)
     monospacedText(svg, label, x: labelX + space, centerY: labelY + labelHeight / 2, size: 12, weight: 500, color: "#fff")
 
-    return svg.document(width: canvasWidth, height: canvasHeight, title: strings.label("Speak Text on Screen", in: "Views/ShortcutHUD/ShortcutHUDView.swift"))
+    return svg.document(width: canvasWidth, height: canvasHeight, title: strings.label("Speak Text on Screen", in: "Views/CommandPalette/ShortcutListView.swift"))
+}
+
+let paletteView = "Views/CommandPalette/CommandPaletteView.swift"
+
+/// The strip of keys at the bottom of the command palette.
+func paletteFooter(_ svg: SVG, x: CGFloat, y: CGFloat, width stripWidth: CGFloat, hints: [(keys: String, text: String)], trailing: (keys: String, text: String)? = nil) {
+    let bottom = y + 44, right = x + stripWidth
+    svg.add(##"<path d="M\##(f(x)) \##(f(y))H\##(f(right))V\##(f(bottom - 13))a13 13 0 0 1 -13 13H\##(f(x + 13))a13 13 0 0 1 -13 -13z" fill="#000" fill-opacity="0.06"/>"##)
+    var hintX = x + 16
+    for hint in hints {
+        hintX += keyCap(svg, hint.keys, x: hintX, centerY: y + 22) + 6
+        svg.text(hint.text, x: hintX, centerY: y + 22, .callout, color: Color.secondary)
+        hintX += width(hint.text, .callout) + 16
+    }
+    if let trailing {
+        svg.text(trailing.text, x: right - 16, centerY: y + 22, .callout, color: Color.secondary, anchorEnd: true)
+        keyCap(svg, trailing.keys, right: right - 16 - width(trailing.text, .callout) - 6, centerY: y + 22)
+    }
+}
+
+/// The command palette as it opens, with the default shortcuts.
+func commandPalette(_ strings: Strings) -> String {
+    let commands = "App/AppCommand.swift", logic = "Views/CommandPalette/CommandPalette.swift"
+    struct Item { let key: String, icon: String, color: String, title: String, detail: String }
+    func item(_ key: String, _ icon: String, _ color: String, _ title: String, _ detail: String = "") -> Item {
+        guard source(logic).contains("key: \"\(key)\"") else { fail("\(logic) no longer uses the key \(key)") }
+        guard source(commands).contains("\"\(icon)\"") else { fail("\(commands) no longer shows the symbol \(icon)") }
+        return Item(key: key, icon: icon, color: color, title: strings.label(title, in: commands), detail: detail)
+    }
+    let sections: [[Item]] = [
+        [item("R", "mic.fill", Color.recording, "Transcription", defaultShortcut("sttDefault")),
+         item("M", "mic.badge.plus", Color.recording, "Record with Floating Mic", defaultShortcut("quickTranscriptionDefault")),
+         item("F", "waveform", Color.recording, "Transcribe Audio File..."),
+         item("H", "clock", Color.recording, "Transcription History", "›")],
+        [item("T", "speaker.wave.2.fill", Color.accent, "Speak Selected Text", defaultShortcut("ttsDefault")),
+         item("O", "text.viewfinder", Color.accent, "Speak Text on Screen...", defaultShortcut("ocrDefault"))],
+        [item("S", "captions.bubble.fill", Color.violet, "Subtitles", defaultShortcut("subtitleDefault")),
+         item(",", "gearshape.fill", Color.slate, "Settings...")],
+    ]
+    let rowHeight: CGFloat = 36, separator: CGFloat = 13, paletteWidth: CGFloat = 440
+    let footerTop = 8 + CGFloat(sections.joined().count) * rowHeight + CGFloat(sections.count - 1) * separator + 8
+    let svg = SVG()
+    svg.rect(margin, margin, paletteWidth, footerTop + 44, radius: 13, fill: Color.window, stroke: "#000", strokeOpacity: 0.1, filter: "window-shadow")
+    var y = margin + 8
+    for (index, items) in sections.enumerated() {
+        if index > 0 {
+            svg.add(##"<path d="M\##(f(margin + 16)) \##(f(y + separator / 2))H\##(f(margin + paletteWidth - 16))" stroke="#000" stroke-opacity="0.1"/>"##)
+            y += separator
+        }
+        for (row, item) in items.enumerated() {
+            let isSelected = index == 0 && row == 0, centerY = y + rowHeight / 2, left = margin + 16
+            if isSelected { svg.rect(margin + 8, y, paletteWidth - 16, rowHeight, radius: 8, fill: Color.accent) }
+            svg.rect(left, centerY - 12, 24, 24, radius: 6, fill: "#fff", stroke: "#000", strokeOpacity: 0.16)
+            svg.text(item.key, x: left + 12 - width(item.key, .sized(13, .semibold)) / 2, centerY: centerY, .sized(13, .semibold), color: Color.label)
+            symbolTile(svg, item.icon, color: item.color, x: left + 35, centerY: centerY)
+            svg.text(item.title, x: left + 67, centerY: centerY, .sized(14, .regular), color: isSelected ? "#fff" : Color.label)
+            svg.text(item.detail, x: margin + paletteWidth - 16, centerY: centerY, .callout, color: isSelected ? "#fff" : Color.secondary, anchorEnd: true)
+            y += rowHeight
+        }
+    }
+    func hint(_ keys: String, _ text: String) -> (keys: String, text: String) { (strings.name(keys, in: paletteView), strings.label(text, in: paletteView)) }
+    paletteFooter(svg, x: margin, y: margin + footerTop, width: paletteWidth,
+                  hints: [hint("↑↓", "Select"), hint("return", "Run"), hint("esc", "Close")], trailing: hint("?", "All Shortcuts"))
+    return svg.document(width: paletteWidth + margin * 2, height: footerTop + 44 + margin * 2, title: strings.label("Command Palette", in: "Views/CommandPalette/CommandPaletteManager.swift"))
 }
 
 /// The keyboard shortcut list, with the default shortcuts.
 func shortcutsOverlay(_ strings: Strings) -> String {
-    let view = "Views/ShortcutHUD/ShortcutHUDView.swift"
+    let view = "Views/CommandPalette/ShortcutListView.swift"
     typealias Section = (title: String, items: [PanelShortcut])
     let columns: [[Section]] = [
         [(strings.label("In Any App", in: view), globalShortcuts(strings, in: view)),
@@ -261,7 +326,8 @@ func shortcutsOverlay(_ strings: Strings) -> String {
     }
     let columnsHeight = columns.map(columnHeight).max() ?? 0
     let listWidth = 24 + columnWidths.reduce(0, +) + 32 + 24
-    let listHeight = 24 + titleStyle.lineHeight + 20 + columnsHeight + 20 + 22 + 24
+    let footerTop = 24 + titleStyle.lineHeight + 20 + columnsHeight + 24 + 8
+    let listHeight = footerTop + 44
 
     let svg = SVG()
     let left = margin, top = margin
@@ -286,11 +352,7 @@ func shortcutsOverlay(_ strings: Strings) -> String {
         columnX += columnWidths[index] + 32
     }
 
-    let close = strings.label("Close", in: view)
-    let footerY = top + listHeight - 24 - 11
-    let footerX = left + (listWidth - keyCapWidth("esc") - 7 - width(close, .callout)) / 2
-    let escape = keyCap(svg, strings.name("esc", in: view), x: footerX, centerY: footerY)
-    svg.text(close, x: footerX + escape + 7, centerY: footerY, .callout, color: Color.secondary)
+    paletteFooter(svg, x: left, y: top + footerTop, width: listWidth, hints: [("esc", strings.label("Back", in: paletteView))])
     return svg.document(width: listWidth + margin * 2, height: listHeight + margin * 2, title: title)
 }
 
