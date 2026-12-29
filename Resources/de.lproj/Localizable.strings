@@ -478,3 +478,6 @@
 /* ===== Paste notice ===== */
 "Not pasted, because the app to paste into is not in front. You can paste the copied text manually." = "Nicht eingefügt, da die Ziel-App nicht im Vordergrund ist. Sie können den kopierten Text manuell einfügen.";
 "Not pasted, because the app to paste into is unknown. You can paste the copied text manually." = "Nicht eingefügt, da die Ziel-App unbekannt ist. Sie können den kopierten Text manuell einfügen.";
+
+/* ===== Paste permission ===== */
+"Allow Pasting into Other Apps..." = "Einfügen in andere Apps erlauben ...";

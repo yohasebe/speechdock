@@ -4,6 +4,7 @@ struct TranscriptionFloatingView: View {
     @Bindable var appState: AppState
     let onConfirm: (String) -> Void
     let onCancel: () -> Void
+    var permissions = PermissionService.shared
 
     @State private var editedText: String = ""
     @State private var forceTextUpdate: Bool = false  // Force text view update (for external text changes)
@@ -25,6 +26,9 @@ struct TranscriptionFloatingView: View {
     private var isBusy: Bool {
         isRecording || isTranscribingFile
     }
+
+    /// Pasting is offered only to users who allowed it; the others copy the text.
+    private var offersPaste: Bool { permissions.accessibilityGranted }
 
     private var isEditable: Bool {
         !isBusy && !appState.translationState.isTranslating && !appState.translationState.isTranslated
@@ -82,6 +86,7 @@ struct TranscriptionFloatingView: View {
                     .disabled(editedText.isEmpty || isBusy)
                 Button("", action: showPreview)
                     .applyCustomShortcut(shortcuts.shortcut(for: .sttTargetSelect))
+                    .disabled(!offersPaste)
             }
             .opacity(0)
             .allowsHitTesting(false)
@@ -172,6 +177,11 @@ struct TranscriptionFloatingView: View {
         .onAppear {
             editedText = appState.currentTranscription
             baseText = editedText.trimmingCharacters(in: .whitespaces)
+            permissions.refreshAllPermissions()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            // The user may come back from System Settings
+            permissions.refreshAllPermissions()
         }
         .onReceive(NotificationCenter.default.publisher(for: .audioFileDropped)) { notification in
             // Handle audio file dropped from FocusableTextView
@@ -208,7 +218,11 @@ struct TranscriptionFloatingView: View {
             Menu {
                 Toggle("Subtitles", isOn: $appState.subtitleModeEnabled)
                     .disabled(isTranscribingFile)
-                Button("Select Target", action: showPreview)
+                if offersPaste {
+                    Button("Select Target", action: showPreview)
+                } else {
+                    Button("Allow Pasting into Other Apps...") { WindowManager.shared.openSettingsWindow(selectedCategory: .general) }
+                }
                 Divider()
                 Button("Save Text...", action: saveTextToFile)
                     .disabled(editedText.isEmpty || isBusy)
@@ -263,11 +277,13 @@ struct TranscriptionFloatingView: View {
             recordButton
         } trailing: {
             copyButton
-            ZStack { pasteButton }
-                .popover(isPresented: $isPreviewShown) {
-                    PasteDestinationPicker(manager: appState.floatingWindowManager, isPresented: $isPreviewShown)
-                        .frame(width: 520, height: 320)
-                }
+            if offersPaste {
+                ZStack { pasteButton }
+                    .popover(isPresented: $isPreviewShown) {
+                        PasteDestinationPicker(manager: appState.floatingWindowManager, isPresented: $isPreviewShown)
+                            .frame(width: 520, height: 320)
+                    }
+            }
         }
     }
 
@@ -287,7 +303,7 @@ struct TranscriptionFloatingView: View {
     }
 
     private var copyButton: some View {
-        PanelButton { copyTextToClipboard() } label: {
+        PanelButton(isMain: !offersPaste && !editedText.isEmpty && !isBusy) { copyTextToClipboard() } label: {
             // Both titles are laid out, so the row does not move when they swap.
             ZStack {
                 Label("Copy", systemImage: "doc.on.doc").opacity(showCopiedFeedback ? 0 : 1)

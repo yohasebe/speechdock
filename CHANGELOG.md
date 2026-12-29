@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The menu bar item opens a standard macOS menu, with separate items for recording with the floating mic and for showing it.
 - The transcription and speech panels are redesigned with one layout: settings at the top, a round record or play button at the bottom centre, and less used actions in the "…" menu.
 - The paste button names the app it pastes into, and pasting asks for another destination when the chosen window has closed.
+- The paste button appears only when SpeechDock is allowed to control other apps; otherwise Copy is the main button, and the "…" menu leads to the permission.
 - The transcription panel shows a waveform, the elapsed time and the audio source while recording.
 - Settings are regrouped: General holds the panel style, text size, launch at login and permissions, and each API key is one row.
 - The panels, Settings, subtitles, floating mic and shortcut list share the same colours, icons and wording in all six languages.

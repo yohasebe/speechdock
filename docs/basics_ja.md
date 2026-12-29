@@ -70,6 +70,8 @@ SpeechDockは、macOSのTTS/STTをより柔軟で使いやすくします。macO
 | ペースト先を選択 | `Cmd + Shift + Return` |
 | キャンセル | `Cmd + .` |
 
+ペーストのボタンとショートカットは、ほかのアプリの制御を許可すると使えます。許可するには「…」メニューの **ほかのアプリへのペーストを許可...** を選びます。許可がないときは、**コピー**（`Cmd + Shift + C`）を使います。
+
 <figure>
   <img src="images/ja/select-paste-target.svg" alt="Select Paste Target" style="max-width: 720px;">
   <figcaption>ペースト先の選択 — 文字起こしテキストを受け取るアプリケーションを選択</figcaption>

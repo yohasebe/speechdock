@@ -488,3 +488,6 @@
 /* ===== Paste notice ===== */
 "Not pasted, because the app to paste into is not in front. You can paste the copied text manually." = "ペースト先のアプリが前面にないため、ペーストしていません。コピーしたテキストを手動でペーストできます。";
 "Not pasted, because the app to paste into is unknown. You can paste the copied text manually." = "ペースト先のアプリが分からないため、ペーストしていません。コピーしたテキストを手動でペーストできます。";
+
+/* ===== Paste permission ===== */
+"Allow Pasting into Other Apps..." = "ほかのアプリへのペーストを許可...";

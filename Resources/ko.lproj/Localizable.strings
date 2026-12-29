@@ -478,3 +478,6 @@
 /* ===== Paste notice ===== */
 "Not pasted, because the app to paste into is not in front. You can paste the copied text manually." = "붙여넣을 앱이 맨 앞에 있지 않아 붙여넣지 않았습니다. 복사한 텍스트를 직접 붙여넣을 수 있습니다.";
 "Not pasted, because the app to paste into is unknown. You can paste the copied text manually." = "붙여넣을 앱을 알 수 없어 붙여넣지 않았습니다. 복사한 텍스트를 직접 붙여넣을 수 있습니다.";
+
+/* ===== Paste permission ===== */
+"Allow Pasting into Other Apps..." = "다른 앱에 붙여넣기 허용...";
