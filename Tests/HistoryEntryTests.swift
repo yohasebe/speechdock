@@ -65,7 +65,7 @@ final class HistoryEntryTests: XCTestCase {
 
     func testUnsavedTextComesBackAfterAnotherFeature() {
         let state = AppState(startServices: false)
-        defer { state.floatingWindowManager.hideFloatingWindow() }
+        defer { state.leavePanels() }
         state.showSTTPanel(allowAutoStart: false)
         state.transcriptionPanelText = "Draft"
         state.leavePanels()
@@ -80,7 +80,7 @@ final class HistoryEntryTests: XCTestCase {
 
     func testDraftSurvivesAHistoryEntryOpenedOverIt() {
         let state = AppState(startServices: false)
-        defer { state.floatingWindowManager.hideFloatingWindow() }
+        defer { state.leavePanels() }
         state.showSTTPanel(allowAutoStart: false)
         state.transcriptionPanelText = "Draft"
         state.leavePanels()
@@ -93,7 +93,7 @@ final class HistoryEntryTests: XCTestCase {
 
     func testWrittenSpeechTextSurvivesOtherText() {
         let state = AppState(startServices: false)
-        defer { state.floatingWindowManager.hideFloatingWindow() }
+        defer { state.leavePanels() }
         state.showTTSPanel()
         state.speechPanelText = "Written"
         state.showTTSPanelWithText("Read from the screen")

@@ -474,3 +474,6 @@
 /* ===== Transcription history and translation ===== */
 "Could Not Save to the History" = "기록에 저장할 수 없음";
 "Translates with %1$@. %2$@: %3$@" = "%1$@(으)로 번역합니다. %2$@: %3$@";
+
+/* ===== Paste notice ===== */
+"Not pasted, because the app where recording started is not in front. You can paste the copied text manually." = "녹음을 시작한 앱이 맨 앞에 있지 않아 붙여넣지 않았습니다. 복사한 텍스트를 직접 붙여넣을 수 있습니다.";

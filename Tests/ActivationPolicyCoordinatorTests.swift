@@ -39,17 +39,17 @@ final class ActivationPolicyCoordinatorTests: XCTestCase {
         for closePermissionFirst in [true, false] {
             PermissionSetupController.shared.show()
             manager.showTTSFloatingWindow(appState: app, onClose: {})
-            XCTAssertEqual(NSApp.activationPolicy(), .regular)
+            XCTAssertEqual(ActivationPolicyCoordinator.shared.policy, .regular)
             if closePermissionFirst {
                 PermissionSetupController.shared.dismiss()
-                XCTAssertEqual(NSApp.activationPolicy(), .regular)
+                XCTAssertEqual(ActivationPolicyCoordinator.shared.policy, .regular)
                 manager.hideFloatingWindow(skipActivation: true)
             } else {
                 manager.hideFloatingWindow(skipActivation: true)
-                XCTAssertEqual(NSApp.activationPolicy(), .regular)
+                XCTAssertEqual(ActivationPolicyCoordinator.shared.policy, .regular)
                 PermissionSetupController.shared.dismiss()
             }
-            XCTAssertEqual(NSApp.activationPolicy(), .accessory)
+            XCTAssertEqual(ActivationPolicyCoordinator.shared.policy, .accessory)
         }
     }
 

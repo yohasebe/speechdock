@@ -386,10 +386,9 @@ final class FloatingMicButtonManager {
         // Save clipboard state for restoration after paste
         let savedClipboardState = ClipboardService.shared.saveClipboardState()
         let targetAppToActivate = targetApp
-        let pasteTarget = targetApp ?? NSWorkspace.shared.frontmostApplication
 
         // Clear targetApp early to prevent stale reference
-        targetApp = nil
+        self.targetApp = nil
 
         // Check if target app is still running
         if let targetApp = targetAppToActivate, targetApp.isTerminated {
@@ -402,30 +401,37 @@ final class FloatingMicButtonManager {
             return
         }
 
-        // Use clipboard paste
-        if let targetApp = targetAppToActivate {
-            // Activate target app first
-            let activated = targetApp.activate()
-
-            logger.debug("Activating target app: \(targetApp.localizedName ?? "unknown", privacy: .public), success: \(activated)")
-
-            if !activated {
-                // Activation failed — app may have closed between check and activate
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(text, forType: .string)
-                FloatingMicTextHUD.shared.hideUnlessShowingError()
-                showTargetAppClosedAlert(appName: targetApp.localizedName)
-                return
-            }
-
-            // Allow for the app's activation; text never goes to an app other than the target.
-            for _ in 0..<10 {
-                try? await Task.sleep(for: .milliseconds(150))
-                if NSWorkspace.shared.frontmostApplication?.processIdentifier == targetApp.processIdentifier { break }
-            }
+        // Without a known app the text could reach any app opened meanwhile.
+        guard let targetApp = targetAppToActivate else {
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(text, forType: .string)
+            ClipboardNotice.shared.showCopied(.otherApp)
+            FloatingMicTextHUD.shared.hideUnlessShowingError()
+            return
         }
 
-        let pasted = await ClipboardService.shared.copyAndPaste(text, into: pasteTarget)
+        // Use clipboard paste
+        // Activate target app first
+        let activated = targetApp.activate()
+
+        logger.debug("Activating target app: \(targetApp.localizedName ?? "unknown", privacy: .public), success: \(activated)")
+
+        if !activated {
+            // Activation failed — app may have closed between check and activate
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(text, forType: .string)
+            FloatingMicTextHUD.shared.hideUnlessShowingError()
+            showTargetAppClosedAlert(appName: targetApp.localizedName)
+            return
+        }
+
+        // Allow for the app's activation; text never goes to an app other than the target.
+        for _ in 0..<10 {
+            try? await Task.sleep(for: .milliseconds(150))
+            if NSWorkspace.shared.frontmostApplication?.processIdentifier == targetApp.processIdentifier { break }
+        }
+
+        let pasted = await ClipboardService.shared.copyAndPaste(text, into: targetApp)
         try? await Task.sleep(for: .milliseconds(200))
         // A text that was not pasted stays on the clipboard for the user to paste.
         if pasted { ClipboardService.shared.restoreClipboardState(savedClipboardState) }

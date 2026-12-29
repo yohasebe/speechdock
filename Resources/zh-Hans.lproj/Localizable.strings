@@ -474,3 +474,6 @@
 /* ===== Transcription history and translation ===== */
 "Could Not Save to the History" = "无法存储到历史记录";
 "Translates with %1$@. %2$@: %3$@" = "使用%1$@翻译。%2$@：%3$@";
+
+/* ===== Paste notice ===== */
+"Not pasted, because the app where recording started is not in front. You can paste the copied text manually." = "开始录音的 App 不在最前面，因此未粘贴。您可以手动粘贴已复制的文本。";

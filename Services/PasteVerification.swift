@@ -49,8 +49,23 @@ final class ClipboardNotice {
     private var panel: NSPanel?
     private var dismissTask: Task<Void, Never>?
 
-    /// `wasPasted` is false when the text was not sent because access is missing.
-    func showCopied(wasPasted: Bool = true) {
+    /// Why the copied text may still have to be pasted.
+    enum Reason {
+        case unverified, notAllowed, otherApp
+
+        var message: String {
+            switch self {
+            case .unverified:
+                return NSLocalizedString("Paste could not be verified. You can paste the copied text manually.", comment: "Unverified paste guidance")
+            case .notAllowed:
+                return NSLocalizedString("Not pasted, because SpeechDock is not allowed to control this app. You can paste the copied text manually.", comment: "Paste without permission guidance")
+            case .otherApp:
+                return NSLocalizedString("Not pasted, because the app where recording started is not in front. You can paste the copied text manually.", comment: "Paste guidance after switching apps")
+            }
+        }
+    }
+
+    func showCopied(_ reason: Reason = .unverified) {
         dismissTask?.cancel()
         panel?.orderOut(nil)
         let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 400, height: 70),
@@ -58,10 +73,7 @@ final class ClipboardNotice {
         panel.title = NSLocalizedString("Copied to Clipboard", comment: "Unverified paste status")
         panel.level = .floating
         panel.isReleasedWhenClosed = false
-        let message = wasPasted
-            ? NSLocalizedString("Paste could not be verified. You can paste the copied text manually.", comment: "Unverified paste guidance")
-            : NSLocalizedString("Not pasted, because SpeechDock is not allowed to control this app. You can paste the copied text manually.", comment: "Paste without permission guidance")
-        let label = NSTextField(wrappingLabelWithString: message)
+        let label = NSTextField(wrappingLabelWithString: reason.message)
         label.frame = NSRect(x: 16, y: 12, width: 368, height: 46)
         panel.contentView?.addSubview(label)
         panel.center()

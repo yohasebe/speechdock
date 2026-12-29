@@ -474,3 +474,6 @@
 /* ===== Transcription history and translation ===== */
 "Could Not Save to the History" = "Sichern im Verlauf nicht möglich";
 "Translates with %1$@. %2$@: %3$@" = "Übersetzt mit %1$@. %2$@: %3$@";
+
+/* ===== Paste notice ===== */
+"Not pasted, because the app where recording started is not in front. You can paste the copied text manually." = "Nicht eingefügt: Die App, in der die Aufnahme begann, ist nicht vorn. Sie können den Text manuell einfügen.";

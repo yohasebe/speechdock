@@ -175,7 +175,7 @@ struct TranscriptionFloatingView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .audioFileDropped)) { notification in
             // Handle audio file dropped from FocusableTextView
-            guard !isBusy else { return }
+            guard appState.showFloatingWindow, !isBusy else { return }
             if let url = notification.object as? URL {
                 appState.transcribeAudioFile(url)
             }

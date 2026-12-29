@@ -67,18 +67,18 @@ final class ClipboardService {
 
         let canInsert = await MainActor.run { PermissionService.shared.ensureAccess(for: .textInsertion) }
         guard canInsert else {
-            await MainActor.run { ClipboardNotice.shared.showCopied(wasPasted: false) }
+            await MainActor.run { ClipboardNotice.shared.showCopied(.notAllowed) }
             return false
         }
 
         let target = await MainActor.run { NSWorkspace.shared.frontmostApplication }
         if let expectedApp, target?.processIdentifier != expectedApp.processIdentifier {
-            await MainActor.run { ClipboardNotice.shared.showCopied() }
+            await MainActor.run { ClipboardNotice.shared.showCopied(.otherApp) }
             return false
         }
         if let target, target.processIdentifier != getpid(), !AppControlAccess.allows(target) {
             await MainActor.run {
-                ClipboardNotice.shared.showCopied(wasPasted: false)
+                ClipboardNotice.shared.showCopied(.notAllowed)
                 AppControlAccess.request(for: target)
             }
             return false

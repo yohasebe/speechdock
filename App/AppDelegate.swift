@@ -82,6 +82,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             StatusBarManager.shared.setup(appState: AppState.shared)
 
             AppState.shared.setupHotKey(self.hotKeyService!)
+            // Follows the frontmost app from launch, so that the first dictation knows where to paste.
+            _ = FloatingMicButtonManager.shared
 
             // Mark app as initialized - AppleScript commands can now execute
             AppState.shared.isInitialized = true
