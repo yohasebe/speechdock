@@ -6,15 +6,15 @@
         <description>Most recent changes with links to updates.</description>
         <language>en</language>
         <item>
-            <title>Version 0.1.43</title>
-            <pubDate>Tue, 29 Dec 2026 01:08:11 +0000</pubDate>
-            <sparkle:version>0.1.43</sparkle:version>
-            <sparkle:shortVersionString>0.1.43</sparkle:shortVersionString>
+            <title>Version 0.2.0</title>
+            <pubDate>Tue, 29 Dec 2026 05:15:05 +0000</pubDate>
+            <sparkle:version>0.2.0</sparkle:version>
+            <sparkle:shortVersionString>0.2.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
             <enclosure
-                url="https://github.com/yohasebe/speechdock/releases/download/v0.1.43/SpeechDock-0.1.43.dmg"
-                sparkle:edSignature="Pa5A8cooZYHHS+/WFrINE77SHtUkH20LTkcjpvt8EkWoBjDQzif9O4fheik3sVjoG4n7PIhH7d9A+EyiIT68BQ=="
-                length="4178799"
+                url="https://github.com/yohasebe/speechdock/releases/download/v0.2.0/SpeechDock-0.2.0.dmg"
+                sparkle:edSignature="aUls8TBGDbb4fXbbX5s7FmmSkP/8JFkEVwW7wQwid/8BEqHQWIYqSc7xZWW4HOU7XhUI31JZLfUoEaWnaoVyDg=="
+                length="3984667"
                 type="application/octet-stream"/>
         </item>
     </channel>
