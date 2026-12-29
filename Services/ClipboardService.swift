@@ -19,16 +19,22 @@ final class ClipboardService {
         return false
     }
 
-    /// Puts the text on the clipboard and returns its change count, or nil when other
-    /// apps keep replacing it.
+    private var lastWrite: (text: String, count: Int)?
+
+    /// Puts the text on the clipboard, unless this put it there already, and returns its
+    /// change count, or nil when other apps keep replacing it.
     private func write(_ text: String) -> Int? {
         clipboardLock.lock()
         defer { clipboardLock.unlock() }
 
         let pasteboard = NSPasteboard.general
+        if let lastWrite, lastWrite.text == text, lastWrite.count == pasteboard.changeCount { return lastWrite.count }
         for _ in 1...3 {
             let count = pasteboard.clearContents()
-            if pasteboard.setString(text, forType: .string), pasteboard.changeCount == count { return count }
+            if pasteboard.setString(text, forType: .string), pasteboard.changeCount == count {
+                lastWrite = (text, count)
+                return count
+            }
         }
         return nil
     }

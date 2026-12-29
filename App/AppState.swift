@@ -716,7 +716,8 @@ final class AppState {
     /// Whether the recording shortcut brings the open panel back. A panel hidden for the
     /// subtitles stays hidden, and the shortcut records.
     var bringsPanelBackFirst: Bool {
-        floatingWindowManager.isCovered && !(subtitleModeEnabled && subtitleHidePanelWhenActive)
+        floatingWindowManager.isCovered
+            && !(floatingWindowManager.isHidden && subtitleModeEnabled && subtitleHidePanelWhenActive)
     }
 
     func toggleRecording() {

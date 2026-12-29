@@ -34,6 +34,9 @@ final class FloatingWindowManager: ObservableObject {
     private var floatingWindow: NSWindow?
     private var previousApp: NSRunningApplication?
     @Published var isVisible = false
+    /// Whether the panel is off the screen without being minimized.
+    var isHidden: Bool { floatingWindow.map { !$0.isVisible && !$0.isMiniaturized } ?? true }
+
     /// Whether the panel is minimized, hidden, or behind a window of another app.
     var isCovered: Bool {
         guard let window = floatingWindow, window.isVisible, !window.isMiniaturized else { return true }
