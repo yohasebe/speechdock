@@ -673,6 +673,12 @@ final class FloatingWindowManager: ObservableObject {
         if let window = floatingWindow { ActivationPolicyCoordinator.shared.windowDidHide(window) }
     }
 
+    /// The app that owns the selected window, or the one that was in front before the panel.
+    var pasteTarget: NSRunningApplication? {
+        let app = selectedWindow.map { NSRunningApplication(processIdentifier: $0.ownerPID) } ?? previousApp
+        return app?.processIdentifier == getpid() ? nil : app
+    }
+
     /// Activate the selected window and return success status
     func activateSelectedWindow() -> Bool {
         guard let window = selectedWindow else {

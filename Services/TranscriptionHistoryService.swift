@@ -71,6 +71,8 @@ final class TranscriptionHistoryService {
     @ObservationIgnored private let directory: URL?
     private let fileName = "transcription_history.json"
     private var entries: [TranscriptionHistoryEntry] = []
+    /// Whether the file could not be read; it is set aside before the next one is written.
+    @ObservationIgnored private var isFileUnreadable = false
 
     /// - Parameter directory: Where the file is kept; the app's own folder when nil.
     init(defaults: UserDefaults = .standard, directory: URL? = nil) {
@@ -151,7 +153,7 @@ final class TranscriptionHistoryService {
 
         } catch {
             dprint("TranscriptionHistoryService: Failed to load history: \(error)")
-
+            isFileUnreadable = true
         }
     }
 
@@ -162,6 +164,11 @@ final class TranscriptionHistoryService {
 
     private func save(_ entries: [TranscriptionHistoryEntry]) throws {
         guard let url = historyFileURL else { throw CocoaError(.fileNoSuchFile) }
+        if isFileUnreadable {
+            let kept = url.deletingLastPathComponent().appendingPathComponent("transcription_history_unreadable_\(UUID().uuidString).json")
+            try FileManager.default.moveItem(at: url, to: kept)
+            isFileUnreadable = false
+        }
         try JSONEncoder().encode(entries).write(to: url, options: .atomic)
     }
 }

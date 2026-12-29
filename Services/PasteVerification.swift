@@ -51,7 +51,7 @@ final class ClipboardNotice {
 
     /// Why the copied text may still have to be pasted.
     enum Reason {
-        case unverified, notAllowed, otherApp
+        case unverified, notAllowed, otherApp, unknownApp
 
         var message: String {
             switch self {
@@ -60,7 +60,9 @@ final class ClipboardNotice {
             case .notAllowed:
                 return NSLocalizedString("Not pasted, because SpeechDock is not allowed to control this app. You can paste the copied text manually.", comment: "Paste without permission guidance")
             case .otherApp:
-                return NSLocalizedString("Not pasted, because the app where recording started is not in front. You can paste the copied text manually.", comment: "Paste guidance after switching apps")
+                return NSLocalizedString("Not pasted, because the app to paste into is not in front. You can paste the copied text manually.", comment: "Paste guidance after switching apps")
+            case .unknownApp:
+                return NSLocalizedString("Not pasted, because the app to paste into is unknown. You can paste the copied text manually.", comment: "Paste guidance without a target app")
             }
         }
     }

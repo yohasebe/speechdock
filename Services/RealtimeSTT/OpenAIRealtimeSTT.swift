@@ -232,13 +232,16 @@ final class OpenAIRealtimeSTT: NSObject, RealtimeSTTService {
                 if needsFinalCommit {
                     if let jsonData = try? JSONSerialization.data(withJSONObject: ["type": "input_audio_buffer.commit"]),
                        let jsonString = String(data: jsonData, encoding: .utf8) {
-                        try? await task.send(.string(jsonString))
+                        await withTaskCancellationHandler {
+                            try? await task.send(.string(jsonString))
+                        } onCancel: { task.cancel(with: .normalClosure, reason: nil) }
                     }
                 }
                 let deadline = Date().addingTimeInterval(1.5)
                 while self.sessionGeneration == generation,
                       self.commitInFlight,
-                      Date() < deadline {
+                      Date() < deadline,
+                      !Task.isCancelled {
                     try? await Task.sleep(nanoseconds: 50_000_000)
                 }
                 task.cancel(with: .normalClosure, reason: nil)
@@ -255,7 +258,7 @@ final class OpenAIRealtimeSTT: NSObject, RealtimeSTTService {
 
     func finishListening() async {
         if isListening { stopListening() }
-        await finalizationTask?.value
+        await finalizationTask?.finishForwardingCancellation()
     }
 
     /// Emit didReceiveFinalResult with the current accumulatedText (+ trailing partial).

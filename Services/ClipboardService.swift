@@ -22,7 +22,7 @@ final class ClipboardService {
     }
 
     /// Copy text and paste it to the frontmost application. With `expectedApp`, the text is
-    /// only copied when another app is in front.
+    /// only copied when that app does not come to the front.
     /// Uses polling to verify clipboard update before pasting, with retry logic
     @discardableResult
     func copyAndPaste(_ text: String, into expectedApp: NSRunningApplication? = nil) async -> Bool {
@@ -71,6 +71,12 @@ final class ClipboardService {
             return false
         }
 
+        // Allow for the app's activation; text never goes to another app.
+        if let expectedApp {
+            for _ in 0..<10 where await !Self.isFrontmost(expectedApp.processIdentifier) {
+                try? await Task.sleep(for: .milliseconds(150))
+            }
+        }
         let target = await MainActor.run { NSWorkspace.shared.frontmostApplication }
         if let expectedApp, target?.processIdentifier != expectedApp.processIdentifier {
             await MainActor.run { ClipboardNotice.shared.showCopied(.otherApp) }
@@ -90,17 +96,33 @@ final class ClipboardService {
         try? await Task.sleep(nanoseconds: 50_000_000) // 50ms
 
         // Perform paste using CGEvent (more reliable, no System Events permission required)
-        await MainActor.run {
-            if let targetPID, targetPID != getpid(), NSWorkspace.shared.frontmostApplication?.processIdentifier == targetPID {
-                simulatePasteWithCGEvent()
+        let wasSent = await MainActor.run {
+            guard let targetPID, targetPID != getpid(), Self.isFrontmost(targetPID) else {
+                ClipboardNotice.shared.showCopied(.otherApp)
+                return false
             }
+            simulatePasteWithCGEvent()
+            return true
         }
+        guard wasSent else { return false }
         try? await Task.sleep(nanoseconds: 200_000_000)
         return await MainActor.run {
             if verification?.isConfirmed == true { return true }
             ClipboardNotice.shared.showCopied()
             return false
         }
+    }
+
+    /// Leaves the text on the clipboard and says that the app to paste into is unknown.
+    @MainActor
+    func copyWithoutTarget(_ text: String) {
+        copyToClipboard(text)
+        ClipboardNotice.shared.showCopied(.unknownApp)
+    }
+
+    @MainActor
+    private static func isFrontmost(_ pid: pid_t) -> Bool {
+        NSWorkspace.shared.frontmostApplication?.processIdentifier == pid
     }
 
     /// Simulate Cmd+V using CGEvent (no System Events permission required)

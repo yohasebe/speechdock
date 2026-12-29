@@ -61,6 +61,17 @@ final class RegressionTests: XCTestCase {
     }
 
     @MainActor
+    func testCancelledFinishingCancelsTheServicesOwnTask() async {
+        var wasCancelled = false
+        let inner = Task { do { try await Task.sleep(for: .seconds(30)) } catch { wasCancelled = true } }
+        let outer = Task { await inner.finishForwardingCancellation() }
+        await Task.yield()
+        outer.cancel()
+        await outer.value
+        XCTAssertTrue(wasCancelled)
+    }
+
+    @MainActor
     func testFinishingGivesUpOnAServiceThatDoesNotFinish() async {
         let service = FinishingSTT()
         service.finishes = false

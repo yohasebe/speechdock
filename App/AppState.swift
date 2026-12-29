@@ -1270,6 +1270,11 @@ final class AppState {
         showFloatingWindow = false
     }
 
+    private static func paste(_ text: String, into target: NSRunningApplication?) async {
+        if let target { await ClipboardService.shared.copyAndPaste(text, into: target) }
+        else { ClipboardService.shared.copyWithoutTarget(text) }
+    }
+
     private func hideWindowAndPaste(_ text: String) {
         // Apply text replacement rules
         let processedText = TextReplacementService.shared.applyReplacements(to: text)
@@ -1281,6 +1286,8 @@ final class AppState {
             // Don't close the window, let user select a new destination
             return
         }
+
+        let target = floatingWindowManager.pasteTarget
 
         // Activate the selected window before hiding
         let activated = floatingWindowManager.activateSelectedWindow()
@@ -1295,7 +1302,7 @@ final class AppState {
             let delay = activated ? 0.4 : 0.3
             Task {
                 try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
-                await ClipboardService.shared.copyAndPaste(processedText)
+                await Self.paste(processedText, into: target)
             }
         } else {
             // Keep panel open: paste and return focus to panel
@@ -1308,7 +1315,7 @@ final class AppState {
             let delay = activated ? 0.3 : 0.2
             Task { [weak self] in
                 try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
-                await ClipboardService.shared.copyAndPaste(processedText)
+                await Self.paste(processedText, into: target)
 
                 // Bring panel back after paste completes
                 try? await Task.sleep(nanoseconds: 200_000_000) // 200ms

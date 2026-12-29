@@ -1,5 +1,12 @@
 import Foundation
 
+extension Task where Success == Void, Failure == Never {
+    /// Waits for the task, and cancels it when the waiting task is cancelled.
+    func finishForwardingCancellation() async {
+        await withTaskCancellationHandler { await value } onCancel: { cancel() }
+    }
+}
+
 /// Keeps trailing results alive until a provider has finished its stop handshake.
 @MainActor
 final class STTFinalization: RealtimeSTTDelegate {

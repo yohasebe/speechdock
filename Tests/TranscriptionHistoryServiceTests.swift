@@ -37,6 +37,20 @@ final class TranscriptionHistoryServiceTests: XCTestCase {
         XCTAssertEqual(reopened.allEntries.count, 10)
     }
 
+    func testUnreadableFileIsSetAside() throws {
+        let file = directory.appendingPathComponent("transcription_history.json")
+        let unreadable = Data("not a history".utf8)
+        try unreadable.write(to: file)
+        let service = makeService()
+        XCTAssertEqual(try Data(contentsOf: file), unreadable)
+        try service.addEntry(text: "First", provider: "macOS")
+        try service.addEntry(text: "Second", provider: "macOS")
+        XCTAssertEqual(makeService().allEntries.map(\.text), ["Second", "First"])
+        let others = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent != file.lastPathComponent }
+        XCTAssertEqual(try others.map { try Data(contentsOf: $0) }, [unreadable])
+    }
+
     func testSavesNothingWhenTurnedOff() throws {
         let service = makeService()
         try service.addEntry(text: "Before", provider: "macOS")

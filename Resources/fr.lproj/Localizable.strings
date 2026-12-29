@@ -476,4 +476,5 @@
 "Translates with %1$@. %2$@: %3$@" = "Traduit avec %1$@. %2$@ : %3$@";
 
 /* ===== Paste notice ===== */
-"Not pasted, because the app where recording started is not in front. You can paste the copied text manually." = "Texte non collé : l’app de départ n’est pas au premier plan. Vous pouvez le coller manuellement.";
+"Not pasted, because the app to paste into is not in front. You can paste the copied text manually." = "Texte non collé : l’app de destination n’est pas au premier plan. Vous pouvez le coller manuellement.";
+"Not pasted, because the app to paste into is unknown. You can paste the copied text manually." = "Texte non collé : l’app de destination est inconnue. Vous pouvez coller le texte copié manuellement.";

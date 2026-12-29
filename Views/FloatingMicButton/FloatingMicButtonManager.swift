@@ -403,9 +403,7 @@ final class FloatingMicButtonManager {
 
         // Without a known app the text could reach any app opened meanwhile.
         guard let targetApp = targetAppToActivate else {
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(text, forType: .string)
-            ClipboardNotice.shared.showCopied(.otherApp)
+            ClipboardService.shared.copyWithoutTarget(text)
             FloatingMicTextHUD.shared.hideUnlessShowingError()
             return
         }
@@ -425,11 +423,8 @@ final class FloatingMicButtonManager {
             return
         }
 
-        // Allow for the app's activation; text never goes to an app other than the target.
-        for _ in 0..<10 {
-            try? await Task.sleep(for: .milliseconds(150))
-            if NSWorkspace.shared.frontmostApplication?.processIdentifier == targetApp.processIdentifier { break }
-        }
+        // Let the app put its focus back before the paste
+        try? await Task.sleep(for: .milliseconds(150))
 
         let pasted = await ClipboardService.shared.copyAndPaste(text, into: targetApp)
         try? await Task.sleep(for: .milliseconds(200))

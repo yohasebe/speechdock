@@ -221,7 +221,7 @@ final class SpeechAnalyzerSTT: NSObject, RealtimeSTTService {
 
     func finishListening() async {
         if isListening { stopListening() }
-        await finalizationTask?.value
+        await finalizationTask?.finishForwardingCancellation()
     }
 
     func stopListening() {
@@ -263,16 +263,22 @@ final class SpeechAnalyzerSTT: NSObject, RealtimeSTTService {
 
         if let analyzerToFinalize = analyzerToFinalize {
             finalizationTask = Task { [weak self] in
-                await pipeline?.value
-                continuation?.finish()
-                do {
-                    try await analyzerToFinalize.finalizeAndFinishThroughEndOfInput()
-                    // Wait for trailing results emitted by finalization
-                    await resultsTaskToFinish?.value
-                } catch {
-                    #if DEBUG
-                    debugLog("SpeechAnalyzerSTT: Finalization error: \(error)")
-                    #endif
+                await withTaskCancellationHandler {
+                    await pipeline?.value
+                    continuation?.finish()
+                    do {
+                        try await analyzerToFinalize.finalizeAndFinishThroughEndOfInput()
+                        // Wait for trailing results emitted by finalization
+                        await resultsTaskToFinish?.value
+                    } catch {
+                        #if DEBUG
+                        debugLog("SpeechAnalyzerSTT: Finalization error: \(error)")
+                        #endif
+                    }
+                } onCancel: {
+                    pipeline?.cancel()
+                    resultsTaskToFinish?.cancel()
+                    Task { await analyzerToFinalize.cancelAndFinishNow() }
                 }
                 resultsTaskToFinish?.cancel()
 

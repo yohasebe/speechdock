@@ -115,6 +115,19 @@ final class HistoryEntryTests: XCTestCase {
         XCTAssertEqual(state.currentTranscription, "Spoken")
     }
 
+    func testPasteTargetIsTheAppOfTheChosenWindow() throws {
+        let manager = FloatingWindowManager()
+        XCTAssertNil(manager.pasteTarget)
+        let app = try XCTUnwrap(NSWorkspace.shared.runningApplications.first { $0.processIdentifier != getpid() && $0.processIdentifier > 0 })
+        func window(of pid: pid_t) -> WindowInfo {
+            WindowInfo(id: 1, ownerPID: pid, ownerName: "App", windowTitle: "", bounds: .zero, isOnScreen: true)
+        }
+        manager.selectWindow(window(of: app.processIdentifier))
+        XCTAssertEqual(manager.pasteTarget?.processIdentifier, app.processIdentifier)
+        manager.selectWindow(window(of: getpid()))
+        XCTAssertNil(manager.pasteTarget)
+    }
+
     func testOwnTextStaysADraftWhenFetchedAgain() {
         var kept = KeptTexts()
         kept.keep("Draft")

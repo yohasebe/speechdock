@@ -486,4 +486,5 @@
 "Translates with %1$@. %2$@: %3$@" = "Translates with %1$@. %2$@: %3$@";
 
 /* ===== Paste notice ===== */
-"Not pasted, because the app where recording started is not in front. You can paste the copied text manually." = "Not pasted, because the app where recording started is not in front. You can paste the copied text manually.";
+"Not pasted, because the app to paste into is not in front. You can paste the copied text manually." = "Not pasted, because the app to paste into is not in front. You can paste the copied text manually.";
+"Not pasted, because the app to paste into is unknown. You can paste the copied text manually." = "Not pasted, because the app to paste into is unknown. You can paste the copied text manually.";

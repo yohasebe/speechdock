@@ -196,7 +196,9 @@ final class GrokRealtimeSTT: NSObject, RealtimeSTTService {
             finalizationTask = Task { @MainActor [weak self] in
                 if let jsonData = try? JSONSerialization.data(withJSONObject: ["type": "audio.done"]),
                    let jsonString = String(data: jsonData, encoding: .utf8) {
-                    try? await task.send(.string(jsonString))
+                    await withTaskCancellationHandler {
+                        try? await task.send(.string(jsonString))
+                    } onCancel: { task.cancel(with: .normalClosure, reason: nil) }
                 }
 
                 // Bail out of the wait early if a new session has started;
@@ -205,7 +207,8 @@ final class GrokRealtimeSTT: NSObject, RealtimeSTTService {
                 while let self = self,
                       self.sessionGeneration == generation,
                       !self.transcriptDoneReceived,
-                      Date() < deadline {
+                      Date() < deadline,
+                      !Task.isCancelled {
                     try? await Task.sleep(nanoseconds: 50_000_000)
                 }
 
@@ -226,7 +229,7 @@ final class GrokRealtimeSTT: NSObject, RealtimeSTTService {
 
     func finishListening() async {
         if isListening { stopListening() }
-        await finalizationTask?.value
+        await finalizationTask?.finishForwardingCancellation()
     }
 
     /// Emit didReceiveFinalResult with the current accumulatedText (+ trailing partial).

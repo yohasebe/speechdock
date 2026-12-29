@@ -486,4 +486,5 @@
 "Translates with %1$@. %2$@: %3$@" = "%1$@で翻訳します。%2$@: %3$@";
 
 /* ===== Paste notice ===== */
-"Not pasted, because the app where recording started is not in front. You can paste the copied text manually." = "録音を始めたアプリが前面にないため、ペーストしていません。コピーしたテキストを手動でペーストできます。";
+"Not pasted, because the app to paste into is not in front. You can paste the copied text manually." = "ペースト先のアプリが前面にないため、ペーストしていません。コピーしたテキストを手動でペーストできます。";
+"Not pasted, because the app to paste into is unknown. You can paste the copied text manually." = "ペースト先のアプリが分からないため、ペーストしていません。コピーしたテキストを手動でペーストできます。";
