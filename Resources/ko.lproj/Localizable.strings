@@ -482,3 +482,5 @@
 /* ===== Paste permission ===== */
 "Allow Pasting into Other Apps..." = "다른 앱에 붙여넣기 허용...";
 "An earlier history that could not be read is deleted too." = "읽을 수 없었던 이전 기록도 삭제합니다.";
+"Could Not Copy" = "복사할 수 없음";
+"Another app keeps changing the clipboard. Please try again." = "다른 앱이 클립보드를 계속 변경하고 있습니다. 다시 시도하십시오.";

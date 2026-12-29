@@ -74,7 +74,10 @@ final class TranscriptionHistoryServiceTests: XCTestCase {
         let folder = directory.appendingPathComponent("transcription_history.json")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try Data("other".utf8).write(to: folder.appendingPathComponent("other.txt"))
-        try makeService().setLimit(0)
+        let service = makeService()
+        XCTAssertThrowsError(try service.delete([]))
+        XCTAssertThrowsError(try service.addEntry(text: "Text", provider: "macOS"))
+        try service.setLimit(0)
         XCTAssertTrue(FileManager.default.fileExists(atPath: folder.appendingPathComponent("other.txt").path))
     }
 

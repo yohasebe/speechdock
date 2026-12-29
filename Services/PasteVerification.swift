@@ -49,9 +49,9 @@ final class ClipboardNotice {
     private var panel: NSPanel?
     private var dismissTask: Task<Void, Never>?
 
-    /// Why the copied text may still have to be pasted.
+    /// Why the text may still have to be pasted.
     enum Reason {
-        case unverified, notAllowed, otherApp, unknownApp
+        case unverified, notAllowed, otherApp, unknownApp, notCopied
 
         var message: String {
             switch self {
@@ -63,16 +63,20 @@ final class ClipboardNotice {
                 return NSLocalizedString("Not pasted, because the app to paste into is not in front. You can paste the copied text manually.", comment: "Paste guidance after switching apps")
             case .unknownApp:
                 return NSLocalizedString("Not pasted, because the app to paste into is unknown. You can paste the copied text manually.", comment: "Paste guidance without a target app")
+            case .notCopied:
+                return NSLocalizedString("Another app keeps changing the clipboard. Please try again.", comment: "Copy failure guidance")
             }
         }
     }
 
-    func showCopied(_ reason: Reason = .unverified) {
+    func show(_ reason: Reason = .unverified) {
         dismissTask?.cancel()
         panel?.orderOut(nil)
         let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 400, height: 70),
                             styleMask: [.nonactivatingPanel, .titled], backing: .buffered, defer: false)
-        panel.title = NSLocalizedString("Copied to Clipboard", comment: "Unverified paste status")
+        panel.title = reason == .notCopied
+            ? NSLocalizedString("Could Not Copy", comment: "Copy failure status")
+            : NSLocalizedString("Copied to Clipboard", comment: "Unverified paste status")
         panel.level = .floating
         panel.isReleasedWhenClosed = false
         let label = NSTextField(wrappingLabelWithString: reason.message)

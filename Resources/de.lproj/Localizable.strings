@@ -482,3 +482,5 @@
 /* ===== Paste permission ===== */
 "Allow Pasting into Other Apps..." = "Einfügen in andere Apps erlauben ...";
 "An earlier history that could not be read is deleted too." = "Ein früherer Verlauf, der nicht gelesen werden konnte, wird ebenfalls gelöscht.";
+"Could Not Copy" = "Kopieren nicht möglich";
+"Another app keeps changing the clipboard. Please try again." = "Eine andere App ändert ständig die Zwischenablage. Bitte versuchen Sie es erneut.";

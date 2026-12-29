@@ -492,3 +492,5 @@
 /* ===== Paste permission ===== */
 "Allow Pasting into Other Apps..." = "ほかのアプリへのペーストを許可...";
 "An earlier history that could not be read is deleted too." = "読めなかった以前の履歴も削除します。";
+"Could Not Copy" = "コピーできませんでした";
+"Another app keeps changing the clipboard. Please try again." = "ほかのアプリがクリップボードを書き換え続けています。もう一度お試しください。";

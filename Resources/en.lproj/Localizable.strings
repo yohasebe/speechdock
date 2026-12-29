@@ -492,3 +492,5 @@
 /* ===== Paste permission ===== */
 "Allow Pasting into Other Apps..." = "Allow Pasting into Other Apps...";
 "An earlier history that could not be read is deleted too." = "An earlier history that could not be read is deleted too.";
+"Could Not Copy" = "Could Not Copy";
+"Another app keeps changing the clipboard. Please try again." = "Another app keeps changing the clipboard. Please try again.";

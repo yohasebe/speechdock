@@ -48,25 +48,24 @@ final class ClipboardService {
 
         let written = await MainActor.run { write(text) }
         guard let written else {
-            dprint("ClipboardService: Failed to set clipboard after 3 attempts")
-
+            await MainActor.run { ClipboardNotice.shared.show(.notCopied) }
             return false
         }
 
         let canInsert = await MainActor.run { PermissionService.shared.ensureAccess(for: .textInsertion) }
         guard canInsert else {
-            await MainActor.run { ClipboardNotice.shared.showCopied(.notAllowed) }
+            await MainActor.run { ClipboardNotice.shared.show(.notAllowed) }
             return false
         }
 
         let target = await MainActor.run { NSWorkspace.shared.frontmostApplication }
         if let expectedApp, target?.processIdentifier != expectedApp.processIdentifier {
-            await MainActor.run { ClipboardNotice.shared.showCopied(.otherApp) }
+            await MainActor.run { ClipboardNotice.shared.show(.otherApp) }
             return false
         }
         if let target, target.processIdentifier != getpid(), !AppControlAccess.allows(target) {
             await MainActor.run {
-                ClipboardNotice.shared.showCopied(.notAllowed)
+                ClipboardNotice.shared.show(.notAllowed)
                 AppControlAccess.request(for: target)
             }
             return false
@@ -80,12 +79,12 @@ final class ClipboardService {
         // Perform paste using CGEvent (more reliable, no System Events permission required)
         let wasSent = await MainActor.run {
             guard let targetPID, targetPID != getpid(), Self.isFrontmost(targetPID) else {
-                ClipboardNotice.shared.showCopied(.otherApp)
+                ClipboardNotice.shared.show(.otherApp)
                 return false
             }
             // Something copied since then must not be pasted in place of the text
             guard NSPasteboard.general.changeCount == written || write(text) != nil else {
-                ClipboardNotice.shared.showCopied()
+                ClipboardNotice.shared.show(.notCopied)
                 return false
             }
             simulatePasteWithCGEvent()
@@ -95,7 +94,7 @@ final class ClipboardService {
         try? await Task.sleep(nanoseconds: 200_000_000)
         return await MainActor.run {
             if verification?.isConfirmed == true { return true }
-            ClipboardNotice.shared.showCopied()
+            ClipboardNotice.shared.show()
             return false
         }
     }
@@ -104,7 +103,7 @@ final class ClipboardService {
     @MainActor
     func copyWithoutTarget(_ text: String) {
         copyToClipboard(text)
-        ClipboardNotice.shared.showCopied(.unknownApp)
+        ClipboardNotice.shared.show(.unknownApp)
     }
 
     @MainActor

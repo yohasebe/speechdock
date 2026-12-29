@@ -178,12 +178,11 @@ final class TranscriptionHistoryService {
 
     private func deleteUnreadableFiles() throws {
         guard let url = historyFileURL else { return }
-        let manager = FileManager.default
-        if isFileUnreadable, Self.isRegularFile(url) || !manager.fileExists(atPath: url.path) {
-            do { try manager.removeItem(at: url) } catch CocoaError.fileNoSuchFile {}
+        for file in try setAsideFiles() { try FileManager.default.removeItem(at: file) }
+        if isFileUnreadable, Self.isRegularFile(url) {
+            try FileManager.default.removeItem(at: url)
             isFileUnreadable = false
         }
-        for file in try setAsideFiles() { try manager.removeItem(at: file) }
     }
 
     private func replaceEntries(with newEntries: [TranscriptionHistoryEntry]) throws {
@@ -193,15 +192,12 @@ final class TranscriptionHistoryService {
 
     private func save(_ entries: [TranscriptionHistoryEntry]) throws {
         guard let url = historyFileURL else { throw CocoaError(.fileNoSuchFile) }
-        if isFileUnreadable {
+        if isFileUnreadable, FileManager.default.fileExists(atPath: url.path) {
+            guard Self.isRegularFile(url) else { throw CocoaError(.fileWriteFileExists) }
             let kept = url.deletingLastPathComponent().appendingPathComponent("\(Self.unreadablePrefix)\(UUID().uuidString).json")
-            do {
-                try FileManager.default.moveItem(at: url, to: kept)
-            } catch CocoaError.fileNoSuchFile {
-                // It has been removed meanwhile
-            }
-            isFileUnreadable = false
+            try FileManager.default.moveItem(at: url, to: kept)
         }
         try JSONEncoder().encode(entries).write(to: url, options: .atomic)
+        isFileUnreadable = false
     }
 }

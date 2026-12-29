@@ -482,3 +482,5 @@
 /* ===== Paste permission ===== */
 "Allow Pasting into Other Apps..." = "允许粘贴到其他 App...";
 "An earlier history that could not be read is deleted too." = "无法读取的旧历史记录也会一并删除。";
+"Could Not Copy" = "无法拷贝";
+"Another app keeps changing the clipboard. Please try again." = "其他应用不断更改剪贴板。请重试。";

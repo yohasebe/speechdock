@@ -482,3 +482,5 @@
 /* ===== Paste permission ===== */
 "Allow Pasting into Other Apps..." = "Autoriser le collage dans d’autres apps...";
 "An earlier history that could not be read is deleted too." = "Un ancien historique illisible est aussi supprimé.";
+"Could Not Copy" = "Copie impossible";
+"Another app keeps changing the clipboard. Please try again." = "Une autre app modifie sans cesse le presse-papiers. Veuillez réessayer.";
