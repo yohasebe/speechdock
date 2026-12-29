@@ -141,16 +141,15 @@ final class TranscriptionHistoryService {
     }
 
     private func loadHistory() {
-        guard let url = historyFileURL,
-              FileManager.default.fileExists(atPath: url.path) else {
-            return
-        }
+        guard let url = historyFileURL else { return }
 
         do {
             let data = try Data(contentsOf: url)
             entries = try JSONDecoder().decode([TranscriptionHistoryEntry].self, from: data)
             dprint("TranscriptionHistoryService: Loaded \(entries.count) entries")
 
+        } catch CocoaError.fileReadNoSuchFile {
+            // Nothing has been saved yet
         } catch {
             dprint("TranscriptionHistoryService: Failed to load history: \(error)")
             isFileUnreadable = true
@@ -166,7 +165,11 @@ final class TranscriptionHistoryService {
         guard let url = historyFileURL else { throw CocoaError(.fileNoSuchFile) }
         if isFileUnreadable {
             let kept = url.deletingLastPathComponent().appendingPathComponent("transcription_history_unreadable_\(UUID().uuidString).json")
-            try FileManager.default.moveItem(at: url, to: kept)
+            do {
+                try FileManager.default.moveItem(at: url, to: kept)
+            } catch CocoaError.fileNoSuchFile {
+                // It has been removed meanwhile
+            }
             isFileUnreadable = false
         }
         try JSONEncoder().encode(entries).write(to: url, options: .atomic)

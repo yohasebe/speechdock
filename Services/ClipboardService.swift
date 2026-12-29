@@ -26,6 +26,13 @@ final class ClipboardService {
     /// Uses polling to verify clipboard update before pasting, with retry logic
     @discardableResult
     func copyAndPaste(_ text: String, into expectedApp: NSRunningApplication? = nil) async -> Bool {
+        // Allow for the app's activation; text never goes to another app.
+        if let expectedApp {
+            for _ in 0..<10 where await !Self.isFrontmost(expectedApp.processIdentifier) {
+                try? await Task.sleep(for: .milliseconds(150))
+            }
+        }
+
         // Perform clipboard operations synchronously on main thread
         let success = await MainActor.run {
             clipboardLock.lock()
@@ -71,12 +78,6 @@ final class ClipboardService {
             return false
         }
 
-        // Allow for the app's activation; text never goes to another app.
-        if let expectedApp {
-            for _ in 0..<10 where await !Self.isFrontmost(expectedApp.processIdentifier) {
-                try? await Task.sleep(for: .milliseconds(150))
-            }
-        }
         let target = await MainActor.run { NSWorkspace.shared.frontmostApplication }
         if let expectedApp, target?.processIdentifier != expectedApp.processIdentifier {
             await MainActor.run { ClipboardNotice.shared.showCopied(.otherApp) }
@@ -101,6 +102,8 @@ final class ClipboardService {
                 ClipboardNotice.shared.showCopied(.otherApp)
                 return false
             }
+            // Something copied since then must not be pasted in place of the text
+            if NSPasteboard.general.string(forType: .string) != text { copyToClipboard(text) }
             simulatePasteWithCGEvent()
             return true
         }

@@ -39,6 +39,7 @@ final class ShortcutHUDManager {
             }
         }
 
+        PermissionService.shared.refreshAllPermissions()
         let hudView = ShortcutHUDView(
             hotKeyService: hotKeyService,
             shortcutManager: shortcutManager,

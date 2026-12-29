@@ -51,6 +51,26 @@ final class TranscriptionHistoryServiceTests: XCTestCase {
         XCTAssertEqual(try others.map { try Data(contentsOf: $0) }, [unreadable])
     }
 
+    func testFileOutOfReachAtLaunchIsSetAsideLater() throws {
+        try makeService().addEntry(text: "Earlier", provider: "macOS")
+        let permissions = [FileAttributeKey.posixPermissions: 0o700]
+        defer { try? FileManager.default.setAttributes(permissions, ofItemAtPath: directory.path) }
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: directory.path)
+        let service = makeService()
+        try FileManager.default.setAttributes(permissions, ofItemAtPath: directory.path)
+        try service.addEntry(text: "Later", provider: "macOS")
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: directory.path).count, 2)
+    }
+
+    func testRemovedUnreadableFileDoesNotStopSaving() throws {
+        let file = directory.appendingPathComponent("transcription_history.json")
+        try Data("not a history".utf8).write(to: file)
+        let service = makeService()
+        try FileManager.default.removeItem(at: file)
+        try service.addEntry(text: "Text", provider: "macOS")
+        XCTAssertEqual(makeService().allEntries.count, 1)
+    }
+
     func testSavesNothingWhenTurnedOff() throws {
         let service = makeService()
         try service.addEntry(text: "Before", provider: "macOS")

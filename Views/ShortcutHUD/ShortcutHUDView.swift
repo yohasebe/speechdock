@@ -58,6 +58,7 @@ struct ShortcutHUDView: View {
     private var sttPanelShortcuts: [ShortcutItem] {
         ShortcutAction.allCases
             .filter { $0.category == "STT Panel" }
+            .filter { PermissionService.shared.accessibilityGranted || ($0 != .sttPaste && $0 != .sttTargetSelect) }
             .map { action in
                 ShortcutItem(
                     name: action.displayName,
