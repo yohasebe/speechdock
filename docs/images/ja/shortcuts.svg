@@ -8,8 +8,8 @@
   <text x="48" y="66.7" font-size="19" font-weight="600" fill="#1d1d1f">キーボードショートカット</text>
   <text x="48" y="103" font-size="12" font-weight="600" fill="#7a7a7e">どのアプリでも</text>
   <text x="55" y="135.9" font-size="13" font-weight="400" fill="#1d1d1f">文字起こし</text>
-  <rect x="229" y="120" width="73" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
-  <text x="236" y="135.5" font-size="12" font-weight="500" fill="#1d1d1f">⇧⌘Space</text>
+  <rect x="257" y="120" width="45" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="264" y="135.5" font-size="12" font-weight="500" fill="#1d1d1f">⌃⌥R</text>
   <text x="55" y="172.9" font-size="13" font-weight="400" fill="#1d1d1f">選択したテキストを読み上げ</text>
   <rect x="257" y="157" width="45" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
   <text x="264" y="172.5" font-size="12" font-weight="500" fill="#1d1d1f">⌃⌥T</text>

@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings are regrouped: General holds when panels stay in front, text size, launch at login and permissions, and each API key is one row.
 - The panels, Settings, subtitles, floating mic and shortcut list share the same colours, icons and wording in all six languages.
 - Panels stay in front of other apps only during a transcription or speech; Settings > General can keep them in front always or never, and this replaces the panel window style.
+- The default transcription shortcut is Control-Option-R instead of Command-Shift-Space, which macOS also uses; if you have changed any shortcut, yours stay as they are.
 - macOS transcription needs a chosen language and starts with the language of your Mac.
 - The translate button names the provider when it differs from the one you chose.
 

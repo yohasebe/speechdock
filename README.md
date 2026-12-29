@@ -206,7 +206,7 @@ SpeechDock stays in the Dock while a transcription or speech panel, Settings, or
 
 | Action | Default Shortcut |
 |--------|------------------|
-| Transcription | `Cmd + Shift + Space` |
+| Transcription | `Ctrl + Option + R` |
 | Speak Selected Text | `Ctrl + Option + T` |
 | Speak Text on Screen | `Ctrl + Option + Shift + O` |
 | Subtitles | `Ctrl + Option + S` |

@@ -59,7 +59,7 @@ Convert speech to text using the built-in macOS speech recognition engine. No AP
 
 ### Transcription Panel
 
-Open the transcription panel with the global hotkey (default: `Cmd + Shift + Space`), or from the menu bar.
+Open the transcription panel with the global hotkey (default: `Ctrl + Option + R`), or from the menu bar.
 
 | Action | Shortcut |
 |--------|----------|
@@ -249,7 +249,7 @@ In the speech panel, matched text is highlighted with an orange underline and to
 
 | Action | Default Shortcut |
 |--------|------------------|
-| Transcription | `Cmd + Shift + Space` |
+| Transcription | `Ctrl + Option + R` |
 | Speak Selected Text | `Ctrl + Option + T` |
 | Speak Text on Screen | `Ctrl + Option + Shift + O` |
 | Subtitles | `Ctrl + Option + S` |

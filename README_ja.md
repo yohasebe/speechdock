@@ -206,7 +206,7 @@ APIキーはmacOSキーチェーンに安全に保存されます。入力欄に
 
 | アクション | デフォルト |
 |-----------|-----------|
-| 文字起こし | `Cmd + Shift + Space` |
+| 文字起こし | `Ctrl + Option + R` |
 | 選択したテキストを読み上げ | `Ctrl + Option + T` |
 | 画面の文字を読み上げる | `Ctrl + Option + Shift + O` |
 | 字幕 | `Ctrl + Option + S` |

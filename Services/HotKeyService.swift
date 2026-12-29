@@ -300,7 +300,7 @@ struct KeyCombo: Equatable {
         return parts.joined()
     }
 
-    static let sttDefault = KeyCombo(key: .space, modifiers: [.command, .shift])
+    static let sttDefault = KeyCombo(key: .r, modifiers: [.control, .option])
     static let ttsDefault = KeyCombo(key: .t, modifiers: [.control, .option])
     static let ocrDefault = KeyCombo(key: .o, modifiers: [.control, .option, .shift])
     static let subtitleDefault = KeyCombo(key: .s, modifiers: [.control, .option])

@@ -1,70 +1,70 @@
-<svg xmlns="http://www.w3.org/2000/svg" role="img" width="611" height="677" viewBox="0 0 611 677" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Hiragino Sans', 'Noto Sans JP', Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="604" height="677" viewBox="0 0 604 677" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Hiragino Sans', 'Noto Sans JP', Arial, sans-serif">
   <title>Keyboard Shortcuts</title>
   <defs>
     <filter id="window-shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000" flood-opacity="0.18"/></filter>
     <filter id="control-shadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#000" flood-opacity="0.12"/></filter>
   </defs>
-  <rect x="24" y="24" width="563" height="629" rx="13" fill="#ecedf0" stroke="#000" stroke-opacity="0.1" filter="url(#window-shadow)"/>
+  <rect x="24" y="24" width="556" height="629" rx="13" fill="#ecedf0" stroke="#000" stroke-opacity="0.1" filter="url(#window-shadow)"/>
   <text x="48" y="66.7" font-size="19" font-weight="600" fill="#1d1d1f">Keyboard Shortcuts</text>
   <text x="48" y="103" font-size="12" font-weight="600" fill="#7a7a7e">In Any App</text>
   <text x="55" y="135.9" font-size="13" font-weight="400" fill="#1d1d1f">Transcription</text>
-  <rect x="227" y="120" width="73" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
-  <text x="234" y="135.5" font-size="12" font-weight="500" fill="#1d1d1f">⇧⌘Space</text>
+  <rect x="248" y="120" width="45" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="255" y="135.5" font-size="12" font-weight="500" fill="#1d1d1f">⌃⌥R</text>
   <text x="55" y="172.9" font-size="13" font-weight="400" fill="#1d1d1f">Speak Selected Text</text>
-  <rect x="255" y="157" width="45" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
-  <text x="262" y="172.5" font-size="12" font-weight="500" fill="#1d1d1f">⌃⌥T</text>
+  <rect x="248" y="157" width="45" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="255" y="172.5" font-size="12" font-weight="500" fill="#1d1d1f">⌃⌥T</text>
   <text x="55" y="209.9" font-size="13" font-weight="400" fill="#1d1d1f">Speak Text on Screen</text>
-  <rect x="242" y="194" width="58" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
-  <text x="249" y="209.5" font-size="12" font-weight="500" fill="#1d1d1f">⌃⌥⇧O</text>
+  <rect x="235" y="194" width="58" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="242" y="209.5" font-size="12" font-weight="500" fill="#1d1d1f">⌃⌥⇧O</text>
   <text x="55" y="246.9" font-size="13" font-weight="400" fill="#1d1d1f">Subtitles</text>
-  <rect x="255" y="231" width="45" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
-  <text x="262" y="246.5" font-size="12" font-weight="500" fill="#1d1d1f">⌃⌥S</text>
+  <rect x="248" y="231" width="45" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="255" y="246.5" font-size="12" font-weight="500" fill="#1d1d1f">⌃⌥S</text>
   <text x="55" y="283.9" font-size="13" font-weight="400" fill="#1d1d1f">Record with Floating Mic</text>
-  <rect x="252" y="268" width="48" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
-  <text x="259" y="283.5" font-size="12" font-weight="500" fill="#1d1d1f">⌃⌥M</text>
+  <rect x="245" y="268" width="48" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="252" y="283.5" font-size="12" font-weight="500" fill="#1d1d1f">⌃⌥M</text>
   <text x="55" y="320.9" font-size="13" font-weight="400" fill="#1d1d1f">Show Shortcuts</text>
-  <rect x="259" y="305" width="41" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
-  <text x="266" y="320.5" font-size="12" font-weight="500" fill="#1d1d1f">⌃⌥/</text>
+  <rect x="252" y="305" width="41" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="259" y="320.5" font-size="12" font-weight="500" fill="#1d1d1f">⌃⌥/</text>
   <text x="48" y="359" font-size="12" font-weight="600" fill="#7a7a7e">Transcription Panel</text>
   <text x="55" y="391.9" font-size="13" font-weight="400" fill="#1d1d1f">Record</text>
-  <rect x="266" y="376" width="34" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
-  <text x="273" y="391.5" font-size="12" font-weight="500" fill="#1d1d1f">⌘R</text>
+  <rect x="259" y="376" width="34" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="266" y="391.5" font-size="12" font-weight="500" fill="#1d1d1f">⌘R</text>
   <text x="55" y="428.9" font-size="13" font-weight="400" fill="#1d1d1f">Stop Recording</text>
-  <rect x="267" y="413" width="33" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
-  <text x="274" y="428.5" font-size="12" font-weight="500" fill="#1d1d1f">⌘S</text>
+  <rect x="260" y="413" width="33" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="267" y="428.5" font-size="12" font-weight="500" fill="#1d1d1f">⌘S</text>
   <text x="55" y="465.9" font-size="13" font-weight="400" fill="#1d1d1f">Paste</text>
-  <rect x="262" y="450" width="38" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
-  <text x="269" y="465.5" font-size="12" font-weight="500" fill="#1d1d1f">⌘↩</text>
+  <rect x="255" y="450" width="38" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="262" y="465.5" font-size="12" font-weight="500" fill="#1d1d1f">⌘↩</text>
   <text x="55" y="502.9" font-size="13" font-weight="400" fill="#1d1d1f">Save Text</text>
-  <rect x="255" y="487" width="45" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
-  <text x="262" y="502.5" font-size="12" font-weight="500" fill="#1d1d1f">⇧⌘S</text>
+  <rect x="248" y="487" width="45" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="255" y="502.5" font-size="12" font-weight="500" fill="#1d1d1f">⇧⌘S</text>
   <text x="55" y="539.9" font-size="13" font-weight="400" fill="#1d1d1f">Choose Paste Destination</text>
-  <rect x="250" y="524" width="50" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
-  <text x="257" y="539.5" font-size="12" font-weight="500" fill="#1d1d1f">⇧⌘↩</text>
+  <rect x="243" y="524" width="50" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="250" y="539.5" font-size="12" font-weight="500" fill="#1d1d1f">⇧⌘↩</text>
   <text x="55" y="576.9" font-size="13" font-weight="400" fill="#1d1d1f">Cancel</text>
-  <rect x="271" y="561" width="29" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
-  <text x="278" y="576.5" font-size="12" font-weight="500" fill="#1d1d1f">⌘.</text>
-  <text x="339" y="103" font-size="12" font-weight="600" fill="#7a7a7e">Speech Panel</text>
-  <text x="346" y="135.9" font-size="13" font-weight="400" fill="#1d1d1f">Speak</text>
-  <rect x="518" y="120" width="38" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
-  <text x="525" y="135.5" font-size="12" font-weight="500" fill="#1d1d1f">⌘↩</text>
-  <text x="346" y="172.9" font-size="13" font-weight="400" fill="#1d1d1f">Stop Speaking</text>
-  <rect x="527" y="157" width="29" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
-  <text x="534" y="172.5" font-size="12" font-weight="500" fill="#1d1d1f">⌘.</text>
-  <text x="346" y="209.9" font-size="13" font-weight="400" fill="#1d1d1f">Save Audio</text>
-  <rect x="523" y="194" width="33" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
-  <text x="530" y="209.5" font-size="12" font-weight="500" fill="#1d1d1f">⌘S</text>
-  <text x="339" y="248" font-size="12" font-weight="600" fill="#7a7a7e">Both Panels</text>
-  <text x="346" y="280.9" font-size="13" font-weight="400" fill="#1d1d1f">Larger Text</text>
-  <rect x="523" y="265" width="33" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
-  <text x="530" y="280.5" font-size="12" font-weight="500" fill="#1d1d1f">⌘=</text>
-  <text x="346" y="317.9" font-size="13" font-weight="400" fill="#1d1d1f">Smaller Text</text>
-  <rect x="525" y="302" width="31" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
-  <text x="532" y="317.5" font-size="12" font-weight="500" fill="#1d1d1f">⌘-</text>
-  <text x="346" y="354.9" font-size="13" font-weight="400" fill="#1d1d1f">Default Text Size</text>
-  <rect x="523" y="339" width="33" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
-  <text x="530" y="354.5" font-size="12" font-weight="500" fill="#1d1d1f">⌘0</text>
-  <rect x="268.5" y="607" width="35" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
-  <text x="275.5" y="622.5" font-size="12" font-weight="500" fill="#1d1d1f">esc</text>
-  <text x="310.5" y="622.5" font-size="12" font-weight="400" fill="#7a7a7e">Close</text>
+  <rect x="264" y="561" width="29" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="271" y="576.5" font-size="12" font-weight="500" fill="#1d1d1f">⌘.</text>
+  <text x="332" y="103" font-size="12" font-weight="600" fill="#7a7a7e">Speech Panel</text>
+  <text x="339" y="135.9" font-size="13" font-weight="400" fill="#1d1d1f">Speak</text>
+  <rect x="511" y="120" width="38" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="518" y="135.5" font-size="12" font-weight="500" fill="#1d1d1f">⌘↩</text>
+  <text x="339" y="172.9" font-size="13" font-weight="400" fill="#1d1d1f">Stop Speaking</text>
+  <rect x="520" y="157" width="29" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="527" y="172.5" font-size="12" font-weight="500" fill="#1d1d1f">⌘.</text>
+  <text x="339" y="209.9" font-size="13" font-weight="400" fill="#1d1d1f">Save Audio</text>
+  <rect x="516" y="194" width="33" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="523" y="209.5" font-size="12" font-weight="500" fill="#1d1d1f">⌘S</text>
+  <text x="332" y="248" font-size="12" font-weight="600" fill="#7a7a7e">Both Panels</text>
+  <text x="339" y="280.9" font-size="13" font-weight="400" fill="#1d1d1f">Larger Text</text>
+  <rect x="516" y="265" width="33" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="523" y="280.5" font-size="12" font-weight="500" fill="#1d1d1f">⌘=</text>
+  <text x="339" y="317.9" font-size="13" font-weight="400" fill="#1d1d1f">Smaller Text</text>
+  <rect x="518" y="302" width="31" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="525" y="317.5" font-size="12" font-weight="500" fill="#1d1d1f">⌘-</text>
+  <text x="339" y="354.9" font-size="13" font-weight="400" fill="#1d1d1f">Default Text Size</text>
+  <rect x="516" y="339" width="33" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="523" y="354.5" font-size="12" font-weight="500" fill="#1d1d1f">⌘0</text>
+  <rect x="265" y="607" width="35" height="22" rx="5" fill="#ffffff" stroke="#000" stroke-opacity="0.16"/>
+  <text x="272" y="622.5" font-size="12" font-weight="500" fill="#1d1d1f">esc</text>
+  <text x="307" y="622.5" font-size="12" font-weight="400" fill="#7a7a7e">Close</text>
 </svg>
