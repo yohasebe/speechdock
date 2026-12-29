@@ -68,6 +68,8 @@ final class RegressionTests: XCTestCase {
         XCTAssertEqual(result, "partial")
         XCTAssertFalse(service.isListening)
         XCTAssertNil(service.delegate)
+        try? await Task.sleep(for: .milliseconds(50))
+        XCTAssertTrue(service.wasCancelled)
     }
 
     @MainActor
@@ -359,11 +361,15 @@ private final class FinishingSTT: RealtimeSTTService {
     var vadSilenceDuration: TimeInterval = 0
     var finished = false
     var finishes = true
+    var wasCancelled = false
     var finalText: String? = "final result"
     func startListening() async throws {}
     func stopListening() { isListening = false }
     func finishListening() async {
-        guard finishes else { return try! await Task.sleep(for: .seconds(1)) }
+        guard finishes else {
+            do { try await Task.sleep(for: .seconds(30)) } catch { wasCancelled = true }
+            return
+        }
         stopListening()
         await Task.yield()
         if let finalText { delegate?.realtimeSTT(self, didReceiveFinalResult: finalText) }

@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Closing the panel cancels a file transcription, so its result no longer appears in other text.
 - Recording while a translation is shown adds to the original text.
 - Reading text aloud or from the screen waits until the floating mic has pasted its text instead of discarding it.
+- The floating mic pastes only into the app it was started from, and leaves the text on the clipboard when another app is in front.
 - Cancelling a screen text selection brings the speech panel and its text back.
 - A transcription that cannot be written to the history is reported and stays in the panel.
 - AppleScript reports an error when a quick transcription cannot start because another transcription is running.

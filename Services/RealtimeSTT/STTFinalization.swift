@@ -13,6 +13,7 @@ final class STTFinalization: RealtimeSTTDelegate {
         await withCheckedContinuation { continuation in
             var isWaiting = true
             var timeout: Task<Void, Never>?
+            var finishing: Task<Void, Never>?
             let resume = {
                 guard isWaiting else { return }
                 isWaiting = false
@@ -22,9 +23,10 @@ final class STTFinalization: RealtimeSTTDelegate {
             timeout = Task {
                 guard (try? await Task.sleep(for: limit)) != nil else { return }
                 service.stopListening()
+                finishing?.cancel()
                 resume()
             }
-            Task {
+            finishing = Task {
                 await service.finishListening()
                 resume()
             }

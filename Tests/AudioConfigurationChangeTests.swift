@@ -36,6 +36,47 @@ final class AudioConfigurationChangeTests: XCTestCase {
         }
     }
 
+    func testFloatingMicStaysBusyUntilItsTextIsPasted() async {
+        let manager = FloatingMicButtonManager.shared
+        let state = AppState(startServices: false)
+        if manager.isVisible { manager.hide() }
+        manager.show(appState: state)
+        let inserter = manager.insertText
+        defer {
+            manager.insertText = inserter
+            manager.hide()
+        }
+        let started = expectation(description: "paste started")
+        var inserted: [String] = []
+        var finishPaste: CheckedContinuation<Void, Never>?
+        manager.insertText = { text in
+            inserted.append(text)
+            await withCheckedContinuation { finishPaste = $0; started.fulfill() }
+        }
+        let service = StubSTT()
+        service.delegate = manager
+        state.startedByFloatingMic = true
+        state.realtimeSTTService = service
+        state.currentTranscription = "Spoken"
+        state.isRecording = true
+        state.transcriptionState = .recording
+
+        // The service reports the end and the error one after the other.
+        service.stopAfterAudioConfigurationChange(of: AVAudioEngine())
+        XCTAssertTrue(state.isFloatingMicBusy)
+        await fulfillment(of: [started], timeout: 2)
+        manager.stopRecording()
+        manager.startRecording()
+        XCTAssertTrue(state.isFloatingMicBusy)
+        XCTAssertEqual(state.transcriptionState, .processing)
+
+        finishPaste?.resume()
+        for _ in 0..<20 where state.isTranscriptionBusy { try? await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertEqual(inserted, ["Spoken"])
+        XCTAssertFalse(state.isTranscriptionBusy)
+        guard case .error = state.transcriptionState else { return XCTFail("The error should be shown after the paste") }
+    }
+
     func testObserverFiresOnlyForItsEngineUntilReleased() {
         let engine = AVAudioEngine()
         let otherEngine = AVAudioEngine()

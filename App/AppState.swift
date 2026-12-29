@@ -927,6 +927,7 @@ final class AppState {
         resultSourceSTTService = nil
         let wasOpen = showFloatingWindow
         showSTTPanel(allowAutoStart: false)
+        transcriptionPanelID = UUID()
         guard wasOpen, let textView = PanelTextViewHolder.shared.textView else {
             keepUnlessInHistory(wasOpen ? transcriptionPanelText : currentTranscription)
             currentTranscription = entry.text
@@ -1117,7 +1118,9 @@ final class AppState {
             guard realtimeSTTService === startingService else { startingService.stopListening(); return false }
             return startingService.isListening
         } catch is CancellationError {
-            // Cancellation leaves the state chosen by stop/cancel intact.
+            // Cancellation leaves the state chosen by stop/cancel intact. The microphone may
+            // have started after the cancellation.
+            startingService.stopListening()
             return false
         } catch {
             startingService.stopListening()
@@ -1214,7 +1217,7 @@ final class AppState {
         hideWindowAndPaste(text)
     }
 
-    /// Tells one opening of the transcription panel from the next.
+    /// Changes with each new text in the transcription panel, so that a file dropped on the last one is not added to it.
     @ObservationIgnored private(set) var transcriptionPanelID = UUID()
 
     private func showFloatingWindowWithState() {
@@ -1834,6 +1837,7 @@ final class AppState {
         // A late result from the stopped recording, or a translation still running,
         // would otherwise bring the cleared text back.
         resultSourceSTTService = nil
+        transcriptionPanelID = UUID()
         if translationState.isTranslating { cancelTranslation() }
         currentTranscription = ""
         if translationState.isTranslated {

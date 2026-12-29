@@ -278,6 +278,8 @@ final class FloatingMicButtonManager {
     }
 
     private var startTask: Task<Void, Never>?
+    /// Puts the final text into the target app; replaced in tests.
+    lazy var insertText: (String) async -> Void = { [weak self] in await self?.insertFinalText($0) }
     private var finishRecordingTask: Task<String, Never>?
     /// Why the recording being finished failed, kept so finishing ends in the error state
     private var finishingErrorMessage: String?
@@ -327,10 +329,11 @@ final class FloatingMicButtonManager {
             if !finalText.isEmpty {
                 NotificationCenter.default.post(name: FloatingMicConstants.transcriptionUpdatedNotification,
                     object: finalText)
-                await insertFinalText(finalText)
+                await insertText(finalText)
             } else {
                 FloatingMicTextHUD.shared.hideUnlessShowingError()
             }
+            guard appState.transcriptionState == .processing else { return finalText }
             appState.transcriptionState = finishingErrorMessage.map { .error($0) } ?? .idle
             appState.currentTranscription = ""
             lastInsertedPartialText = ""
@@ -383,6 +386,7 @@ final class FloatingMicButtonManager {
         // Save clipboard state for restoration after paste
         let savedClipboardState = ClipboardService.shared.saveClipboardState()
         let targetAppToActivate = targetApp
+        let pasteTarget = targetApp ?? NSWorkspace.shared.frontmostApplication
 
         // Clear targetApp early to prevent stale reference
         targetApp = nil
@@ -419,16 +423,9 @@ final class FloatingMicButtonManager {
                 try? await Task.sleep(for: .milliseconds(150))
                 if NSWorkspace.shared.frontmostApplication?.processIdentifier == targetApp.processIdentifier { break }
             }
-            guard NSWorkspace.shared.frontmostApplication?.processIdentifier == targetApp.processIdentifier else {
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(text, forType: .string)
-                ClipboardNotice.shared.showCopied()
-                FloatingMicTextHUD.shared.hideUnlessShowingError()
-                return
-            }
         }
 
-        let pasted = await ClipboardService.shared.copyAndPaste(text)
+        let pasted = await ClipboardService.shared.copyAndPaste(text, into: pasteTarget)
         try? await Task.sleep(for: .milliseconds(200))
         // A text that was not pasted stays on the clipboard for the user to paste.
         if pasted { ClipboardService.shared.restoreClipboardState(savedClipboardState) }
@@ -812,10 +809,10 @@ extension FloatingMicButtonManager: RealtimeSTTDelegate {
             startTask?.cancel()
             appState.stopRecording()
         }
-        appState.transcriptionState = .error(error.localizedDescription)
         stopRecording()
-        // Only a finishing in progress ends in this error; none means nothing to finish
+        // The text received so far is still pasted; the error is shown as the state after that.
         if finishRecordingTask != nil { finishingErrorMessage = error.localizedDescription }
+        else { appState.transcriptionState = .error(error.localizedDescription) }
         if let frame { FloatingMicTextHUD.shared.showError(error.localizedDescription, near: frame) }
     }
 

@@ -21,10 +21,11 @@ final class ClipboardService {
         pasteboard.setString(text, forType: .string)
     }
 
-    /// Copy text and paste it to the frontmost application
+    /// Copy text and paste it to the frontmost application. With `expectedApp`, the text is
+    /// only copied when another app is in front.
     /// Uses polling to verify clipboard update before pasting, with retry logic
     @discardableResult
-    func copyAndPaste(_ text: String) async -> Bool {
+    func copyAndPaste(_ text: String, into expectedApp: NSRunningApplication? = nil) async -> Bool {
         // Perform clipboard operations synchronously on main thread
         let success = await MainActor.run {
             clipboardLock.lock()
@@ -71,6 +72,10 @@ final class ClipboardService {
         }
 
         let target = await MainActor.run { NSWorkspace.shared.frontmostApplication }
+        if let expectedApp, target?.processIdentifier != expectedApp.processIdentifier {
+            await MainActor.run { ClipboardNotice.shared.showCopied() }
+            return false
+        }
         if let target, target.processIdentifier != getpid(), !AppControlAccess.allows(target) {
             await MainActor.run {
                 ClipboardNotice.shared.showCopied(wasPasted: false)
