@@ -82,6 +82,8 @@ final class GrokRealtimeSTT: NSObject, RealtimeSTTService {
         guard let apiKey = await apiKeyManager.apiKey(for: .grok) else {
             throw RealtimeSTTError.apiError(apiKeyManager.unavailableReason(for: .grok))
         }
+        // Stopped while waiting for the key: the microphone stays closed
+        try Task.checkCancellation()
 
         isIntentionallyStopping = false
         reconnectAttempts = 0

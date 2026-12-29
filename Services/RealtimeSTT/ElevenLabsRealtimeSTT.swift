@@ -57,6 +57,8 @@ final class ElevenLabsRealtimeSTT: NSObject, RealtimeSTTService {
         guard let apiKey = await apiKeyManager.apiKey(for: .elevenLabs) else {
             throw RealtimeSTTError.apiError(apiKeyManager.unavailableReason(for: .elevenLabs))
         }
+        // Stopped while waiting for the key: the microphone stays closed
+        try Task.checkCancellation()
 
         // Stop any existing session
         stopListening()

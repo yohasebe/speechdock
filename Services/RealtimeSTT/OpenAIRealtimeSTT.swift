@@ -89,6 +89,8 @@ final class OpenAIRealtimeSTT: NSObject, RealtimeSTTService {
         guard let apiKey = await apiKeyManager.apiKey(for: .openAI) else {
             throw RealtimeSTTError.apiError(apiKeyManager.unavailableReason(for: .openAI))
         }
+        // Stopped while waiting for the key: the microphone stays closed
+        try Task.checkCancellation()
 
         // Stop any existing session
         stopListening()

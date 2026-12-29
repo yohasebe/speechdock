@@ -59,6 +59,8 @@ final class GeminiRealtimeSTT: NSObject, RealtimeSTTService {
         guard let apiKey = await apiKeyManager.apiKey(for: .gemini) else {
             throw RealtimeSTTError.apiError(apiKeyManager.unavailableReason(for: .gemini))
         }
+        // Stopped while waiting for the key: the microphone stays closed
+        try Task.checkCancellation()
 
         // Stop any existing session
         stopListening()

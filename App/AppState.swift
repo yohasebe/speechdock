@@ -2591,8 +2591,12 @@ extension AppState: RealtimeSTTDelegate {
             transcriptionState = .error(error.localizedDescription)
         }
 
-        // Clean up the service if it was in processing state
         realtimeSTTService = nil
+        // A service that gave up reconnecting still has the microphone open. Its text is kept above.
+        if service.isListening {
+            service.delegate = nil
+            service.stopListening()
+        }
 
         // Stop system audio capture if active
         if systemAudioCaptureService.isCapturing {
