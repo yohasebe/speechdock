@@ -344,13 +344,7 @@ final class FileTranscriptionService {
                     currentText.append(char)
                 }
 
-                if result.isFinal && !currentText.isEmpty {
-                    if accumulatedText.isEmpty {
-                        accumulatedText = currentText
-                    } else {
-                        accumulatedText += " " + currentText
-                    }
-                }
+                if result.isFinal { accumulatedText = accumulatedText.followed(by: currentText) }
             }
             return accumulatedText
         }
