@@ -20,7 +20,6 @@
 /* ===== STT Panel ===== */
 "Starting..." = "開始中...";
 "Recording..." = "録音中...";
-"Listening..." = "聞き取り中...";
 "Transcribing..." = "文字起こし中...";
 "Panel" = "パネル";
 "No Preview" = "プレビューなし";
@@ -304,7 +303,6 @@
 "No speech could be recognized." = "音声を認識できませんでした。";
 "Paste could not be verified. You can paste the copied text manually." = "ペーストを確認できませんでした。コピー済みのテキストを手動でペーストできます。";
 "Not pasted, because SpeechDock is not allowed to control this app. You can paste the copied text manually." = "このアプリを制御する許可がないため、ペーストしていません。コピーしたテキストを手動でペーストできます。";
-"Preparing speech recognition..." = "音声認識を準備中…";
 "Recording %@ — click or %@ to stop" = "録音中 %@ — クリックまたは%@で停止";
 "Shortcut conflicts" = "ショートカットの問題";
 "Shortcut could not be registered (error %d). Choose another combination." = "ショートカットを登録できません（エラー%d）。別のキーの組み合わせを選んでください。";
@@ -511,3 +509,7 @@
 "Open" = "開く";
 "Back" = "戻る";
 "All Shortcuts" = "キー一覧";
+
+/* ===== Recording status ===== */
+"Speak now" = "話してください";
+"Preparing the microphone..." = "マイクを準備中...";

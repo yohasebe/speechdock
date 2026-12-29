@@ -194,7 +194,7 @@ final class MacOSRealtimeSTT: NSObject, RealtimeSTTService {
 
         // Start session timer for automatic restart (only on initial start, not restart)
         if !isRestarting {
-            audioLevelMonitor.start()
+            audioLevelMonitor.start(for: self)
             sessionStartTime = Date()
             startSessionRestartTimer()
             delegate?.realtimeSTT(self, didChangeListeningState: true)
@@ -252,7 +252,7 @@ final class MacOSRealtimeSTT: NSObject, RealtimeSTTService {
                 audioEngine?.stop()
                 audioEngine?.inputNode.removeTap(onBus: 0)
                 configurationObserver = nil
-                audioLevelMonitor.stop()
+                audioLevelMonitor.stop(for: self)
 
                 isListening = false
                 isRestarting = false
@@ -383,7 +383,7 @@ final class MacOSRealtimeSTT: NSObject, RealtimeSTTService {
         audioEngine?.stop()
         audioEngine?.inputNode.removeTap(onBus: 0)
         configurationObserver = nil
-        audioLevelMonitor.stop()
+        audioLevelMonitor.stop(for: self)
 
         recognitionRequest?.endAudio()
         recognitionRequest = nil

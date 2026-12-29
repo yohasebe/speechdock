@@ -20,7 +20,6 @@
 /* ===== STT Panel ===== */
 "Starting..." = "Starting...";
 "Recording..." = "Recording...";
-"Listening..." = "Listening...";
 "Transcribing..." = "Transcribing...";
 "Panel" = "Panel";
 "No Preview" = "No Preview";
@@ -304,7 +303,6 @@
 "No speech could be recognized." = "No speech could be recognized.";
 "Paste could not be verified. You can paste the copied text manually." = "Paste could not be verified. You can paste the copied text manually.";
 "Not pasted, because SpeechDock is not allowed to control this app. You can paste the copied text manually." = "Not pasted, because SpeechDock is not allowed to control this app. You can paste the copied text manually.";
-"Preparing speech recognition..." = "Preparing speech recognition...";
 "Recording %@ — click or %@ to stop" = "Recording %@ — click or %@ to stop";
 "Shortcut conflicts" = "Shortcut conflicts";
 "Shortcut could not be registered (error %d). Choose another combination." = "Shortcut could not be registered (error %d). Choose another combination.";
@@ -511,3 +509,7 @@
 "Open" = "Open";
 "Back" = "Back";
 "All Shortcuts" = "All Shortcuts";
+
+/* ===== Recording status ===== */
+"Speak now" = "Speak now";
+"Preparing the microphone..." = "Preparing the microphone...";

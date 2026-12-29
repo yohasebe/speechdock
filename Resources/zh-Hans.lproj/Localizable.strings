@@ -20,7 +20,6 @@
 /* ===== STT Panel ===== */
 "Starting..." = "启动中...";
 "Recording..." = "录音中...";
-"Listening..." = "聆听中...";
 "Transcribing..." = "转录中...";
 "Panel" = "面板";
 "No Preview" = "无预览";
@@ -289,7 +288,6 @@
 "Not requested" = "尚未请求";
 "Paste could not be verified. You can paste the copied text manually." = "无法确认粘贴是否成功。您可以手动粘贴已复制的文本。";
 "Not pasted, because SpeechDock is not allowed to control this app. You can paste the copied text manually." = "SpeechDock 未获准控制此 App，因此未粘贴。您可以手动粘贴已复制的文本。";
-"Preparing speech recognition..." = "正在准备语音识别…";
 "Recording %@ — click or %@ to stop" = "正在录音 %@ — 点击或按 %@ 停止";
 "Restricted" = "受限";
 "Screen Recording access is needed to capture system or app audio." = "捕获系统或应用音频需要屏幕录制权限。";
@@ -501,3 +499,7 @@
 "Open" = "打开";
 "Back" = "返回";
 "All Shortcuts" = "所有快捷键";
+
+/* ===== Recording status ===== */
+"Speak now" = "请开始讲话";
+"Preparing the microphone..." = "正在准备麦克风...";

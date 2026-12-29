@@ -27,6 +27,9 @@ protocol RealtimeSTTService: AnyObject {
     func finishListening() async
     func availableModels() -> [RealtimeSTTModelInfo]
 
+    /// Stop recording new sound while the service is still starting; what was recorded is kept.
+    func stopInput()
+
     /// Process audio buffer from external source (system audio, app audio)
     /// Only used when audioSource == .external
     func processAudioBuffer(_ buffer: AVAudioPCMBuffer)
@@ -50,6 +53,7 @@ struct RealtimeSTTModelInfo: Identifiable, Hashable {
 // MARK: - Default Model ID
 
 extension RealtimeSTTService {
+    func stopInput() {}
     func finishListening() async { stopListening() }
 
     /// End a session whose microphone engine stopped after an audio configuration

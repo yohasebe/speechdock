@@ -41,6 +41,7 @@ struct TranscriptionFloatingView: View {
     }
 
     private var prompt: PanelPrompt? {
+        if editedText.isEmpty, appState.invitesSpeech { return PanelPrompt(title: "Speak now", symbol: "mic.fill") }
         guard editedText.isEmpty, !isBusy, appState.transcriptionState != .processing else { return nil }
         return PanelPrompt(title: "Turn speech into text",
                            keys: shortcuts.shortcut(for: .sttRecord).displayString,
@@ -240,8 +241,13 @@ struct TranscriptionFloatingView: View {
     @ViewBuilder
     private var notice: some View {
         switch appState.transcriptionState {
-        case .preparing:
-            PanelNotice(kind: .progress, text: appState.recordingPreparationMessage ?? NSLocalizedString("Starting...", comment: "STT preparation"))
+        case .preparing, .recording:
+            if appState.invitesSpeech {
+                // An empty panel says it in the middle
+                if !editedText.isEmpty { PanelNotice(kind: .ready, text: NSLocalizedString("Speak now", comment: "Recording status")) }
+            } else if !appState.isHearing, appState.transcriptionState == .preparing || appState.selectedAudioInputSourceType == .microphone {
+                PanelNotice(kind: .progress, text: appState.recordingPreparationMessage ?? NSLocalizedString("Preparing the microphone...", comment: "Recording status"))
+            }
         case .transcribingFile:
             PanelNotice(kind: .progress, text: NSLocalizedString("Transcribing file...", comment: "Panel status")) {
                 appState.cancelFileTranscription()
@@ -250,7 +256,7 @@ struct TranscriptionFloatingView: View {
             PanelNotice(kind: .progress, text: NSLocalizedString("Transcribing...", comment: "Panel status"))
         case .error(let message):
             PanelNotice(kind: .error, text: message)
-        case .idle, .result, .recording:
+        case .idle, .result:
             if case .error(let message) = appState.translationState {
                 PanelNotice(kind: .error, text: message)
             }
@@ -263,7 +269,7 @@ struct TranscriptionFloatingView: View {
 
     private var footer: some View {
         PanelFooter {
-            if appState.transcriptionState == .recording {
+            if appState.isHearing || appState.transcriptionState == .recording {
                 recordingStatus
             } else if !isBusy {
                 TranslationControls(appState: appState, text: textToTranslate)
@@ -312,10 +318,10 @@ struct TranscriptionFloatingView: View {
 
     @ViewBuilder
     private var recordButton: some View {
-        if appState.transcriptionState == .preparing {
-            RoundButton(title: "Cancel", symbol: "xmark", color: Palette.recording) { appState.stopRecording() }
+        if appState.transcriptionState == .preparing && !appState.isHearing {
+            RoundButton(title: "Cancel", symbol: "xmark", color: .secondary) { appState.stopRecording() }
                 .keyboardShortcut(.escape, modifiers: [])
-        } else if isRecording {
+        } else if isRecording || appState.isHearing {
             RoundButton(title: "Stop Recording", symbol: "stop.fill", color: Palette.recording, isActive: true) { appState.toggleRecording() }
                 .applyCustomShortcut(shortcuts.shortcut(for: .sttStop))
                 .help(Self.help("Stop Recording", shortcuts.shortcut(for: .sttStop)))
@@ -345,7 +351,7 @@ struct TranscriptionFloatingView: View {
             }
             .applyCustomShortcut(shortcut)
             .help(shortcut.displayString)
-            .disabled(editedText.isEmpty)
+            .disabled(appState.transcriptionState == .preparing || editedText.isEmpty)
         } else {
             PasteControl(manager: appState.floatingWindowManager, shortcut: shortcuts.shortcut(for: .sttPaste),
                          isMain: !editedText.isEmpty, canPaste: !editedText.isEmpty && !isTranscribingFile,

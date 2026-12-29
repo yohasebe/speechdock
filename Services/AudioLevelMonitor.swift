@@ -18,6 +18,13 @@ final class AudioLevelMonitor: ObservableObject {
     /// Whether audio is currently being monitored
     @Published private(set) var isActive: Bool = false
 
+    /// Whether sound has come in since `start`. A device that was just opened, such as a
+    /// Bluetooth headset, sends silence at first.
+    @Published private(set) var hasInput = false
+    private var startTime = Date()
+    /// Audio without any sound counts as input after this time, for a device that sends silence by itself.
+    private let maxInputWait: TimeInterval = 1.5
+
     // Smoothing parameters
     private let smoothingFactor: Float = 0.3  // Higher = more responsive
     private let peakDecayRate: Float = 0.95   // How fast peak decays
@@ -34,26 +41,26 @@ final class AudioLevelMonitor: ObservableObject {
         private let lock = NSLock()
         private var level: Float?
         private var isScheduled = false
+        private var hasSound = false
 
         /// Store the latest level. Returns true if the caller must schedule
         /// a main-actor drain, false if one is already scheduled.
-        func storeLevel(_ newLevel: Float) -> Bool {
+        func storeLevel(_ newLevel: Float, hasSound newSound: Bool) -> Bool {
             lock.lock()
             defer { lock.unlock() }
             level = newLevel
+            if newSound { hasSound = true }
             if isScheduled { return false }
             isScheduled = true
             return true
         }
 
         /// Take the latest level and clear the scheduled flag.
-        func takeLevel() -> Float? {
+        func takeLevel() -> (level: Float, hasSound: Bool)? {
             lock.lock()
             defer { lock.unlock() }
-            defer { isScheduled = false }
-            let latest = level
-            level = nil
-            return latest
+            defer { isScheduled = false; level = nil; hasSound = false }
+            return level.map { ($0, hasSound) }
         }
     }
     nonisolated private let pendingBox = PendingLevelBox()
@@ -81,11 +88,14 @@ final class AudioLevelMonitor: ObservableObject {
         // buffer is wasteful. Keep only the latest level and hop to the main
         // actor at most once per pending update.
         let box = pendingBox
-        guard box.storeLevel(normalizedLevel) else { return }
+        guard box.storeLevel(normalizedLevel, hasSound: rms > 0) else { return }
 
         // Dispatch to main actor for UI updates
         Task { @MainActor in
-            guard let normalizedLevel = box.takeLevel() else { return }
+            guard let (normalizedLevel, hasSound) = box.takeLevel() else { return }
+            if self.isActive, !self.hasInput, hasSound || Date().timeIntervalSince(self.startTime) > self.maxInputWait {
+                self.hasInput = true
+            }
 
             // Apply smoothing
             self.level = self.level * (1 - self.smoothingFactor) + normalizedLevel * self.smoothingFactor
@@ -137,9 +147,15 @@ final class AudioLevelMonitor: ObservableObject {
         return Int(min(800, max(300, baseDuration + noiseAdjustment)))
     }
 
+    /// The recording being monitored. A recording that ends late does not stop the next one.
+    private weak var owner: AnyObject?
+
     /// Start monitoring
-    func start() {
+    func start(for owner: AnyObject) {
+        self.owner = owner
         isActive = true
+        hasInput = false
+        startTime = Date()
         level = 0
         peakLevel = 0
         recentLevels.removeAll()
@@ -147,8 +163,11 @@ final class AudioLevelMonitor: ObservableObject {
     }
 
     /// Stop monitoring
-    func stop() {
+    func stop(for owner: AnyObject) {
+        guard self.owner === owner else { return }
+        self.owner = nil
         isActive = false
+        hasInput = false
         level = 0
         peakLevel = 0
         recentLevels.removeAll()

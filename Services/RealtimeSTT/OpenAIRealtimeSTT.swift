@@ -50,16 +50,9 @@ final class OpenAIRealtimeSTT: NSObject, RealtimeSTTService {
     // Audio level monitoring
     private let audioLevelMonitor = AudioLevelMonitor.shared
 
-    // Pre-buffer for initial audio (before WebSocket is ready)
-    private var preBuffer: [Data] = []
-    private var isPreBuffering = true
-    private let preBufferLock = NSLock()
-    // Maximum pre-buffer size (~5 seconds at 24kHz 16-bit mono = 240KB)
-    private let maxPreBufferSize = 250_000
-
-    // Settling time to skip initial mic noise (in seconds)
-    private let micSettlingTime: TimeInterval = 0.3
-    private var audioStartTime: Date?
+    // Audio recorded before the service is ready
+    // At most ~5 seconds at 24kHz 16-bit mono (240KB)
+    private let pendingAudio = PendingAudio(limit: 250_000)
 
     // Connection state tracking
     private var sessionCreated = false
@@ -112,19 +105,13 @@ final class OpenAIRealtimeSTT: NSObject, RealtimeSTTService {
         // Reset state
         accumulatedText = ""
         currentPartialText = ""
-        audioStartTime = nil
         lastAudioActivityTime = nil
         currentSegmentStartTime = nil
         hasUnfinalizedAudio = false
         commitInFlight = false
         commitInFlightStartTime = nil
-        preBufferLock.withLock {
-            preBuffer.removeAll()
-            isPreBuffering = true
-        }
-
-        // Mark when audio capture starts for settling time (applies to both mic and external)
-        audioStartTime = Date()
+        pendingAudio.clear()
+        pendingAudio.hold()
 
         // Start audio capture FIRST to avoid missing initial audio
         if audioSource == .microphone {
@@ -147,7 +134,7 @@ final class OpenAIRealtimeSTT: NSObject, RealtimeSTTService {
         }
 
         isListening = true
-        audioLevelMonitor.start()
+        audioLevelMonitor.start(for: self)
         delegate?.realtimeSTT(self, didChangeListeningState: true)
 
         // Connect WebSocket (audio is being pre-buffered meanwhile)
@@ -161,8 +148,8 @@ final class OpenAIRealtimeSTT: NSObject, RealtimeSTTService {
             // Configure the transcription session with adaptive VAD parameters
             try await configureSession()
 
-            // Flush pre-buffered audio
-            await flushPreBuffer()
+            await pendingAudio.send(sendAudioData)
+            await pendingAudio.waitUntilSent()
         } catch {
             // Clean up on failure so no reconnect task survives a thrown startListening
             dprint("OpenAIRealtimeSTT: startListening failed: \(error)")
@@ -187,13 +174,9 @@ final class OpenAIRealtimeSTT: NSObject, RealtimeSTTService {
         audioEngine = nil
         audioConverter = nil
         outputFormat = nil
-        audioLevelMonitor.stop()
+        audioLevelMonitor.stop(for: self)
 
-        // Clear pre-buffer
-        preBufferLock.lock()
-        preBuffer.removeAll()
-        isPreBuffering = false
-        preBufferLock.unlock()
+        pendingAudio.clear()
 
         // Capture WebSocket for the deferred close so subsequent state changes don't race.
         let task = webSocketTask
@@ -254,6 +237,12 @@ final class OpenAIRealtimeSTT: NSObject, RealtimeSTTService {
             session?.invalidateAndCancel()
             emitFinalResult()
         }
+    }
+
+    func stopInput() {
+        audioEngine?.stop()
+        audioEngine?.inputNode.removeTap(onBus: 0)
+        configurationObserver = nil
     }
 
     func finishListening() async {
@@ -470,6 +459,7 @@ final class OpenAIRealtimeSTT: NSObject, RealtimeSTTService {
         urlSession?.invalidateAndCancel()
         urlSession = nil
         sessionCreated = false
+        pendingAudio.hold()
 
         try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
         guard generation == connectionGeneration, isListening, !isIntentionallyStopping, !Task.isCancelled else { return }
@@ -481,6 +471,8 @@ final class OpenAIRealtimeSTT: NSObject, RealtimeSTTService {
             try await connectWebSocket(apiKey: apiKey)
             guard generation == connectionGeneration, !Task.isCancelled else { return }
             try await configureSession()
+            guard generation == connectionGeneration, !Task.isCancelled else { return }
+            await pendingAudio.send(sendAudioData)
             reconnectAttempts = 0  // Reset on successful reconnect
             dprint("OpenAIRealtimeSTT: Reconnected successfully")
 
@@ -654,8 +646,8 @@ final class OpenAIRealtimeSTT: NSObject, RealtimeSTTService {
             // Convert PCM on the render thread (nonisolated, no shared state)
             let pcmData = self.convertBufferToData(buffer, converter: capturedConverter, outFormat: capturedFormat)
 
-            // Everything that touches state (level monitor, isListening, settling
-            // skip, preBuffer, sendAudioData, updateClientVAD) hops to main
+            // Everything that touches state (level monitor, isListening,
+            // pendingAudio, sendAudioData, updateClientVAD) hops to main
             DispatchQueue.main.async {
                 if let samples = samples {
                     self.audioLevelMonitor.updateLevel(from: samples)
@@ -716,35 +708,10 @@ final class OpenAIRealtimeSTT: NSObject, RealtimeSTTService {
     private func sendPCMData(_ pcmData: Data) {
         guard isListening, !pcmData.isEmpty else { return }
 
-        // Skip audio during settling time to avoid initial noise being transcribed
-        // Applies to both microphone and external sources (system/app audio)
-        if let startTime = audioStartTime,
-           Date().timeIntervalSince(startTime) < micSettlingTime {
-            return
-        }
-
-        // Check if we should pre-buffer or send directly
-        preBufferLock.lock()
-        let shouldPreBuffer = isPreBuffering
-        preBufferLock.unlock()
-
-        if shouldPreBuffer {
-            preBufferLock.lock()
-            // Limit pre-buffer size to prevent memory issues during slow connections
-            let currentSize = preBuffer.reduce(0) { $0 + $1.count }
-            if currentSize + pcmData.count > maxPreBufferSize {
-                // Remove oldest data to make room (keep most recent audio)
-                var sizeToRemove = currentSize + pcmData.count - maxPreBufferSize
-                while sizeToRemove > 0 && !preBuffer.isEmpty {
-                    sizeToRemove -= preBuffer.removeFirst().count
-                }
-            }
-            preBuffer.append(pcmData)
-            preBufferLock.unlock()
-        } else {
-            sendAudioData(pcmData)
-            updateClientVAD()
-        }
+        noteSpeech()
+        guard !pendingAudio.keep(pcmData) else { return }
+        sendAudioData(pcmData)
+        updateClientVAD()
     }
 
     /// Client-side VAD: track audio level vs. adaptive threshold. When silence
@@ -765,21 +732,8 @@ final class OpenAIRealtimeSTT: NSObject, RealtimeSTTService {
             commitInFlightStartTime = nil
         }
 
-        let level = audioLevelMonitor.level
-        let threshold = clientVADThreshold()
         let silenceMs = clientVADSilenceDurationMs()
         let now = Date()
-
-        if level > threshold {
-            // Speech detected — extend activity window. Continue tracking even
-            // during commitInFlight so we don't miss a new utterance starting
-            // before `.completed` arrives.
-            lastAudioActivityTime = now
-            if currentSegmentStartTime == nil {
-                currentSegmentStartTime = now
-            }
-            hasUnfinalizedAudio = true
-        }
 
         // Don't attempt a new commit while one is in flight; the next one will
         // fire when `.completed` arrives (or after the timeout above).
@@ -800,6 +754,16 @@ final class OpenAIRealtimeSTT: NSObject, RealtimeSTTService {
             sendCommit(reason: "max-duration")
             return
         }
+    }
+
+    /// Marks speech in the audio just recorded. This includes audio still waiting to be sent, so that
+    /// words spoken before the service was ready are transcribed too, and a new utterance that starts
+    /// before `.completed` arrives.
+    private func noteSpeech() {
+        guard audioLevelMonitor.level > clientVADThreshold() else { return }
+        lastAudioActivityTime = Date()
+        if currentSegmentStartTime == nil { currentSegmentStartTime = lastAudioActivityTime }
+        hasUnfinalizedAudio = true
     }
 
     /// Client VAD threshold. External audio (videos with BGM) needs a lower bar
@@ -834,23 +798,6 @@ final class OpenAIRealtimeSTT: NSObject, RealtimeSTTService {
             task.send(.string(jsonString)) { _ in }
         }
         dprint("OpenAIRealtimeSTT: Sent input_audio_buffer.commit (reason=\(reason))")
-    }
-
-    private func flushPreBuffer() async {
-        let buffersToFlush = preBufferLock.withLock {
-            let buffers = preBuffer
-            preBuffer.removeAll()
-            isPreBuffering = false
-            return buffers
-        }
-        dprint("OpenAIRealtimeSTT: Flushing \(buffersToFlush.count) pre-buffered audio chunks")
-
-
-        for data in buffersToFlush {
-            sendAudioData(data)
-            // Small delay to avoid overwhelming the WebSocket
-            try? await Task.sleep(nanoseconds: 10_000_000)  // 10ms
-        }
     }
 
     private func sendAudioData(_ pcmData: Data) {

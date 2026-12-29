@@ -95,7 +95,11 @@ final class SpeechAnalyzerSTT: NSObject, RealtimeSTTService {
             isPreBuffering = true
         }
 
-        delegate?.realtimeSTT(self, didUpdatePreparation: NSLocalizedString("Preparing speech recognition...", comment: "STT preparation"))
+        // Start audio capture first, so nothing said while recognition gets ready is missed
+        if audioSource == .microphone { try await startAudioCapture() }
+        isListening = true
+        audioLevelMonitor.start(for: self)
+        delegate?.realtimeSTT(self, didChangeListeningState: true)
 
         // Create locale based on selected language
         // Note: macOS provider does not offer Auto — language is always explicitly set
@@ -155,6 +159,12 @@ final class SpeechAnalyzerSTT: NSObject, RealtimeSTTService {
             defer { progressTask.cancel(); installationProgress = nil }
             try await installationRequest.downloadAndInstall()
             debugLog("SpeechAnalyzerSTT: Language model installed")
+            try Task.checkCancellation()
+            guard startupGeneration == startup else { throw CancellationError() }
+            // The user is told to speak from here on
+            preBufferLock.withLock { preBuffer.removeAll() }
+            progressTask.cancel()
+            delegate?.realtimeSTT(self, didUpdatePreparation: nil)
         }
 
         try Task.checkCancellation()
@@ -198,19 +208,8 @@ final class SpeechAnalyzerSTT: NSObject, RealtimeSTTService {
 
         try Task.checkCancellation()
         guard startupGeneration == startup else { throw CancellationError() }
-        if audioSource == .microphone { try await startAudioCapture() }
-        try Task.checkCancellation()
-        guard startupGeneration == startup else {
-            audioEngine?.stop()
-            throw CancellationError()
-        }
-        isListening = true
-        audioLevelMonitor.start()
-        delegate?.realtimeSTT(self, didUpdatePreparation: nil)
-        delegate?.realtimeSTT(self, didChangeListeningState: true)
 
-        // Flush pre-buffered audio to the analyzer
-        await flushPreBuffer()
+        flushPreBuffer()
 
         #if DEBUG
         debugLog("SpeechAnalyzerSTT: Started listening with locale: \(locale.identifier) (total setup: \(Date().timeIntervalSince(startTime))s)")
@@ -218,6 +217,12 @@ final class SpeechAnalyzerSTT: NSObject, RealtimeSTTService {
     }
 
     private var finalizationTask: Task<Void, Never>?
+
+    func stopInput() {
+        audioEngine?.stop()
+        audioEngine?.inputNode.removeTap(onBus: 0)
+        configurationObserver = nil
+    }
 
     func finishListening() async {
         if isListening { stopListening() }
@@ -233,7 +238,7 @@ final class SpeechAnalyzerSTT: NSObject, RealtimeSTTService {
         audioEngine?.inputNode.removeTap(onBus: 0)
         configurationObserver = nil
         audioEngine = nil
-        audioLevelMonitor.stop()
+        audioLevelMonitor.stop(for: self)
 
         // Clear pre-buffer
         preBufferLock.lock()
@@ -309,16 +314,7 @@ final class SpeechAnalyzerSTT: NSObject, RealtimeSTTService {
             audioLevelMonitor.updateLevel(from: samples)
         }
 
-        // Handle pre-buffering or direct sending
-        preBufferLock.lock()
-        let shouldPreBuffer = isPreBuffering
-        preBufferLock.unlock()
-
-        if shouldPreBuffer {
-            addToPreBuffer(buffer)
-        } else {
-            bufferContinuation?.yield(buffer)
-        }
+        forward(buffer)
     }
 
     func availableModels() -> [RealtimeSTTModelInfo] {
@@ -359,16 +355,7 @@ final class SpeechAnalyzerSTT: NSObject, RealtimeSTTService {
                 self.audioLevelMonitor.updateLevel(from: samples)
             }
 
-            // Handle pre-buffering or direct sending
-            self.preBufferLock.lock()
-            let shouldPreBuffer = self.isPreBuffering
-            self.preBufferLock.unlock()
-
-            if shouldPreBuffer {
-                self.addToPreBuffer(buffer)
-            } else {
-                self.bufferContinuation?.yield(buffer)
-            }
+            self.forward(buffer)
         }
 
         // Start audio engine
@@ -379,68 +366,39 @@ final class SpeechAnalyzerSTT: NSObject, RealtimeSTTService {
         }
     }
 
-    private func addToPreBuffer(_ buffer: AVAudioPCMBuffer) {
-        // Create a copy of the buffer for storage
-        guard let bufferCopy = AVAudioPCMBuffer(pcmFormat: buffer.format, frameCapacity: buffer.frameCapacity) else {
-            return
-        }
-        bufferCopy.frameLength = buffer.frameLength
-
-        if let srcData = buffer.floatChannelData, let dstData = bufferCopy.floatChannelData {
-            for channel in 0..<Int(buffer.format.channelCount) {
-                memcpy(dstData[channel], srcData[channel], Int(buffer.frameLength) * MemoryLayout<Float>.size)
+    /// Passes audio on in the order it was recorded, or keeps it until the analyzer is ready.
+    private func forward(_ buffer: AVAudioPCMBuffer) {
+        preBufferLock.withLock {
+            guard isPreBuffering else {
+                bufferContinuation?.yield(buffer)
+                return
             }
+            guard let copy = Self.copy(of: buffer) else { return }
+            preBuffer.append(copy)
+            let maxFrames = Int(maxPreBufferDuration * buffer.format.sampleRate)
+            var frames = preBuffer.reduce(0) { $0 + Int($1.frameLength) }
+            while frames > maxFrames, preBuffer.count > 1 { frames -= Int(preBuffer.removeFirst().frameLength) }
         }
-
-        preBufferLock.lock()
-        preBuffer.append(bufferCopy)
-
-        // Limit pre-buffer size based on duration
-        let sampleRate = buffer.format.sampleRate
-        let maxFrames = Int(maxPreBufferDuration * sampleRate)
-        var totalFrames = preBuffer.reduce(0) { $0 + Int($1.frameLength) }
-
-        while totalFrames > maxFrames && preBuffer.count > 1 {
-            let removed = preBuffer.removeFirst()
-            totalFrames -= Int(removed.frameLength)
-        }
-
-        preBufferLock.unlock()
-
-        #if DEBUG
-        if preBuffer.count % 20 == 0 {
-            debugLog("SpeechAnalyzerSTT: Pre-buffered \(preBuffer.count) buffers")
-        }
-        #endif
     }
 
-    private func flushPreBuffer() async {
-        let buffersToFlush = preBufferLock.withLock {
-            let buffers = preBuffer
+    private static func copy(of buffer: AVAudioPCMBuffer) -> AVAudioPCMBuffer? {
+        guard let copy = AVAudioPCMBuffer(pcmFormat: buffer.format, frameCapacity: buffer.frameCapacity) else { return nil }
+        copy.frameLength = buffer.frameLength
+        if let source = buffer.floatChannelData, let target = copy.floatChannelData {
+            for channel in 0..<Int(buffer.format.channelCount) {
+                memcpy(target[channel], source[channel], Int(buffer.frameLength) * MemoryLayout<Float>.size)
+            }
+        }
+        return copy
+    }
+
+    /// Sends the audio kept so far. New audio waits for the lock and follows it.
+    private func flushPreBuffer() {
+        preBufferLock.withLock {
+            debugLog("SpeechAnalyzerSTT: Flushing \(preBuffer.count) pre-buffered audio chunks")
+            preBuffer.forEach { bufferContinuation?.yield($0) }
             preBuffer.removeAll()
-            return buffers
-        }
-
-        #if DEBUG
-        debugLog("SpeechAnalyzerSTT: Flushing \(buffersToFlush.count) pre-buffered audio chunks")
-        #endif
-
-        // Enqueue through the same serial pipeline so pre-buffered audio stays
-        // ahead of live buffers in order
-        for buffer in buffersToFlush {
-            bufferContinuation?.yield(buffer)
-        }
-
-        // Stop pre-buffering only after the drained buffers are enqueued, then
-        // pick up any buffers that arrived while flushing
-        let stragglers = preBufferLock.withLock {
             isPreBuffering = false
-            let buffers = preBuffer
-            preBuffer.removeAll()
-            return buffers
-        }
-        for buffer in stragglers {
-            bufferContinuation?.yield(buffer)
         }
     }
 

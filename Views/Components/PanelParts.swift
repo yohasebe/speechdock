@@ -2,7 +2,7 @@ import SwiftUI
 
 /// What a speech panel is doing, or what went wrong: always the row above the text.
 struct PanelNotice: View {
-    enum Kind { case progress, error }
+    enum Kind { case progress, ready, error }
 
     let kind: Kind
     let text: String
@@ -12,6 +12,7 @@ struct PanelNotice: View {
         PanelNoticeRow {
             switch kind {
             case .progress: ProgressView().controlSize(.small)
+            case .ready: Image(systemName: "mic.fill").foregroundStyle(Palette.recording)
             case .error: Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Palette.recording)
             }
             Text(text)
@@ -44,18 +45,25 @@ struct PanelNoticeRow<Content: View>: View {
 /// What an empty panel says: what it does, and the ways to start.
 struct PanelPrompt: View {
     let title: LocalizedStringKey
-    let keys: String
-    let action: LocalizedStringKey
+    var symbol: String?
+    var keys: String?
+    var action: LocalizedStringKey = ""
     var note: LocalizedStringKey?
 
     var body: some View {
         VStack(spacing: 12) {
-            Text(title).font(.system(size: 19, weight: .semibold))
-            HStack(spacing: 7) {
-                KeyCap(keys: keys)
-                Text(action)
+            HStack(spacing: 9) {
+                if let symbol { Image(systemName: symbol).foregroundStyle(Palette.recording) }
+                Text(title)
             }
-            .foregroundStyle(.secondary)
+            .font(.system(size: 19, weight: .semibold))
+            if let keys {
+                HStack(spacing: 7) {
+                    KeyCap(keys: keys)
+                    Text(action)
+                }
+                .foregroundStyle(.secondary)
+            }
             if let note { Text(note).foregroundStyle(.secondary) }
         }
         .font(.system(size: 13))

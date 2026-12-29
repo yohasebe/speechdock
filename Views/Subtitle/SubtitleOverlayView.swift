@@ -216,7 +216,10 @@ struct SubtitleOverlayView: View {
 
             // Record and stop button (left side)
             recordButton
-            if appState.isRecording {
+            if appState.isRecordingActive && !appState.isHearing {
+                ProgressView().controlSize(.small).colorScheme(.dark)
+                    .accessibilityLabel("Preparing the microphone...")
+            } else if appState.isRecordingActive {
                 RecordingWaveform(barCount: 16, color: .white.opacity(0.7))
                 if appState.subtitleTranslationEnabled && appState.subtitleTranslationState.isTranslating {
                     ProgressView().controlSize(.small).colorScheme(.dark)

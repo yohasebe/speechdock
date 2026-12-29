@@ -20,7 +20,6 @@
 /* ===== STT Panel ===== */
 "Starting..." = "시작 중...";
 "Recording..." = "녹음 중...";
-"Listening..." = "듣는 중...";
 "Transcribing..." = "받아쓰기 중...";
 "Panel" = "패널";
 "No Preview" = "미리보기 없음";
@@ -289,7 +288,6 @@
 "Not requested" = "요청하지 않음";
 "Paste could not be verified. You can paste the copied text manually." = "붙여넣기를 확인할 수 없습니다. 복사된 텍스트를 수동으로 붙여넣을 수 있습니다.";
 "Not pasted, because SpeechDock is not allowed to control this app. You can paste the copied text manually." = "SpeechDock에 이 앱을 제어할 권한이 없어 붙여넣지 않았습니다. 복사한 텍스트를 직접 붙여넣을 수 있습니다.";
-"Preparing speech recognition..." = "음성 인식 준비 중…";
 "Recording %@ — click or %@ to stop" = "녹음 중 %@ — 클릭하거나 %@ 키로 중지";
 "Restricted" = "제한됨";
 "Screen Recording access is needed to capture system or app audio." = "시스템 또는 앱 오디오를 캡처하려면 화면 기록 권한이 필요합니다.";
@@ -501,3 +499,7 @@
 "Open" = "열기";
 "Back" = "뒤로";
 "All Shortcuts" = "모든 단축키";
+
+/* ===== Recording status ===== */
+"Speak now" = "말씀하세요";
+"Preparing the microphone..." = "마이크 준비 중...";

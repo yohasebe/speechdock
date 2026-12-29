@@ -401,12 +401,15 @@ struct FloatingMicTextHUDView: View {
         VStack(alignment: .leading, spacing: 8) {
             // Header with recording indicator and stop shortcut
             HStack(spacing: 6) {
-                if AppState.shared.isRecording {
+                if AppState.shared.isHearing {
                     RecordingWaveform(barCount: 18)
                 } else {
                     ProgressView().controlSize(.small)
-                    Text(AppState.shared.transcriptionState == .preparing ? "Preparing speech recognition..." : "Pasting...")
-                        .foregroundStyle(.secondary)
+                    if let message = AppState.shared.recordingPreparationMessage { Text(message).foregroundStyle(.secondary) }
+                    else {
+                        Text(AppState.shared.isRecordingActive ? "Preparing the microphone..." : "Pasting...")
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 Spacer()
                 if AppState.shared.isRecordingActive {
@@ -418,9 +421,10 @@ struct FloatingMicTextHUDView: View {
 
             // Scrollable transcription text area
             if text.isEmpty {
-                Text(AppState.shared.recordingPreparationMessage ?? NSLocalizedString("Listening...", comment: "Quick microphone state"))
-                    .font(.system(size: fontSize))
-                    .foregroundStyle(.secondary)
+                // Kept in place while the microphone gets ready, so the text does not move
+                Text("Speak now")
+                    .font(.system(size: fontSize, weight: .medium))
+                    .opacity(AppState.shared.isHearing ? 1 : 0)
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 ScrollViewReader { proxy in

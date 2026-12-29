@@ -17,6 +17,13 @@ final class STTFinalization: RealtimeSTTDelegate {
     static func finish(_ service: RealtimeSTTService, initialText: String, limit: Duration = .seconds(10)) async -> String {
         let collector = STTFinalization(text: initialText)
         service.delegate = collector
+        await wait(for: service, limit: limit)
+        service.delegate = nil
+        return collector.text.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Finishes the service and returns when its last results have been delivered, at the latest after `limit`.
+    static func wait(for service: RealtimeSTTService, limit: Duration = .seconds(10)) async {
         await withCheckedContinuation { continuation in
             var isWaiting = true
             var timeout: Task<Void, Never>?
@@ -38,8 +45,6 @@ final class STTFinalization: RealtimeSTTDelegate {
                 resume()
             }
         }
-        service.delegate = nil
-        return collector.text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     func realtimeSTT(_ service: RealtimeSTTService, didReceivePartialResult text: String) { self.text = text }

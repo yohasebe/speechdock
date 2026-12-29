@@ -20,7 +20,6 @@
 /* ===== STT Panel ===== */
 "Starting..." = "Wird gestartet ...";
 "Recording..." = "Aufnahme läuft ...";
-"Listening..." = "Hört zu ...";
 "Transcribing..." = "Transkription läuft ...";
 "Panel" = "Fenster";
 "No Preview" = "Keine Vorschau";
@@ -289,7 +288,6 @@
 "Not requested" = "Noch nicht angefragt";
 "Paste could not be verified. You can paste the copied text manually." = "Das Einfügen konnte nicht bestätigt werden. Sie können den kopierten Text manuell einfügen.";
 "Not pasted, because SpeechDock is not allowed to control this app. You can paste the copied text manually." = "Nicht eingefügt, da SpeechDock diese App nicht steuern darf. Sie können den kopierten Text manuell einfügen.";
-"Preparing speech recognition..." = "Spracherkennung wird vorbereitet …";
 "Recording %@ — click or %@ to stop" = "Aufnahme %@ — klicken oder %@ zum Stoppen";
 "Restricted" = "Eingeschränkt";
 "Screen Recording access is needed to capture system or app audio." = "Zum Erfassen von System- oder App-Audio ist die Berechtigung zur Bildschirmaufnahme nötig.";
@@ -501,3 +499,7 @@
 "Open" = "Öffnen";
 "Back" = "Zurück";
 "All Shortcuts" = "Alle Kurzbefehle";
+
+/* ===== Recording status ===== */
+"Speak now" = "Jetzt sprechen";
+"Preparing the microphone..." = "Mikrofon wird vorbereitet...";

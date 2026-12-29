@@ -166,8 +166,8 @@ struct CommandPaletteView: View {
 
     private var status: (text: LocalizedStringKey, color: Color)? {
         switch appState.transcriptionState {
-        case .preparing: return ("Starting...", Palette.recording)
-        case .recording: return ("Recording", Palette.recording)
+        case .preparing where !appState.isHearing: return ("Starting...", Palette.recording)
+        case .preparing, .recording: return ("Recording", Palette.recording)
         case .transcribingFile, .processing: return ("Transcribing...", Palette.recording)
         case .idle, .result, .error: break
         }

@@ -42,16 +42,9 @@ final class GeminiRealtimeSTT: NSObject, RealtimeSTTService {
     // Audio level monitoring
     private let audioLevelMonitor = AudioLevelMonitor.shared
 
-    // Pre-buffer for initial audio (before WebSocket is ready)
-    private var preBuffer: [Data] = []
-    private var isPreBuffering = true
-    private let preBufferLock = NSLock()
-    // Maximum pre-buffer size (~5 seconds at 16kHz 16-bit mono = 160KB)
-    private let maxPreBufferSize = 170_000
-
-    // Settling time to skip initial mic noise (in seconds)
-    private let micSettlingTime: TimeInterval = 0.3
-    private var audioStartTime: Date?
+    // Audio recorded before the service is ready
+    // At most ~5 seconds at 16kHz 16-bit mono (160KB)
+    private let pendingAudio = PendingAudio(limit: 170_000)
 
     // Connection state
     private var isSetupComplete = false
@@ -79,14 +72,8 @@ final class GeminiRealtimeSTT: NSObject, RealtimeSTTService {
         pendingInterimText = ""
         isSetupComplete = false
         isWebSocketConnected = false
-        audioStartTime = nil
-        preBufferLock.withLock {
-            preBuffer.removeAll()
-            isPreBuffering = true
-        }
-
-        // Mark when audio capture starts for settling time (applies to both mic and external)
-        audioStartTime = Date()
+        pendingAudio.clear()
+        pendingAudio.hold()
 
         // Start audio capture FIRST to avoid missing initial audio
         if audioSource == .microphone {
@@ -97,7 +84,7 @@ final class GeminiRealtimeSTT: NSObject, RealtimeSTTService {
         }
 
         isListening = true
-        audioLevelMonitor.start()
+        audioLevelMonitor.start(for: self)
         delegate?.realtimeSTT(self, didChangeListeningState: true)
 
         do {
@@ -110,8 +97,8 @@ final class GeminiRealtimeSTT: NSObject, RealtimeSTTService {
             // Wait for setup complete (audio stays in pre-buffer until then)
             try await waitForSetupComplete()
 
-            // Flush pre-buffered audio
-            await flushPreBuffer()
+            await pendingAudio.send(sendAudioData)
+            await pendingAudio.waitUntilSent()
         } catch {
             // Clean up on error
             dprint("GeminiRealtimeSTT: startListening failed: \(error)")
@@ -119,6 +106,12 @@ final class GeminiRealtimeSTT: NSObject, RealtimeSTTService {
             stopListening()
             throw error
         }
+    }
+
+    func stopInput() {
+        audioEngine?.stop()
+        audioEngine?.inputNode.removeTap(onBus: 0)
+        configurationObserver = nil
     }
 
     func finishListening() async {
@@ -169,13 +162,9 @@ final class GeminiRealtimeSTT: NSObject, RealtimeSTTService {
         audioEngine = nil
         audioConverter = nil
         outputFormat = nil
-        audioLevelMonitor.stop()
+        audioLevelMonitor.stop(for: self)
 
-        // Clear pre-buffer
-        preBufferLock.lock()
-        preBuffer.removeAll()
-        isPreBuffering = false
-        preBufferLock.unlock()
+        pendingAudio.clear()
 
         // Close WebSocket
         webSocketTask?.cancel(with: .normalClosure, reason: nil)
@@ -410,9 +399,7 @@ final class GeminiRealtimeSTT: NSObject, RealtimeSTTService {
         isSetupComplete = false
 
         // Keep audio in pre-buffer until the new session's setup completes
-        preBufferLock.withLock {
-            isPreBuffering = true
-        }
+        pendingAudio.hold()
 
         try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
         guard generation == connectionGeneration, isListening, !isIntentionallyStopping else { return }
@@ -427,7 +414,7 @@ final class GeminiRealtimeSTT: NSObject, RealtimeSTTService {
             guard generation == connectionGeneration, !Task.isCancelled else { return }
             try await waitForSetupComplete()
             guard generation == connectionGeneration, !Task.isCancelled else { return }
-            await flushPreBuffer()
+            await pendingAudio.send(sendAudioData)
             reconnectAttempts = 0
             dprint("GeminiRealtimeSTT: Reconnected successfully")
 
@@ -619,34 +606,7 @@ final class GeminiRealtimeSTT: NSObject, RealtimeSTTService {
     private func sendPCMData(_ pcmData: Data) {
         guard isListening, !pcmData.isEmpty else { return }
 
-        // Skip audio during settling time to avoid initial noise being transcribed
-        // Applies to both microphone and external sources (system/app audio)
-        if let startTime = audioStartTime,
-           Date().timeIntervalSince(startTime) < micSettlingTime {
-            return
-        }
-
-        // Check if we should pre-buffer or send directly
-        preBufferLock.lock()
-        let shouldPreBuffer = isPreBuffering
-        preBufferLock.unlock()
-
-        if shouldPreBuffer {
-            preBufferLock.lock()
-            // Limit pre-buffer size to prevent memory issues during slow connections
-            let currentSize = preBuffer.reduce(0) { $0 + $1.count }
-            if currentSize + pcmData.count > maxPreBufferSize {
-                // Remove oldest data to make room (keep most recent audio)
-                var sizeToRemove = currentSize + pcmData.count - maxPreBufferSize
-                while sizeToRemove > 0 && !preBuffer.isEmpty {
-                    sizeToRemove -= preBuffer.removeFirst().count
-                }
-            }
-            preBuffer.append(pcmData)
-            preBufferLock.unlock()
-        } else {
-            sendAudioData(pcmData)
-        }
+        if !pendingAudio.keep(pcmData) { sendAudioData(pcmData) }
     }
 
     /// For external audio source - called from main thread
@@ -687,35 +647,7 @@ final class GeminiRealtimeSTT: NSObject, RealtimeSTTService {
             return
         }
 
-        // Check if we should pre-buffer or send directly
-        preBufferLock.lock()
-        let shouldPreBuffer = isPreBuffering
-        preBufferLock.unlock()
-
-        if shouldPreBuffer {
-            preBufferLock.lock()
-            preBuffer.append(pcmData)
-            preBufferLock.unlock()
-        } else {
-            sendAudioData(pcmData)
-        }
-    }
-
-    private func flushPreBuffer() async {
-        let buffersToFlush = preBufferLock.withLock {
-            let buffers = preBuffer
-            preBuffer.removeAll()
-            isPreBuffering = false
-            return buffers
-        }
-        dprint("GeminiRealtimeSTT: Flushing \(buffersToFlush.count) pre-buffered audio chunks")
-
-
-        for data in buffersToFlush {
-            sendAudioData(data)
-            // Small delay to avoid overwhelming the WebSocket
-            try? await Task.sleep(nanoseconds: 10_000_000)  // 10ms
-        }
+        if !pendingAudio.keep(pcmData) { sendAudioData(pcmData) }
     }
 
     private func sendAudioData(_ pcmData: Data) {

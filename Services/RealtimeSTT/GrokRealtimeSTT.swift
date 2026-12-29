@@ -57,16 +57,9 @@ final class GrokRealtimeSTT: NSObject, RealtimeSTTService {
     // Audio level monitoring
     private let audioLevelMonitor = AudioLevelMonitor.shared
 
-    // Pre-buffer for initial audio (before WebSocket is ready)
-    private var preBuffer: [Data] = []
-    private var isPreBuffering = true
-    private let preBufferLock = NSLock()
-    // Maximum pre-buffer size (~5 seconds at 24kHz 16-bit mono = 240KB)
-    private let maxPreBufferSize = 250_000
-
-    // Settling time to skip initial mic noise (in seconds)
-    private let micSettlingTime: TimeInterval = 0.3
-    private var audioStartTime: Date?
+    // Audio recorded before the service is ready
+    // At most ~5 seconds at 24kHz 16-bit mono (240KB)
+    private let pendingAudio = PendingAudio(limit: 250_000)
 
     // Set when the server emits `transcript.created` (ready to accept audio).
     private var serverReady = false
@@ -105,14 +98,8 @@ final class GrokRealtimeSTT: NSObject, RealtimeSTTService {
         currentPartialText = ""
         lastAccumulatedSegment = nil
         transcriptDoneReceived = false
-        audioStartTime = nil
-        preBufferLock.withLock {
-            preBuffer.removeAll()
-            isPreBuffering = true
-        }
-
-        // Mark when audio capture starts for settling time (applies to both mic and external)
-        audioStartTime = Date()
+        pendingAudio.clear()
+        pendingAudio.hold()
 
         // Start audio capture FIRST to avoid missing initial audio
         if audioSource == .microphone {
@@ -135,7 +122,7 @@ final class GrokRealtimeSTT: NSObject, RealtimeSTTService {
         }
 
         isListening = true
-        audioLevelMonitor.start()
+        audioLevelMonitor.start(for: self)
         delegate?.realtimeSTT(self, didChangeListeningState: true)
 
         // Brief calibration period before connecting so the audio level monitor has
@@ -146,8 +133,8 @@ final class GrokRealtimeSTT: NSObject, RealtimeSTTService {
 
         try await connectWebSocket(apiKey: apiKey)
 
-        // Flush pre-buffered audio as binary frames
-        await flushPreBuffer()
+        await pendingAudio.send(sendAudioData)
+        await pendingAudio.waitUntilSent()
     }
 
     func stopListening() {
@@ -161,13 +148,9 @@ final class GrokRealtimeSTT: NSObject, RealtimeSTTService {
         audioEngine = nil
         audioConverter = nil
         outputFormat = nil
-        audioLevelMonitor.stop()
+        audioLevelMonitor.stop(for: self)
 
-        // Clear pre-buffer
-        preBufferLock.lock()
-        preBuffer.removeAll()
-        isPreBuffering = false
-        preBufferLock.unlock()
+        pendingAudio.clear()
 
         // Capture WebSocket handles for the deferred close. Setting the properties
         // to nil now lets a subsequent startListening create a fresh session without
@@ -225,6 +208,12 @@ final class GrokRealtimeSTT: NSObject, RealtimeSTTService {
             session?.invalidateAndCancel()
             emitFinalResult()
         }
+    }
+
+    func stopInput() {
+        audioEngine?.stop()
+        audioEngine?.inputNode.removeTap(onBus: 0)
+        configurationObserver = nil
     }
 
     func finishListening() async {
@@ -391,6 +380,7 @@ final class GrokRealtimeSTT: NSObject, RealtimeSTTService {
         urlSession?.invalidateAndCancel()
         urlSession = nil
         serverReady = false
+        pendingAudio.hold()
 
         try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
         guard generation == connectionGeneration, isListening, !isIntentionallyStopping else { return }
@@ -401,6 +391,7 @@ final class GrokRealtimeSTT: NSObject, RealtimeSTTService {
             }
             try await connectWebSocket(apiKey: apiKey)
             guard generation == connectionGeneration, !Task.isCancelled else { return }
+            await pendingAudio.send(sendAudioData)
             reconnectAttempts = 0
             dprint("GrokRealtimeSTT: Reconnected successfully")
         } catch {
@@ -593,46 +584,12 @@ final class GrokRealtimeSTT: NSObject, RealtimeSTTService {
     private func sendPCMData(_ pcmData: Data) {
         guard isListening, !pcmData.isEmpty else { return }
 
-        // Skip audio during settling time to avoid initial noise being transcribed
-        // Applies to both microphone and external sources (system/app audio)
-        if let startTime = audioStartTime,
-           Date().timeIntervalSince(startTime) < micSettlingTime {
-            return
-        }
-
-        // Check if we should pre-buffer or send directly
-        preBufferLock.lock()
-        let shouldPreBuffer = isPreBuffering
-        preBufferLock.unlock()
-
-        if shouldPreBuffer {
-            preBufferLock.lock()
-            // Limit pre-buffer size to prevent memory issues during slow connections
-            let currentSize = preBuffer.reduce(0) { $0 + $1.count }
-            if currentSize + pcmData.count > maxPreBufferSize {
-                // Remove oldest data to make room (keep most recent audio)
-                var sizeToRemove = currentSize + pcmData.count - maxPreBufferSize
-                while sizeToRemove > 0 && !preBuffer.isEmpty {
-                    sizeToRemove -= preBuffer.removeFirst().count
-                }
-            }
-            preBuffer.append(pcmData)
-            preBufferLock.unlock()
-        } else {
-            sendAudioData(pcmData)
-        }
+        if !pendingAudio.keep(pcmData) { sendAudioData(pcmData) }
     }
 
     /// For external audio source - called from main thread
     private func sendAudioBuffer(_ buffer: AVAudioPCMBuffer) {
         guard isListening else { return }
-
-        // Skip audio during settling time to avoid initial noise being transcribed
-        // Applies to both microphone and external sources (system/app audio)
-        if let startTime = audioStartTime,
-           Date().timeIntervalSince(startTime) < micSettlingTime {
-            return
-        }
 
         let pcmData: Data
 
@@ -668,43 +625,7 @@ final class GrokRealtimeSTT: NSObject, RealtimeSTTService {
             return
         }
 
-        // Check if we should pre-buffer or send directly
-        preBufferLock.lock()
-        let shouldPreBuffer = isPreBuffering
-        preBufferLock.unlock()
-
-        if shouldPreBuffer {
-            preBufferLock.lock()
-            // Limit pre-buffer size to prevent memory issues during slow connections
-            let currentSize = preBuffer.reduce(0) { $0 + $1.count }
-            if currentSize + pcmData.count > maxPreBufferSize {
-                // Remove oldest data to make room (keep most recent audio)
-                var sizeToRemove = currentSize + pcmData.count - maxPreBufferSize
-                while sizeToRemove > 0 && !preBuffer.isEmpty {
-                    sizeToRemove -= preBuffer.removeFirst().count
-                }
-            }
-            preBuffer.append(pcmData)
-            preBufferLock.unlock()
-        } else {
-            sendAudioData(pcmData)
-        }
-    }
-
-    private func flushPreBuffer() async {
-        let buffersToFlush = preBufferLock.withLock {
-            let buffers = preBuffer
-            preBuffer.removeAll()
-            isPreBuffering = false
-            return buffers
-        }
-        dprint("GrokRealtimeSTT: Flushing \(buffersToFlush.count) pre-buffered audio chunks")
-
-        for data in buffersToFlush {
-            sendAudioData(data)
-            // Small delay to avoid overwhelming the WebSocket
-            try? await Task.sleep(nanoseconds: 10_000_000)  // 10ms
-        }
+        if !pendingAudio.keep(pcmData) { sendAudioData(pcmData) }
     }
 
     private func sendAudioData(_ pcmData: Data) {

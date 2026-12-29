@@ -42,6 +42,11 @@ final class ElevenLabsRealtimeSTT: NSObject, RealtimeSTTService {
 
     // Connection state tracking
     private var sessionStarted = false
+    private var isStarting = false
+
+    // Audio recorded before the session starts
+    // At most ~5 seconds at 16kHz 16-bit mono (160KB)
+    private let pendingAudio = PendingAudio(limit: 170_000)
 
     // Auto-reconnect support
     private var isIntentionallyStopping = false
@@ -65,20 +70,34 @@ final class ElevenLabsRealtimeSTT: NSObject, RealtimeSTTService {
         committedSegments = CommittedSegmentCounter()
         currentPartialText = ""
 
-        // Connect WebSocket
-        try await connectWebSocket(apiKey: apiKey)
-
-        // Start audio capture
+        // Start audio capture first, so nothing said while connecting is missed
         if audioSource == .microphone {
             try await startAudioCapture()
         } else {
             // For external source, prepare the output format
             outputFormat = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: sampleRate, channels: 1, interleaved: true)
         }
-
+        pendingAudio.hold()
         isListening = true
-        audioLevelMonitor.start()
+        audioLevelMonitor.start(for: self)
         delegate?.realtimeSTT(self, didChangeListeningState: true)
+
+        isStarting = true
+        defer { isStarting = false }
+        do {
+            try await connectWebSocket(apiKey: apiKey)
+        } catch {
+            stopListening()
+            throw error
+        }
+        await pendingAudio.send(sendAudioData)
+        await pendingAudio.waitUntilSent()
+    }
+
+    func stopInput() {
+        audioEngine?.stop()
+        audioEngine?.inputNode.removeTap(onBus: 0)
+        configurationObserver = nil
     }
 
     func finishListening() async {
@@ -107,6 +126,7 @@ final class ElevenLabsRealtimeSTT: NSObject, RealtimeSTTService {
     func stopListening() {
         connectionGeneration = UUID()
         isIntentionallyStopping = true
+        pendingAudio.clear()
 
         // Stop audio engine
         audioEngine?.stop()
@@ -115,7 +135,7 @@ final class ElevenLabsRealtimeSTT: NSObject, RealtimeSTTService {
         audioEngine = nil
         audioConverter = nil
         outputFormat = nil
-        audioLevelMonitor.stop()
+        audioLevelMonitor.stop(for: self)
 
         // Close WebSocket
         webSocketTask?.cancel(with: .normalClosure, reason: nil)
@@ -258,7 +278,8 @@ final class ElevenLabsRealtimeSTT: NSObject, RealtimeSTTService {
                 } catch {
                     self.apiKeyManager.noteHandshake(of: task, provider: .elevenLabs)
                     await MainActor.run {
-                        guard self.acceptsMessages(from: task) else { return }
+                        // A failure to connect is thrown by startListening
+                        guard self.acceptsMessages(from: task), self.sessionStarted || !self.isStarting else { return }
                         if self.isListening && !self.isIntentionallyStopping {
                             let generation = self.connectionGeneration
                             Task {
@@ -301,6 +322,7 @@ final class ElevenLabsRealtimeSTT: NSObject, RealtimeSTTService {
         urlSession?.invalidateAndCancel()
         urlSession = nil
         sessionStarted = false
+        pendingAudio.hold()
 
         try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
         guard generation == connectionGeneration, isListening, !isIntentionallyStopping else { return }
@@ -311,6 +333,7 @@ final class ElevenLabsRealtimeSTT: NSObject, RealtimeSTTService {
             }
             try await connectWebSocket(apiKey: apiKey)
             guard generation == connectionGeneration, !Task.isCancelled else { return }
+            await pendingAudio.send(sendAudioData)
             reconnectAttempts = 0
             dprint("ElevenLabsRealtimeSTT: Reconnected successfully")
 
@@ -522,13 +545,18 @@ final class ElevenLabsRealtimeSTT: NSObject, RealtimeSTTService {
 
     /// Send PCM data - must be called from main thread
     private func sendPCMData(_ pcmData: Data) {
-        guard isListening, let webSocketTask = webSocketTask else { return }
+        guard isListening else { return }
 
         if pcmData.isEmpty {
             dprint("ElevenLabsRealtimeSTT: Empty PCM data after conversion")
 
             return
         }
+        if !pendingAudio.keep(pcmData) { sendAudioData(pcmData) }
+    }
+
+    private func sendAudioData(_ pcmData: Data) {
+        guard let webSocketTask else { return }
 
         // Send as base64 encoded audio chunk
         let base64Audio = pcmData.base64EncodedString()

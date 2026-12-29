@@ -592,14 +592,19 @@ final class AppState {
     private var willTerminateObserver: NSObjectProtocol?  // Flushes pending preference save on quit
     private var ttsService: TTSService?
     var recordingPreparationMessage: String?
+    /// Whether sound from the audio input has arrived in this recording.
+    private(set) var hasAudioInput = false
+    @ObservationIgnored private var audioInputObserver: AnyCancellable?
     private var recordingStartTask: Task<Void, Never>?
     private var fileTranscriptionTask: Task<Void, Never>?
 
     private let persistsPreferences: Bool
+    var sttServiceFactory: (RealtimeSTTProvider) -> RealtimeSTTService = { RealtimeSTTFactory.makeService(for: $0) }
     var ttsServiceFactory: (TTSProvider) -> TTSService = { TTSFactory.makeService(for: $0) }
 
     init(startServices: Bool = true) {
         persistsPreferences = startServices
+        audioInputObserver = AudioLevelMonitor.shared.$hasInput.removeDuplicates().sink { [weak self] in self?.hasAudioInput = $0 }
         guard startServices else { return }
         loadPreferences()
         // Record first launch date if not already set
@@ -698,6 +703,15 @@ final class AppState {
         }
     }
 
+    /// Whether what the user says now is recorded, also while recognition is still getting ready.
+    var isHearing: Bool { isRecordingActive && hasAudioInput && recordingPreparationMessage == nil }
+
+    /// Whether to tell the user to speak: the microphone is on and nothing has been recognized yet.
+    var invitesSpeech: Bool {
+        isHearing && (startedByFloatingMic ? currentTranscription.isEmpty
+            : currentSessionTranscription.isEmpty && selectedAudioInputSourceType == .microphone)
+    }
+
     /// Whether something is being spoken, is paused, or is about to be spoken.
     var isSpeechActive: Bool { ttsState == .loading || ttsState == .speaking || ttsState == .paused }
 
@@ -713,7 +727,20 @@ final class AppState {
     /// Stops the recording the way it was started: the floating mic pastes, the panel keeps the text.
     func stopActiveRecording() {
         if isQuickRecording { FloatingMicButtonManager.shared.stopRecording() }
-        else if isPanelRecording { stopRecording() }
+        else if isPanelRecording {
+            guard !stopsWhenStarted else { return }
+            if transcriptionState == .preparing, isHearing { stopInputWhileStarting(); stopsWhenStarted = true }
+            else { stopRecording() }
+        }
+    }
+
+    /// Whether the panel's recording was stopped after the user was told to speak, but before the
+    /// service was ready. It ends once what was said is transcribed.
+    @ObservationIgnored private var stopsWhenStarted = false
+
+    func stopInputWhileStarting() {
+        realtimeSTTService?.stopInput()
+        recordingPreparationMessage = NSLocalizedString("Transcribing...", comment: "STT processing")
     }
 
     /// Whether the recording shortcut brings the open panel back. A panel hidden for the
@@ -975,6 +1002,7 @@ final class AppState {
 
         returnToOriginalText()
         startedByFloatingMic = false
+        recordingDuration = 0
         if !showFloatingWindow { currentTranscription = "" }
 
         // Reset session transcription for subtitle display
@@ -996,6 +1024,7 @@ final class AppState {
 
         // Start realtime STT (audio capture and connection)
         recordingPreparationMessage = nil
+        stopsWhenStarted = false
         recordingStartTask = Task {
             await startRealtimeSTT()
             guard !Task.isCancelled else { return }
@@ -1035,6 +1064,13 @@ final class AppState {
                     }
                 }
             }
+            if stopsWhenStarted, isRecording, let service = realtimeSTTService {
+                await STTFinalization.wait(for: service)
+                // The panel adds the last result while the recording is still on
+                try? await Task.sleep(for: .milliseconds(50))
+                guard !Task.isCancelled, realtimeSTTService === service else { return }
+                stopRecording()
+            }
         }
     }
 
@@ -1045,7 +1081,7 @@ final class AppState {
         realtimeSTTService = nil
 
         // Create realtime STT service
-        realtimeSTTService = RealtimeSTTFactory.makeService(for: selectedRealtimeProvider)
+        realtimeSTTService = sttServiceFactory(selectedRealtimeProvider)
         realtimeSTTService?.delegate = self
 
         // Apply selected model if set
@@ -1105,7 +1141,7 @@ final class AppState {
         realtimeSTTService = nil
 
         // Create realtime STT service
-        realtimeSTTService = RealtimeSTTFactory.makeService(for: selectedRealtimeProvider)
+        realtimeSTTService = sttServiceFactory(selectedRealtimeProvider)
         realtimeSTTService?.delegate = delegate
 
         // Apply selected model if set
@@ -1165,6 +1201,7 @@ final class AppState {
 
     func stopRecording() {
         let wasRecording = isRecording
+        stopsWhenStarted = false
         recordingStartTask?.cancel()
         recordingStartTask = nil
         recordingPreparationMessage = nil
@@ -1199,6 +1236,7 @@ final class AppState {
     }
 
     private func saveToHistory(_ text: String) {
+        guard persistsPreferences else { return }
         HistoryAlert.reportingFailure(NSLocalizedString("Could Not Save to the History", comment: "History failure title")) {
             try TranscriptionHistoryService.shared.addEntry(text: text, provider: selectedRealtimeProvider.rawValue)
         }
@@ -2537,6 +2575,9 @@ extension AppState: RealtimeSTTDelegate {
         // (menu bar stuck on "Recording"), the duration timer firing every
         // 0.1s, and system audio capture running, even though the STT service
         // below is discarded.
+        recordingStartTask?.cancel()
+        recordingStartTask = nil
+        recordingPreparationMessage = nil
         isRecording = false
         stopDurationTimer()
 

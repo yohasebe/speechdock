@@ -11,9 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A command palette (Control-Option-/) runs the main features from the keyboard with one key each, without leaving the app in use.
 
 ### Changed
+- The transcription panel and the floating mic say when to start speaking.
 - The command palette replaces the shortcut list; press ? in the palette to see all shortcuts.
 - Speaking the selection or text on screen cannot be started during a transcription, which it used to end.
 - The transcription panel pastes into the front window of the app you were using unless you choose another.
+
+### Fixed
+- Words spoken right after starting a transcription are no longer lost while speech recognition gets ready or connects.
 
 ## [0.2.0] - 2026-12-29
 

@@ -35,7 +35,7 @@ struct FloatingMicButtonView: View {
                     .frame(width: buttonSize - 4, height: buttonSize - 4)
 
                 // Recording pulse animation
-                if appState.isRecording && !reduceMotion {
+                if appState.isHearing && !reduceMotion {
                     Circle()
                         .stroke(Palette.recording.opacity(0.5), lineWidth: 2)
                         .frame(width: buttonSize - 4, height: buttonSize - 4)
@@ -83,8 +83,8 @@ struct FloatingMicButtonView: View {
                 isHovering = hovering
             }
         }
-        .onChange(of: appState.isRecording) { _, isRecording in
-            if isRecording {
+        .onChange(of: appState.isHearing) { _, isHearing in
+            if isHearing {
                 pulseAnimation = !reduceMotion
             } else {
                 pulseAnimation = false
@@ -97,10 +97,10 @@ struct FloatingMicButtonView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(Text("Record with Floating Mic"))
-        .accessibilityValue(Text(LocalizedStringKey(appState.transcriptionState == .preparing ? "Preparing speech recognition..." : (appState.isRecording ? "Recording..." : "Stopped"))))
+        .accessibilityValue(Text(LocalizedStringKey(appState.isHearing ? "Recording..." : (appState.isRecordingActive ? "Preparing the microphone..." : "Stopped"))))
         .accessibilityHint(Text("Click to dictate; drag to move"))
         .accessibilityAction { manager.toggleRecording() }
-        .onChange(of: reduceMotion) { _, reduced in pulseAnimation = !reduced && appState.isRecording }
+        .onChange(of: reduceMotion) { _, reduced in pulseAnimation = !reduced && appState.isHearing }
         .onAppear {
             if !hintSeen { showHint = true; hintSeen = true }
         }
@@ -116,7 +116,7 @@ struct FloatingMicButtonView: View {
     // MARK: - Computed Properties
 
     private var buttonBackground: some ShapeStyle {
-        if appState.isRecording {
+        if appState.isHearing {
             return AnyShapeStyle(Palette.recording)
         } else if isHovering {
             return AnyShapeStyle(Palette.accent)
@@ -126,7 +126,7 @@ struct FloatingMicButtonView: View {
     }
 
     private var borderColor: Color {
-        if appState.isRecording {
+        if appState.isHearing {
             return Palette.recording
         } else if isHovering {
             return Palette.accent
@@ -136,7 +136,7 @@ struct FloatingMicButtonView: View {
     }
 
     private var borderWidth: CGFloat {
-        if appState.isRecording || isHovering {
+        if appState.isHearing || isHovering {
             return 1.5
         } else {
             return 1.2
@@ -144,7 +144,7 @@ struct FloatingMicButtonView: View {
     }
 
     private var iconColor: Color {
-        if appState.isRecording || isHovering {
+        if appState.isHearing || isHovering {
             return .white
         } else {
             return .primary
@@ -152,7 +152,7 @@ struct FloatingMicButtonView: View {
     }
 
     private var micIconName: String {
-        if appState.isRecording {
+        if appState.isHearing {
             return "stop.fill"
         } else {
             return "mic.fill"

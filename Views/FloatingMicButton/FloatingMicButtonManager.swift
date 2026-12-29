@@ -299,26 +299,41 @@ final class FloatingMicButtonManager {
     private func beginFinishingRecording() -> Task<String, Never>? {
         if let task = finishRecordingTask { return task }
         guard let appState, appState.isQuickRecording else { return nil }
-        if appState.transcriptionState == .preparing {
+        let isStarting = appState.transcriptionState == .preparing
+        if isStarting && !appState.isHearing {
             startTask?.cancel()
             appState.stopRecording()
             FloatingMicTextHUD.shared.hide()
             return nil
         }
-        guard appState.isRecording else { return nil }
+        guard isStarting || appState.isRecording else { return nil }
         let service = appState.realtimeSTTService
-        let initialText = appState.currentTranscription
-        appState.isRecording = false
-        appState.transcriptionState = .processing
-        appState.durationTimer?.invalidate()
-        appState.durationTimer = nil
-        appState.recordingStartTime = nil
+        let markFinishing = {
+            appState.isRecording = false
+            appState.transcriptionState = .processing
+            appState.recordingPreparationMessage = nil
+            appState.durationTimer?.invalidate()
+            appState.durationTimer = nil
+            appState.recordingStartTime = nil
+        }
+        // What was said while the service was getting ready is transcribed once it is.
+        if isStarting { appState.stopInputWhileStarting() } else { markFinishing() }
 
         let task = Task { @MainActor [self] in
             defer {
                 finishRecordingTask = nil
                 finishingErrorMessage = nil
             }
+            if isStarting {
+                await startTask?.value
+                guard appState.isRecording, appState.realtimeSTTService === service else {
+                    appState.recordingPreparationMessage = nil
+                    if let finishingErrorMessage { appState.transcriptionState = .error(finishingErrorMessage) }
+                    return ""
+                }
+                markFinishing()
+            }
+            let initialText = appState.currentTranscription
             let finalText: String
             if let service {
                 finalText = await STTFinalization.finish(service, initialText: initialText)
@@ -461,6 +476,7 @@ final class FloatingMicButtonManager {
         appState.leavePanels()
         appState.startedByFloatingMic = true
         appState.currentTranscription = ""
+        appState.recordingPreparationMessage = nil
         appState.transcriptionState = .preparing
 
         startTask = Task {
