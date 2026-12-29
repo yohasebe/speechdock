@@ -64,7 +64,7 @@ Open the transcription panel with the global hotkey (default: `Ctrl + Option + R
 | Action | Shortcut |
 |--------|----------|
 | Record / Stop | `Cmd + R` / `Cmd + S` |
-| Paste to Target | `Cmd + Return` |
+| Paste | `Cmd + Return` |
 | Select Paste Target | `Cmd + Shift + Return` |
 | Cancel | `Cmd + .` |
 
