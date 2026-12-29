@@ -21,9 +21,22 @@ final class ClipboardService {
         pasteboard.setString(text, forType: .string)
     }
 
+    /// Puts the text on the clipboard and returns its change count, or nil when other
+    /// apps keep replacing it.
+    private func write(_ text: String) -> Int? {
+        clipboardLock.lock()
+        defer { clipboardLock.unlock() }
+
+        let pasteboard = NSPasteboard.general
+        for _ in 1...3 {
+            let count = pasteboard.clearContents()
+            if pasteboard.setString(text, forType: .string), pasteboard.changeCount == count { return count }
+        }
+        return nil
+    }
+
     /// Copy text and paste it to the frontmost application. With `expectedApp`, the text is
     /// only copied when that app does not come to the front.
-    /// Uses polling to verify clipboard update before pasting, with retry logic
     @discardableResult
     func copyAndPaste(_ text: String, into expectedApp: NSRunningApplication? = nil) async -> Bool {
         // Allow for the app's activation; text never goes to another app.
@@ -33,40 +46,8 @@ final class ClipboardService {
             }
         }
 
-        // Perform clipboard operations synchronously on main thread
-        let changeCount: Int? = await MainActor.run {
-            clipboardLock.lock()
-            defer { clipboardLock.unlock() }
-
-            let pasteboard = NSPasteboard.general
-
-            // Retry up to 3 times if clipboard gets modified unexpectedly
-            for attempt in 1...3 {
-                let previousChangeCount = pasteboard.changeCount
-
-                // Set the text to clipboard
-                pasteboard.clearContents()
-                pasteboard.setString(text, forType: .string)
-
-                // Verify clipboard was updated
-                guard pasteboard.changeCount != previousChangeCount else {
-                    dprint("ClipboardService: Failed to update clipboard (attempt \(attempt))")
-
-                    continue
-                }
-
-                // Verify text is still what we set (no race condition)
-                if pasteboard.string(forType: .string) == text {
-                    return pasteboard.changeCount
-                } else {
-                    dprint("ClipboardService: Clipboard content changed unexpectedly (attempt \(attempt))")
-
-                }
-            }
-            return nil
-        }
-
-        guard let changeCount else {
+        let written = await MainActor.run { write(text) }
+        guard let written else {
             dprint("ClipboardService: Failed to set clipboard after 3 attempts")
 
             return false
@@ -103,7 +84,10 @@ final class ClipboardService {
                 return false
             }
             // Something copied since then must not be pasted in place of the text
-            if NSPasteboard.general.changeCount != changeCount { copyToClipboard(text) }
+            guard NSPasteboard.general.changeCount == written || write(text) != nil else {
+                ClipboardNotice.shared.showCopied()
+                return false
+            }
             simulatePasteWithCGEvent()
             return true
         }

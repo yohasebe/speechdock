@@ -168,14 +168,18 @@ final class TranscriptionHistoryService {
         guard let directory = historyFileURL?.deletingLastPathComponent() else { return [] }
         return try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.isRegularFileKey]).filter {
             $0.lastPathComponent.hasPrefix(Self.unreadablePrefix) && $0.pathExtension == "json"
-                && (try? $0.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true
+                && Self.isRegularFile($0)
         }
+    }
+
+    private static func isRegularFile(_ url: URL) -> Bool {
+        (try? url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true
     }
 
     private func deleteUnreadableFiles() throws {
         guard let url = historyFileURL else { return }
         let manager = FileManager.default
-        if isFileUnreadable {
+        if isFileUnreadable, Self.isRegularFile(url) || !manager.fileExists(atPath: url.path) {
             do { try manager.removeItem(at: url) } catch CocoaError.fileNoSuchFile {}
             isFileUnreadable = false
         }

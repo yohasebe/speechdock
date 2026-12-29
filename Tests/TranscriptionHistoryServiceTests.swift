@@ -70,6 +70,14 @@ final class TranscriptionHistoryServiceTests: XCTestCase {
         XCTAssertEqual(try files(), [])
     }
 
+    func testDeletingTheHistoryLeavesAFolderInItsPlace() throws {
+        let folder = directory.appendingPathComponent("transcription_history.json")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data("other".utf8).write(to: folder.appendingPathComponent("other.txt"))
+        try makeService().setLimit(0)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: folder.appendingPathComponent("other.txt").path))
+    }
+
     func testFileOutOfReachAtLaunchIsSetAsideLater() throws {
         try makeService().addEntry(text: "Earlier", provider: "macOS")
         let permissions = [FileAttributeKey.posixPermissions: 0o700]
