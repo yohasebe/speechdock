@@ -889,7 +889,7 @@ final class AppState {
         keepUnlessInHistory(text)
     }
 
-    private func keepUnlessInHistory(_ text: String) {
+    func keepUnlessInHistory(_ text: String) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, !TranscriptionHistoryService.shared.allEntries.contains(where: { $0.text == trimmed }) else { return }
         keptTranscriptionTexts.keep(text)
@@ -1328,6 +1328,7 @@ final class AppState {
             Task {
                 try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
                 await Self.paste(processedText, into: target)
+                if !ClipboardService.shared.didCopy(processedText) { keepUnlessInHistory(text) }
             }
         } else {
             // Keep panel open: paste and return focus to panel

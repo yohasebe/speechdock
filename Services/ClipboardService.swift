@@ -36,7 +36,15 @@ final class ClipboardService {
                 return count
             }
         }
+        lastWrite = nil
         return nil
+    }
+
+    /// Whether the last attempt to copy the text succeeded.
+    func didCopy(_ text: String) -> Bool {
+        clipboardLock.lock()
+        defer { clipboardLock.unlock() }
+        return lastWrite?.text == text
     }
 
     /// Copy text and paste it to the frontmost application. With `expectedApp`, the text is

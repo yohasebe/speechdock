@@ -430,6 +430,7 @@ final class FloatingMicButtonManager {
         try? await Task.sleep(for: .milliseconds(200))
         // A text that was not pasted stays on the clipboard for the user to paste.
         if pasted { ClipboardService.shared.restoreClipboardState(savedClipboardState) }
+        else if !ClipboardService.shared.didCopy(text) { AppState.shared.keepUnlessInHistory(text) }
         logger.debug("Text insertion finished, pasted: \(pasted)")
         FloatingMicTextHUD.shared.hideUnlessShowingError()
     }
