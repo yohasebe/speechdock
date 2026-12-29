@@ -1292,9 +1292,9 @@ final class AppState {
         showFloatingWindow = false
     }
 
-    private static func paste(_ text: String, into target: NSRunningApplication?) async {
-        if let target { await ClipboardService.shared.copyAndPaste(text, into: target) }
-        else { ClipboardService.shared.copyWithoutTarget(text) }
+    private static func paste(_ text: String, into target: NSRunningApplication?) async -> PasteResult {
+        if let target { return await ClipboardService.shared.copyAndPaste(text, into: target) }
+        return ClipboardService.shared.copyWithoutTarget(text)
     }
 
     private func hideWindowAndPaste(_ text: String) {
@@ -1327,8 +1327,7 @@ final class AppState {
             let delay = activated ? 0.4 : 0.3
             Task {
                 try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
-                await Self.paste(processedText, into: target)
-                if !ClipboardService.shared.didCopy(processedText) { keepUnlessInHistory(text) }
+                if await Self.paste(processedText, into: target) == .notCopied { keepUnlessInHistory(text) }
             }
         } else {
             // Keep panel open: paste and return focus to panel
@@ -1341,7 +1340,7 @@ final class AppState {
             let delay = activated ? 0.3 : 0.2
             Task { [weak self] in
                 try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
-                await Self.paste(processedText, into: target)
+                _ = await Self.paste(processedText, into: target)
 
                 // Bring panel back after paste completes
                 try? await Task.sleep(nanoseconds: 200_000_000) // 200ms

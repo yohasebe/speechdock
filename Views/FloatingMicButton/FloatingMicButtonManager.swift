@@ -394,16 +394,16 @@ final class FloatingMicButtonManager {
         if let targetApp = targetAppToActivate, targetApp.isTerminated {
             logger.warning("Target app '\(targetApp.localizedName ?? "unknown", privacy: .public)' has been terminated")
             // Keep text on clipboard so user doesn't lose it
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(text, forType: .string)
+            let isCopied = ClipboardService.shared.copyToClipboard(text)
             FloatingMicTextHUD.shared.hideUnlessShowingError()
-            showTargetAppClosedAlert(appName: targetApp.localizedName)
+            if isCopied { showTargetAppClosedAlert(appName: targetApp.localizedName) }
+            else { AppState.shared.keepUnlessInHistory(text) }
             return
         }
 
         // Without a known app the text could reach any app opened meanwhile.
         guard let targetApp = targetAppToActivate else {
-            ClipboardService.shared.copyWithoutTarget(text)
+            if ClipboardService.shared.copyWithoutTarget(text) == .notCopied { AppState.shared.keepUnlessInHistory(text) }
             FloatingMicTextHUD.shared.hideUnlessShowingError()
             return
         }
@@ -416,22 +416,25 @@ final class FloatingMicButtonManager {
 
         if !activated {
             // Activation failed — app may have closed between check and activate
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(text, forType: .string)
+            let isCopied = ClipboardService.shared.copyToClipboard(text)
             FloatingMicTextHUD.shared.hideUnlessShowingError()
-            showTargetAppClosedAlert(appName: targetApp.localizedName)
+            if isCopied { showTargetAppClosedAlert(appName: targetApp.localizedName) }
+            else { AppState.shared.keepUnlessInHistory(text) }
             return
         }
 
         // Let the app put its focus back before the paste
         try? await Task.sleep(for: .milliseconds(150))
 
-        let pasted = await ClipboardService.shared.copyAndPaste(text, into: targetApp)
+        let result = await ClipboardService.shared.copyAndPaste(text, into: targetApp)
         try? await Task.sleep(for: .milliseconds(200))
         // A text that was not pasted stays on the clipboard for the user to paste.
-        if pasted { ClipboardService.shared.restoreClipboardState(savedClipboardState) }
-        else if !ClipboardService.shared.didCopy(text) { AppState.shared.keepUnlessInHistory(text) }
-        logger.debug("Text insertion finished, pasted: \(pasted)")
+        switch result {
+        case .pasted: ClipboardService.shared.restoreClipboardState(savedClipboardState)
+        case .copied: break
+        case .notCopied: AppState.shared.keepUnlessInHistory(text)
+        }
+        logger.debug("Text insertion finished: \(String(describing: result), privacy: .public)")
         FloatingMicTextHUD.shared.hideUnlessShowingError()
     }
 

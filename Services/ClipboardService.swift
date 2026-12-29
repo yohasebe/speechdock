@@ -1,5 +1,13 @@
 import AppKit
 
+/// What became of a text to paste.
+enum PasteResult {
+    case pasted
+    /// Left on the clipboard for the user to paste
+    case copied
+    case notCopied
+}
+
 final class ClipboardService {
     static let shared = ClipboardService()
 
@@ -36,21 +44,13 @@ final class ClipboardService {
                 return count
             }
         }
-        lastWrite = nil
         return nil
-    }
-
-    /// Whether the last attempt to copy the text succeeded.
-    func didCopy(_ text: String) -> Bool {
-        clipboardLock.lock()
-        defer { clipboardLock.unlock() }
-        return lastWrite?.text == text
     }
 
     /// Copy text and paste it to the frontmost application. With `expectedApp`, the text is
     /// only copied when that app does not come to the front.
     @discardableResult
-    func copyAndPaste(_ text: String, into expectedApp: NSRunningApplication? = nil) async -> Bool {
+    func copyAndPaste(_ text: String, into expectedApp: NSRunningApplication? = nil) async -> PasteResult {
         // Allow for the app's activation; text never goes to another app.
         if let expectedApp {
             for _ in 0..<10 where await !Self.isFrontmost(expectedApp.processIdentifier) {
@@ -61,26 +61,26 @@ final class ClipboardService {
         let written = await MainActor.run { write(text) }
         guard let written else {
             await MainActor.run { ClipboardNotice.shared.show(.notCopied) }
-            return false
+            return .notCopied
         }
 
         let canInsert = await MainActor.run { PermissionService.shared.ensureAccess(for: .textInsertion) }
         guard canInsert else {
             await MainActor.run { ClipboardNotice.shared.show(.notAllowed) }
-            return false
+            return .copied
         }
 
         let target = await MainActor.run { NSWorkspace.shared.frontmostApplication }
         if let expectedApp, target?.processIdentifier != expectedApp.processIdentifier {
             await MainActor.run { ClipboardNotice.shared.show(.otherApp) }
-            return false
+            return .copied
         }
         if let target, target.processIdentifier != getpid(), !AppControlAccess.allows(target) {
             await MainActor.run {
                 ClipboardNotice.shared.show(.notAllowed)
                 AppControlAccess.request(for: target)
             }
-            return false
+            return .copied
         }
         let targetPID = target?.processIdentifier
         let verification = await MainActor.run { PasteVerification.capture(inserting: text) }
@@ -89,33 +89,34 @@ final class ClipboardService {
         try? await Task.sleep(nanoseconds: 50_000_000) // 50ms
 
         // Perform paste using CGEvent (more reliable, no System Events permission required)
-        let wasSent = await MainActor.run {
+        let failure: PasteResult? = await MainActor.run {
             guard let targetPID, targetPID != getpid(), Self.isFrontmost(targetPID) else {
                 ClipboardNotice.shared.show(.otherApp)
-                return false
+                return .copied
             }
             // Something copied since then must not be pasted in place of the text
             guard NSPasteboard.general.changeCount == written || write(text) != nil else {
                 ClipboardNotice.shared.show(.notCopied)
-                return false
+                return .notCopied
             }
             simulatePasteWithCGEvent()
-            return true
+            return nil
         }
-        guard wasSent else { return false }
+        if let failure { return failure }
         try? await Task.sleep(nanoseconds: 200_000_000)
         return await MainActor.run {
-            if verification?.isConfirmed == true { return true }
+            if verification?.isConfirmed == true { return .pasted }
             ClipboardNotice.shared.show()
-            return false
+            return .copied
         }
     }
 
     /// Leaves the text on the clipboard and says that the app to paste into is unknown.
     @MainActor
-    func copyWithoutTarget(_ text: String) {
-        guard copyToClipboard(text) else { return }
+    func copyWithoutTarget(_ text: String) -> PasteResult {
+        guard copyToClipboard(text) else { return .notCopied }
         ClipboardNotice.shared.show(.unknownApp)
+        return .copied
     }
 
     @MainActor

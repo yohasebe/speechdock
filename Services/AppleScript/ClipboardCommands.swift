@@ -53,13 +53,13 @@ class PasteTextCommand: NSScriptCommand {
                 return
             }
 
-            let verified = await ClipboardService.shared.copyAndPaste(text)
-            if !verified && NSPasteboard.general.string(forType: .string) != text {
+            let result = await ClipboardService.shared.copyAndPaste(text)
+            if result == .notCopied {
                 self.scriptErrorNumber = -10000
                 self.scriptErrorString = "Could not copy the text to the clipboard."
                 self.resumeExecution(withResult: nil)
             } else {
-                self.resumeExecution(withResult: verified ? "inserted" : "copied to clipboard")
+                self.resumeExecution(withResult: result == .pasted ? "inserted" : "copied to clipboard")
             }
         }
 
