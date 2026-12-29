@@ -279,7 +279,7 @@ Press `Ctrl + Option + /` in any app to open the command palette, then press the
 | `S` | Subtitles on or off |
 | `,` | Settings |
 
-You can also choose with the arrow keys and press `Return`. While recording or speaking, the command that stops it comes first, so `Return` alone stops it. `Esc` closes the palette, or goes back from the history and the shortcut list.
+You can also choose with the arrow keys and press `Return`. While recording or speaking, the command that stops it comes first, so `Return` alone stops it. Speaking cannot be started during a transcription. `Esc` closes the palette, or goes back from the history and the shortcut list.
 
 Press `?` in the palette to see all shortcuts:
 

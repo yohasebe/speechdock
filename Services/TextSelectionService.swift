@@ -6,222 +6,70 @@ final class TextSelectionService {
 
     /// Maximum time to wait for copy operation (seconds)
     /// Chrome, LINE, and other apps may need more time due to multi-process architecture
-    private let maxCopyWaitTime: TimeInterval = 0.8
-
-    /// Polling interval for clipboard change detection
-    private let pollInterval: TimeInterval = 0.02
+    private let maxCopyWaitTime: Duration = .milliseconds(500)
 
     /// UTType for HTML content
     private let htmlType = NSPasteboard.PasteboardType.html
 
-    /// Bundle IDs of apps that expose selected text via AX API as
-    /// single-newline-separated plain text, losing paragraph structure.
-    /// For these, we skip AX and use the clipboard (HTML/RTF) path to preserve
-    /// blank lines between paragraphs.
-    /// Includes web browsers and rich-text editors.
-    ///
-    /// NOTE: This is a manual allowlist — new apps reported to collapse paragraphs
-    /// via AX (e.g. a newly popular browser) should be appended here. A dynamic
-    /// fallback (try AX, retry via clipboard when the result has no blank lines)
-    /// was considered but rejected because the retry doubles latency on every
-    /// selection and the current list covers the overwhelming majority of cases.
-    private let clipboardFirstBundleIDs: Set<String> = [
-        // Web browsers
-        "com.google.Chrome",
-        "com.google.Chrome.canary",
-        "com.google.Chrome.beta",
-        "com.apple.Safari",
-        "com.apple.SafariTechnologyPreview",
-        "org.mozilla.firefox",
-        "org.mozilla.firefoxdeveloperedition",
-        "org.mozilla.nightly",
-        "com.microsoft.edgemac",
-        "com.microsoft.edgemac.Beta",
-        "com.microsoft.edgemac.Dev",
-        "com.microsoft.edgemac.Canary",
-        "company.thebrowser.Browser",  // Arc
-        "com.brave.Browser",
-        "com.brave.Browser.beta",
-        "com.brave.Browser.nightly",
-        "com.vivaldi.Vivaldi",
-        "com.operasoftware.Opera",
-        "com.operasoftware.OperaNext",
-        "com.operasoftware.OperaDeveloper",
-        "com.operasoftware.OperaGX",
-        "org.chromium.Chromium",
-        "app.zen-browser.zen",
-        "net.kagi.kagimacOS",  // Orion
-        // Rich-text editors and mail/document apps
-        "com.apple.TextEdit",
-        "com.apple.mail",
-        "com.apple.Notes",
-        "com.apple.Pages",
-        "com.apple.iWork.Pages",
-        "com.microsoft.Word",
-        "com.microsoft.Outlook",
-        "com.readdle.smartemail-Mac",  // Spark
-        "com.airmailapp.airmail2",
-        "com.apple.iBooksX",
-    ]
-
     private init() {}
 
-    /// Gets the currently selected text from the frontmost application
-    /// Tries accessibility API first, then falls back to clipboard-based approach
-    /// - Parameter targetApp: Optional pre-captured app reference (for hotkey scenarios where frontmost app may change)
-    func getSelectedText(from targetApp: NSRunningApplication? = nil) async -> String? {
-        // Use pre-captured app if provided, otherwise get current frontmost
-        let frontApp = targetApp ?? NSWorkspace.shared.frontmostApplication
-        dprint("TextSelectionService: getSelectedText called, target app: \(frontApp?.localizedName ?? "unknown") (bundle: \(frontApp?.bundleIdentifier ?? "unknown")), pre-captured: \(targetApp != nil)")
-
-        // SpeechDock itself (e.g. its transcription panel was in front): there is no
-        // selection to read, and a simulated Copy would only make the system beep.
-        // With no known app, a simulated Copy could go anywhere; read nothing instead.
-        guard let frontApp, frontApp.processIdentifier != ProcessInfo.processInfo.processIdentifier else { return nil }
-        guard AppControlAccess.allows(frontApp) else {
-            AppControlAccess.request(for: frontApp)
-            return nil
-        }
-
-        // For browsers and rich-text editors, skip AX API and go straight to clipboard.
-        // AX returns single-newline-separated text from these apps, which collapses
-        // paragraph breaks. The clipboard HTML/RTF path preserves blank lines between
-        // paragraphs via NSAttributedString's parser.
-        let useClipboardFirst = frontApp.bundleIdentifier.map { clipboardFirstBundleIDs.contains($0) } ?? false
-        if useClipboardFirst {
-            dprint("TextSelectionService: Target is a rich-text app, skipping AX and using clipboard directly")
-            let clipboardText = await getSelectedTextViaClipboard(targetApp: frontApp)
-            if let text = clipboardText {
-                dprint("TextSelectionService: Got text via Clipboard (rich-text path), length: \(text.count)")
-                return text
-            }
-            // If clipboard path failed, fall through to AX as last resort
-        }
-
-        // Try accessibility API first (more reliable, less intrusive) for other apps
-        if let text = getSelectedTextViaAccessibility(from: frontApp) {
-            dprint("TextSelectionService: Got text via Accessibility API, length: \(text.count)")
-
-            return text
-        }
-
-        // Clipboard-first path already tried clipboard above; skip redundant retry
-        if useClipboardFirst {
-            dprint("TextSelectionService: No text found via any method (rich-text path)")
-            return nil
-        }
-
-        // Fall back to clipboard-based approach with proper synchronization
-        // For clipboard approach, we need to activate the target app to send Cmd+C
-        let clipboardText = await getSelectedTextViaClipboard(targetApp: frontApp)
-        #if DEBUG
-        if let text = clipboardText {
-            dprint("TextSelectionService: Got text via Clipboard fallback, length: \(text.count)")
-        } else {
-            dprint("TextSelectionService: No text found via any method")
-        }
-        #endif
-        return clipboardText
+    enum Selection: Equatable {
+        case text(String)
+        case none
+        /// Another app came to the front; its text is not what the user meant.
+        case otherAppInFront
     }
 
-    /// Get selected text using clipboard-based approach with race condition protection
-    /// Uses async/await to avoid blocking the main thread during polling
-    /// - Parameter targetApp: The app to copy from (if provided, will be activated before sending Cmd+C)
-    @MainActor
-    private func getSelectedTextViaClipboard(targetApp: NSRunningApplication?) async -> String? {
-        // Use actor isolation instead of lock for async context
-        let clipboardService = ClipboardService.shared
+    /// The text selected in `app`, which has to be in front: copied, because that keeps the
+    /// paragraphs, or read through accessibility when the app does not copy.
+    ///
+    /// Call this before opening a panel, since the app is activated. Once Copy is sent, it runs on even when
+    /// the calling task is cancelled: the app still copies, and the clipboard has to be put back.
+    @MainActor func selection(in app: NSRunningApplication) async -> Selection {
+        let copy = Task { @MainActor in await copySelection(in: app) }
+        return await withTaskCancellationHandler { await copy.value } onCancel: { copy.cancel() }
+    }
+
+    @MainActor private func copySelection(in app: NSRunningApplication) async -> Selection {
+        guard app.processIdentifier != getpid() else { return .none }
         let pasteboard = NSPasteboard.general
+        app.activate()
+        await Self.pause(milliseconds: 50)
+        guard !Task.isCancelled else { return .none }
+        guard Self.isInFront(app) else { return .otherAppInFront }
 
-        // Save current clipboard state (preserves all content types)
-        let savedState = clipboardService.saveClipboardState()
-        let initialChangeCount = pasteboard.changeCount
-
-        // Clear clipboard to detect if copy succeeds
-        pasteboard.clearContents()
-        let clearedChangeCount = pasteboard.changeCount
-
-        // If we have a target app, ALWAYS activate it to ensure it receives the key event
-        // This is critical when SpeechDock's panel is open, as the hotkey handling might have
-        // caused SpeechDock to become active
-        if let targetApp = targetApp {
-            #if DEBUG
-            let currentFrontmost = NSWorkspace.shared.frontmostApplication
-            dprint("TextSelectionService: Current frontmost: \(currentFrontmost?.localizedName ?? "none"), target: \(targetApp.localizedName ?? "unknown")")
-            #endif
-
-            // Activate the target app (.activateIgnoringOtherApps is deprecated
-            // and a no-op since macOS 14)
-            targetApp.activate(options: [])
-
-            // Wait for activation to complete - apps like Chrome need more time
-            try? await Task.sleep(nanoseconds: 150_000_000)  // 150ms
-
-            #if DEBUG
-            let newFrontmost = NSWorkspace.shared.frontmostApplication
-            dprint("TextSelectionService: After activation, frontmost: \(newFrontmost?.localizedName ?? "none")")
-            #endif
-        }
-
-        // Small delay before sending copy command to ensure target app is ready
-        try? await Task.sleep(nanoseconds: 50_000_000)  // 50ms
-
-        // Only the app asked about may be copied from
-        if let targetApp, NSWorkspace.shared.frontmostApplication != targetApp {
-            // What the user copied meanwhile stays
-            if pasteboard.changeCount == clearedChangeCount { clipboardService.restoreClipboardState(savedState) }
-            return nil
-        }
-
-        // Simulate Cmd+C to copy selection using CGEvent (no System Events permission required)
+        let clipboard = ClipboardService.shared.saveClipboardState()
+        let changeCount = pasteboard.changeCount
         copySelectionWithCGEvent()
-
-        // Poll for clipboard change with timeout using async sleep
-        var selectedText: String? = nil
-        let startTime = Date()
-        let pollIntervalNanoseconds = UInt64(pollInterval * 1_000_000_000)
-        dprint("TextSelectionService: Clipboard fallback - waiting for copy response (timeout: \(maxCopyWaitTime)s)")
-
-
-        while Date().timeIntervalSince(startTime) < maxCopyWaitTime {
-            if pasteboard.changeCount != clearedChangeCount {
-                // Clipboard was updated
-                #if DEBUG
-                let availableTypes = pasteboard.types?.map { $0.rawValue } ?? []
-                dprint("TextSelectionService: Clipboard updated, available types: \(availableTypes)")
-                #endif
-
-                // Pick the format that best preserves paragraph structure.
-                // See readBestTextFromPasteboard for the selection rationale.
-                selectedText = readBestTextFromPasteboard(pasteboard)
-                dprint("TextSelectionService: Selected best text representation from clipboard, length: \(selectedText?.count ?? 0)")
-                break
-            }
-            // Use Task.sleep instead of Thread.sleep to avoid blocking
-            try? await Task.sleep(nanoseconds: pollIntervalNanoseconds)
+        let sent = ContinuousClock.now
+        while pasteboard.changeCount == changeCount {
+            // SpeechDock itself comes to the front when a recording opens its panel. The user may copy
+            // there, so only the answer to the Copy just sent is waited for.
+            let isLeft = Task.isCancelled || !Self.isInFront(app)
+            guard ContinuousClock.now - sent < (isLeft ? .milliseconds(150) : maxCopyWaitTime) else { break }
+            await Self.pause(milliseconds: 20)
+            guard Self.isInFront(app) || NSRunningApplication.current.isActive else { return .otherAppInFront }
         }
 
-        #if DEBUG
-        let elapsed = Date().timeIntervalSince(startTime)
-        if selectedText != nil {
-            dprint("TextSelectionService: Clipboard fallback succeeded in \(String(format: "%.3f", elapsed))s")
-        } else {
-            dprint("TextSelectionService: Clipboard fallback timed out after \(String(format: "%.3f", elapsed))s")
+        if pasteboard.changeCount != changeCount {
+            // Apps write the formats one after another
+            await Self.pause(milliseconds: 30)
+            // A copy made in another app is the user's own: neither spoken nor replaced
+            guard Self.isInFront(app) || NSRunningApplication.current.isActive else { return .otherAppInFront }
+            let text = readBestTextFromPasteboard(pasteboard)
+            ClipboardService.shared.restoreClipboardState(clipboard)
+            if let text, !text.isEmpty { return .text(text) }
         }
-        #endif
+        return getSelectedTextViaAccessibility(from: app).map(Selection.text) ?? .none
+    }
 
-        // Restore original clipboard contents if not modified by another app
-        // We check if the clipboard was modified more than expected
-        // (our clear + potential copy = 2 changes max)
-        let totalChanges = pasteboard.changeCount - initialChangeCount
-        if totalChanges <= 2 {
-            clipboardService.restoreClipboardState(savedState)
-        } else {
-            dprint("TextSelectionService: Clipboard modified externally, not restoring (changes: \(totalChanges))")
+    /// Waits the whole time, also in a cancelled task.
+    private static func pause(milliseconds: Int) async {
+        await Task.detached { try? await Task.sleep(for: .milliseconds(milliseconds)) }.value
+    }
 
-        }
-
-        return selectedText
+    private static func isInFront(_ app: NSRunningApplication) -> Bool {
+        NSWorkspace.shared.frontmostApplication?.processIdentifier == app.processIdentifier
     }
 
     /// Read the best available text representation from the pasteboard.

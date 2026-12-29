@@ -637,7 +637,7 @@ class StartOCRCommand: NSScriptCommand {
             // Small delay to ensure activation completes
             try? await Task.sleep(nanoseconds: 100_000_000)  // 100ms
 
-            guard !AppState.shared.isFloatingMicBusy else {
+            guard !AppState.shared.isFloatingMicBusy, !AppState.shared.isTranscriptionBusy else {
                 self.refuseWhileTranscribing()
                 return
             }

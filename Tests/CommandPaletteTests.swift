@@ -134,6 +134,19 @@ final class CommandPaletteTests: XCTestCase {
         XCTAssertFalse(state.showTTSWindow)
     }
 
+    func testSpeakingDoesNotInterruptATranscription() {
+        let state = AppState(startServices: false)
+        state.isRecording = true
+        state.transcriptionState = .recording
+        state.currentTranscription = "text"
+        state.speakSelection(from: nil)
+        state.startOCR()
+        XCTAssertTrue(state.isRecording)
+        XCTAssertEqual(state.currentTranscription, "text")
+        XCTAssertFalse(state.showTTSWindow)
+        XCTAssertFalse(state.ocrCoordinator.isSelecting)
+    }
+
     func testTheFrontWindowOfTheAppInUseIsThePasteDestination() {
         func window(_ id: CGWindowID, _ app: pid_t) -> WindowInfo {
             WindowInfo(id: id, ownerPID: app, ownerName: "App", windowTitle: "\(id)", bounds: .zero, isOnScreen: true)

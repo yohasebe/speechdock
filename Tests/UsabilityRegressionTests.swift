@@ -13,8 +13,8 @@ final class UsabilityRegressionTests: XCTestCase {
 
     func testSelectedTextIsNotReadFromSpeechDockItself() async {
         let pasteboardBefore = NSPasteboard.general.changeCount
-        let text = await TextSelectionService.shared.getSelectedText(from: .current)
-        XCTAssertNil(text)
+        let text = await TextSelectionService.shared.selection(in: .current)
+        XCTAssertEqual(text, .none)
         XCTAssertEqual(NSPasteboard.general.changeCount, pasteboardBefore, "no simulated Copy")
     }
 

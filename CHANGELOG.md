@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - The command palette replaces the shortcut list; press ? in the palette to see all shortcuts.
-- Speaking cannot be started from the menu during a transcription, which it used to discard.
+- Speaking the selection or text on screen cannot be started during a transcription, which it used to end.
 - The transcription panel pastes into the front window of the app you were using unless you choose another.
 
 ## [0.2.0] - 2026-12-29

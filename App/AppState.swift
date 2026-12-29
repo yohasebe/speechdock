@@ -123,7 +123,6 @@ final class AppState {
     /// Counts the texts put in from outside, so that the panel also shows one it has been edited from.
     private(set) var speechTextRevision = 0
     /// Waits for the text selected in another app.
-    @ObservationIgnored private var selectionTask: Task<Void, Never>?
     @ObservationIgnored private var selectionCopyTask: Task<Void, Never>?
     var selectedTTSProvider: TTSProvider = .macOS {
         didSet {
@@ -890,7 +889,7 @@ final class AppState {
     /// Closes the speech panel for another feature and keeps its text for the next opening.
     private func leaveSpeechPanel() {
         let text = showTTSWindow ? speechPanelText : ttsText
-        selectionTask?.cancel()
+        selectionCopyTask?.cancel()
         cancelSaveAudio()
         if translationState.isTranslating { cancelTranslation() }
         revertToOriginalText()
@@ -1346,9 +1345,8 @@ final class AppState {
 
     // MARK: - TTS Methods
 
-    func startTTS(frontmostApp: NSRunningApplication? = nil, precopiedText: String? = nil) {
-        dprint("TTS: startTTS called, frontmostApp: \(frontmostApp?.localizedName ?? "nil"), precopiedText: \(precopiedText != nil)")
-
+    /// Opens the speech panel with `text`, or with the text it last had when there is none.
+    private func startTTS(with text: String?) {
         guard !isFloatingMicBusy else { return NSSound.beep() }
 
         // Mutual exclusivity: close STT panel and cancel recording if active
@@ -1359,18 +1357,11 @@ final class AppState {
         // Stop any existing TTS before starting a new session
         stopTTSPlayback()
 
-        // Show the panel immediately for snappy perceived open latency, even when
-        // selected text retrieval takes 200-800ms (e.g. for browsers). For hotkey-
-        // triggered TTS, `precopiedText` is already populated synchronously by
-        // `ttsHotKeyPressed`, so the panel appears with the text right away. For
-        // menu-bar TTS, the panel appears empty first and is populated when the
-        // async text fetch completes below.
-        let initialText = precopiedText ?? ""
-        selectionTask?.cancel()
+        let text = text ?? ""
         // Text already in the panel comes back when nothing is selected.
-        if initialText.isEmpty, showTTSWindow { keptSpeechTexts.keep(speechPanelText, isDraft: speechPanelText != loadedSpeechText) }
-        replaceSpeechText(with: initialText)
-        speechPanelText = initialText
+        if text.isEmpty, showTTSWindow { keptSpeechTexts.keep(speechPanelText, isDraft: speechPanelText != loadedSpeechText) }
+        replaceSpeechText(with: text)
+        speechPanelText = text
         ttsState = .idle
         if !showTTSWindow || !floatingWindowManager.isVisible {
             showTTSFloatingWindow()
@@ -1378,46 +1369,10 @@ final class AppState {
             floatingWindowManager.bringToFront()
         }
 
-        // If text was already supplied by the caller, trigger auto-speak and skip
-        // the async retrieval — there is no further text to load.
-        if !initialText.isEmpty {
-            dprint("TTS: Using precopied text, length: \(initialText.count)")
-            if ttsAutoSpeak {
-                speakCurrentText()
-            }
-            return
-        }
-
-        guard hasAccessibilityPermission else {
+        if text.isEmpty {
             restoreSpeechText()
-            return
-        }
-
-        // Otherwise retrieve selected text from the frontmost app in the background
-        // and populate the panel when it arrives. The user can also start typing
-        // in the meantime; if they do, we won't overwrite their input.
-        //
-        // The task is cancelled when the panel is left, so a late selection never
-        // reaches another panel.
-        selectionTask = Task {
-            let selection = await TextSelectionService.shared.getSelectedText(from: frontmostApp)
-            guard !Task.isCancelled, showTTSWindow else { return }
-            guard let fetched = selection, !fetched.isEmpty else {
-                dprint("TTS: No selected text retrieved; panel ready for manual input")
-                restoreSpeechText()
-                return
-            }
-            dprint("TTS: Got selected text, length: \(fetched.count)")
-
-            // Only populate if the panel text is still empty (user hasn't typed)
-            guard ttsText.isEmpty, speechPanelText.isEmpty else {
-                dprint("TTS: Panel already has user-entered text; skipping auto-populate")
-                return
-            }
-            replaceSpeechText(with: fetched)
-            if ttsAutoSpeak {
-                speakCurrentText()
-            }
+        } else if ttsAutoSpeak {
+            speakCurrentText()
         }
     }
 
@@ -1728,7 +1683,7 @@ final class AppState {
     private func closeTTSWindow() {
         // Cancel any ongoing save operation
         cancelSaveAudio()
-        selectionTask?.cancel()
+        selectionCopyTask?.cancel()
         if translationState.isTranslating { cancelTranslation() }
         stopTTS()
         floatingWindowManager.hideFloatingWindow()
@@ -1745,7 +1700,8 @@ final class AppState {
     /// Start OCR region selection
     func startOCR() {
         guard !ocrCoordinator.isSelecting, !ocrCoordinator.isProcessing else { return }
-        guard !isFloatingMicBusy else { return NSSound.beep() }
+        // Starting speech would drop a transcription
+        guard !isFloatingMicBusy, !isTranscriptionBusy else { return NSSound.beep() }
         guard PermissionService.shared.ensureAccess(for: .ocr) else { return }
         reopensSpeechPanel = showTTSWindow
         // Close any open STT or TTS panels first
@@ -2461,59 +2417,36 @@ extension AppState: HotKeyServiceDelegate {
     /// Speaks the text selected in an app, or stops while something is spoken.
     /// The text is copied before the speech panel opens and takes the focus.
     @MainActor func speakSelection(from app: NSRunningApplication?) {
-        selectionCopyTask?.cancel()
+        let previousCopy = selectionCopyTask
+        previousCopy?.cancel()
         guard !isSpeechActive else { return stopTTS() }
         // Copying now would mix with the clipboard the floating mic pastes from.
-        guard !isFloatingMicBusy else { return NSSound.beep() }
-        // An app the user has not allowed is asked about when its selection is read after the panel opens
-        guard let app, app.processIdentifier != getpid(), AppControlAccess.allows(app) else { return startTTS(frontmostApp: app) }
+        // Starting speech would drop a transcription.
+        guard !isFloatingMicBusy, !isTranscriptionBusy else { return NSSound.beep() }
+        // Nothing can be read from SpeechDock itself, or from an app the user has not allowed
+        guard let app, app.processIdentifier != getpid(), AppControlAccess.allows(app) else {
+            startTTS(with: nil)
+            if let app, app.processIdentifier != getpid() { AppControlAccess.request(for: app) }
+            return
+        }
 
-        let wasTranscribing = isTranscriptionBusy
         selectionCopyTask = Task {
-            let clipboard = ClipboardService.shared.saveClipboardState()
-            app.activate()
-            try? await Task.sleep(for: .milliseconds(50))
-            // Another app may have come to the front; its text is not what the user meant
+            // Until the copy before this one is put back, the clipboard is not the user's
+            await previousCopy?.value
             guard !Task.isCancelled else { return }
-            guard NSWorkspace.shared.frontmostApplication == app else { return NSSound.beep() }
-
-            let changeCount = NSPasteboard.general.changeCount
-            sendCopyCommand()
-            try? await Task.sleep(for: .milliseconds(150))
-            // A copy made in another app is the user's own: neither spoken nor replaced
-            guard NSWorkspace.shared.frontmostApplication == app else { return NSSound.beep() }
-            var text: String?
-            if NSPasteboard.general.changeCount != changeCount {
-                text = TextSelectionService.shared.readBestTextFromPasteboard()
-                if text != nil { ClipboardService.shared.restoreClipboardState(clipboard) }
-            }
+            let selection = await TextSelectionService.shared.selection(in: app)
             // What the user started meanwhile goes on
-            guard !Task.isCancelled, !isSpeechActive, !ocrCoordinator.isSelecting, wasTranscribing || !isTranscriptionBusy else { return }
-            startTTS(frontmostApp: app, precopiedText: text)
+            guard !Task.isCancelled, !isSpeechActive, !ocrCoordinator.isSelecting, !isTranscriptionBusy else { return }
+            switch selection {
+            case .text(let text): startTTS(with: text)
+            case .none: startTTS(with: nil)
+            case .otherAppInFront: NSSound.beep()
+            }
         }
     }
 
     /// Gives up a selection still being copied, for a transcription that starts now.
     @MainActor func cancelSelectionCopy() { selectionCopyTask?.cancel() }
-
-    /// Send Cmd+C via CGEvent (called synchronously from hotkey handler)
-    private nonisolated func sendCopyCommand() {
-        let keyCodeC: CGKeyCode = 8
-        let source = CGEventSource(stateID: .hidSystemState)
-
-        guard let keyDown = CGEvent(keyboardEventSource: source, virtualKey: keyCodeC, keyDown: true),
-              let keyUp = CGEvent(keyboardEventSource: source, virtualKey: keyCodeC, keyDown: false) else {
-            return
-        }
-
-        keyDown.flags = .maskCommand
-        keyUp.flags = .maskCommand
-
-        keyDown.post(tap: .cghidEventTap)
-        keyUp.post(tap: .cghidEventTap)
-        dprint("TTS HotKey: Sent Cmd+C immediately")
-
-    }
 
     nonisolated func ocrHotKeyPressed() {
         Task { @MainActor in
