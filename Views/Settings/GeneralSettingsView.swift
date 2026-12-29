@@ -12,7 +12,7 @@ struct GeneralSettingsView: View {
             }
 
             Section {
-                Picker("Window Style", selection: $appState.panelStyle) {
+                Picker("Keep in Front of Other Apps", selection: $appState.panelStyle) {
                     ForEach(PanelStyle.allCases, id: \.self) { Text($0.displayName).tag($0) }
                 }
                 SettingsSlider(title: "Text Size", value: $appState.panelTextFontSize,
@@ -20,7 +20,7 @@ struct GeneralSettingsView: View {
             } header: {
                 Text("Transcription and Speech Panels")
             } footer: {
-                SettingsNote("A floating panel stays in front of other apps. A new style applies the next time a panel opens.")
+                SettingsNote("In use means during a transcription or speech, including paused speech.")
             }
 
             Section {

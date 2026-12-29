@@ -63,6 +63,7 @@ struct TTSFloatingView: View {
         .background(Palette.window)
         .background { PanelHiddenShortcuts(appState: appState) }
         .toolbar { toolbar }
+        .onChange(of: appState.panelStaysInFront, initial: true) { _, value in WindowLevelCoordinator.shared.panelStaysInFront = value }
         .onDrop(of: [.fileURL], isTargeted: nil, perform: importTextFiles)
         .onAppear {
             editableText = appState.ttsText

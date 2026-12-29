@@ -111,8 +111,9 @@
 
 /* Settings - General - Appearance */
 "Appearance" = "外観";
-"Floating" = "フローティング";
-"Standard Window" = "標準ウインドウ";
+"While in Use" = "使用中だけ";
+"Always" = "常に";
+"Never" = "しない";
 
 /* Settings - General - Subtitle Mode */
 "Position" = "位置";
@@ -399,9 +400,9 @@
 "Hide the transcription panel meanwhile" = "その間は文字起こしのパネルを隠す";
 "Lines" = "行数";
 "Restore Defaults" = "初期設定に戻す";
-"Window Style" = "ウインドウの形式";
+"Keep in Front of Other Apps" = "ほかのアプリより手前に表示";
 "Transcription and Speech Panels" = "文字起こしと読み上げのパネル";
-"A floating panel stays in front of other apps. A new style applies the next time a panel opens." = "フローティングのパネルは、ほかのアプリより手前に表示されます。形式の変更は、次にパネルを開いたときに反映されます。";
+"In use means during a transcription or speech, including paused speech." = "使用中とは、文字起こし中と、一時停止を含む読み上げ中のことです。";
 "Permissions" = "権限";
 "Open at Login" = "ログイン時に開く";
 "Allow only what you use. You can change this later in Settings > General." = "使う機能の分だけ許可してください。あとから 設定 > 一般 で変えられます。";
@@ -491,6 +492,10 @@
 
 /* ===== Paste permission ===== */
 "Allow Pasting into Other Apps..." = "ほかのアプリへのペーストを許可...";
+
+/* ===== History ===== */
 "An earlier history that could not be read is deleted too." = "読めなかった以前の履歴も削除します。";
+
+/* ===== Clipboard ===== */
 "Could Not Copy" = "コピーできませんでした";
 "Another app keeps changing the clipboard. Please try again." = "ほかのアプリがクリップボードを書き換え続けています。もう一度お試しください。";

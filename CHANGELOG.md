@@ -18,9 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The paste button names the app it pastes into, and pasting asks for another destination when the chosen window has closed.
 - The paste button appears only when SpeechDock is allowed to control other apps; otherwise Copy is the main button, and the "…" menu leads to the permission.
 - The transcription panel shows a waveform, the elapsed time and the audio source while recording.
-- Settings are regrouped: General holds the panel style, text size, launch at login and permissions, and each API key is one row.
+- Settings are regrouped: General holds when panels stay in front, text size, launch at login and permissions, and each API key is one row.
 - The panels, Settings, subtitles, floating mic and shortcut list share the same colours, icons and wording in all six languages.
-- A new panel style applies the next time a panel opens instead of closing the open panel.
+- Panels stay in front of other apps only during a transcription or speech; Settings > General can keep them in front always or never, and this replaces the panel window style.
 - macOS transcription needs a chosen language and starts with the language of your Mac.
 - The translate button names the provider when it differs from the one you chose.
 

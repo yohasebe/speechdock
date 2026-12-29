@@ -34,16 +34,33 @@ final class FloatingWindowManager: ObservableObject {
     private var floatingWindow: NSWindow?
     private var previousApp: NSRunningApplication?
     @Published var isVisible = false
-    var isActuallyVisible: Bool { floatingWindow?.isVisible ?? false }
+    /// Whether the panel is minimized, hidden, or behind a window of another app.
+    var isCovered: Bool {
+        guard let window = floatingWindow, window.isVisible, !window.isMiniaturized else { return true }
+        // Being used, whatever lies over it
+        if NSApp.isActive, window.isKeyWindow { return false }
+        let above = CGWindowListCopyWindowInfo(.optionOnScreenAboveWindow, CGWindowID(window.windowNumber)) as? [[String: Any]] ?? []
+        let own = CGWindowListCopyWindowInfo(.optionIncludingWindow, CGWindowID(window.windowNumber)) as? [[String: Any]] ?? []
+        guard let frame = own.first.flatMap(Self.bounds) else { return false }
+        return above.contains {
+            $0[kCGWindowLayer as String] as? Int == 0
+                && ($0[kCGWindowAlpha as String] as? Double ?? 1) > 0
+                && $0[kCGWindowOwnerPID as String] as? pid_t != getpid()
+                && Self.bounds($0)?.intersects(frame) == true
+        }
+    }
+
+    private static func bounds(_ info: [String: Any]) -> CGRect? {
+        guard let bounds = info[kCGWindowBounds as String] as? NSDictionary else { return nil }
+        return CGRect(dictionaryRepresentation: bounds)
+    }
+
     var parentWindow: NSWindow? { floatingWindow }
     private var windowBecameKeyObserver: NSObjectProtocol?
     private var windowWillCloseObserver: NSObjectProtocol?
     private var keyboardEventMonitor: Any?
     private var storedOnCancel: (() -> Void)?
     private var storedOnClose: (() -> Void)?
-
-    /// Current window style (used for bringToFront behavior)
-    private var currentWindowStyle: PanelStyle = .floating
 
     /// Shared window frame for STT/TTS panels (persisted across panel switches)
     private var sharedWindowFrame: NSRect?
@@ -94,8 +111,7 @@ final class FloatingWindowManager: ObservableObject {
         }
         floatingWindow = nil
 
-        currentWindowStyle = appState.panelStyle
-        floatingWindow = createWindow(style: appState.panelStyle, title: "Transcription", size: Self.sttWindowSize)
+        floatingWindow = createWindow(title: "Transcription", size: Self.sttWindowSize)
 
         // Store cancel callback and appState for use when window is closed externally
         storedOnCancel = onCancel
@@ -123,9 +139,9 @@ final class FloatingWindowManager: ObservableObject {
         // This is essential for accessory apps to receive keyboard focus
         if let window = floatingWindow { ActivationPolicyCoordinator.shared.windowWillShow(window) }
 
-        // For standard window mode, give macOS time to process the activation policy change
+        // For a panel that does not stay in front, give macOS time to process the activation policy change
         // This ensures the Dock icon appears before the window is shown
-        if appState.panelStyle == .standardWindow {
+        if !appState.panelStaysInFront {
             RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.03))
         }
 
@@ -133,8 +149,7 @@ final class FloatingWindowManager: ObservableObject {
         NSApp.activate(ignoringOtherApps: true)
 
         // Show window and bring to front
-        floatingWindow?.orderFrontRegardless()
-        floatingWindow?.makeKeyAndOrderFront(nil)
+        orderFront()
         isVisible = true
 
         // Start with the text area focused (as in the TTS panel), not the first control
@@ -275,23 +290,18 @@ final class FloatingWindowManager: ObservableObject {
         destinationAlertMessage = ""
     }
 
-    /// Create a window with the specified style
-    private func createWindow(style: PanelStyle, title: String, size: NSSize) -> KeyableWindow {
-        // Both styles are ordinary windows; a floating one stays above other apps
-        // and has nothing to minimize to.
-        var styleMask: NSWindow.StyleMask = [.titled, .closable, .resizable]
-        if style == .standardWindow { styleMask.insert(.miniaturizable) }
+    private func createWindow(title: String, size: NSSize) -> KeyableWindow {
 
         let window = KeyableWindow(
             contentRect: NSRect(origin: .zero, size: size),
-            styleMask: styleMask,
+            styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered,
             defer: false
         )
 
         window.identifier = NSUserInterfaceItemIdentifier("speechPanel")
-        window.collectionBehavior = style == .floating ? ToolWindowPolicy.inputPanel : [.managed]
-        window.level = style == .floating ? WindowLevelCoordinator.shared.speechPanelLevel() : .normal
+        window.collectionBehavior = ToolWindowPolicy.inputPanel
+        window.level = WindowLevelCoordinator.shared.speechPanelLevel()
         window.isReleasedWhenClosed = false
         window.hasShadow = true
         window.title = NSLocalizedString(title, comment: "Speech panel title")
@@ -377,9 +387,7 @@ final class FloatingWindowManager: ObservableObject {
         }
         floatingWindow = nil
 
-        // Create window with current style from settings
-        currentWindowStyle = appState.panelStyle
-        floatingWindow = createWindow(style: appState.panelStyle, title: "Speech", size: Self.ttsWindowSize)
+        floatingWindow = createWindow(title: "Speech", size: Self.ttsWindowSize)
 
         let contentView = TTSFloatingView(appState: appState)
 
@@ -396,9 +404,9 @@ final class FloatingWindowManager: ObservableObject {
         // This is essential for accessory apps to receive keyboard focus
         if let window = floatingWindow { ActivationPolicyCoordinator.shared.windowWillShow(window) }
 
-        // For standard window mode, give macOS time to process the activation policy change
+        // For a panel that does not stay in front, give macOS time to process the activation policy change
         // This ensures the Dock icon appears before the window is shown
-        if appState.panelStyle == .standardWindow {
+        if !appState.panelStaysInFront {
             RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.03))
         }
 
@@ -406,8 +414,7 @@ final class FloatingWindowManager: ObservableObject {
         NSApp.activate(ignoringOtherApps: true)
 
         // Show window and bring to front
-        floatingWindow?.orderFrontRegardless()
-        floatingWindow?.makeKeyAndOrderFront(nil)
+        orderFront()
         isVisible = true
 
         // Set up observer to focus text view when window becomes key
@@ -420,6 +427,14 @@ final class FloatingWindowManager: ObservableObject {
         setupKeyboardEventMonitor()
     }
 
+    /// Puts the panel in front even before the app is active; `makeKeyAndOrderFront`
+    /// would leave it behind the active app's windows.
+    private func orderFront() {
+        if floatingWindow?.isMiniaturized == true { floatingWindow?.deminiaturize(nil) }
+        floatingWindow?.makeKey()
+        floatingWindow?.orderFrontRegardless()
+    }
+
     /// Retry activation until window becomes key
     /// Apps launched via LaunchServices (`open` command) may need multiple attempts
     private func activateWindowWithRetry(attempt: Int = 0) {
@@ -428,7 +443,7 @@ final class FloatingWindowManager: ObservableObject {
         if window.isKeyWindow { return }
 
         NSApp.activate(ignoringOtherApps: true)
-        window.makeKeyAndOrderFront(nil)
+        orderFront()
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.03) { [weak self] in
             self?.activateWindowWithRetry(attempt: attempt + 1)
@@ -611,14 +626,10 @@ final class FloatingWindowManager: ObservableObject {
         // Ensure we're a regular app so we can become key
         if let window = floatingWindow { ActivationPolicyCoordinator.shared.windowWillShow(window) }
 
-        // Update level to appear on top of other panels (only for floating style)
-        if currentWindowStyle == .floating {
-            window.level = WindowLevelCoordinator.shared.speechPanelLevel()
-        }
+        window.level = WindowLevelCoordinator.shared.speechPanelLevel()
 
         // Bring window to front
-        window.orderFrontRegardless()
-        window.makeKeyAndOrderFront(nil)
+        orderFront()
 
         // Activate app
         NSApp.activate(ignoringOtherApps: true)
@@ -633,7 +644,7 @@ final class FloatingWindowManager: ObservableObject {
     /// Restore the floating window after temporarily hiding it
     func restoreWindow() {
         if let window = floatingWindow { ActivationPolicyCoordinator.shared.windowWillShow(window) }
-        floatingWindow?.makeKeyAndOrderFront(nil)
+        orderFront()
         NSApp.activate(ignoringOtherApps: true)
     }
 

@@ -111,8 +111,9 @@
 
 /* Settings - General - Appearance */
 "Appearance" = "外观";
-"Floating" = "悬浮";
-"Standard Window" = "标准窗口";
+"While in Use" = "仅使用时";
+"Always" = "始终";
+"Never" = "从不";
 
 /* Settings - General - Subtitle Mode */
 "Position" = "位置";
@@ -389,9 +390,9 @@
 "Hide the transcription panel meanwhile" = "同时隐藏转录面板";
 "Lines" = "行数";
 "Restore Defaults" = "恢复默认设置";
-"Window Style" = "窗口样式";
+"Keep in Front of Other Apps" = "保持在其他 App 前面";
 "Transcription and Speech Panels" = "转录和朗读面板";
-"A floating panel stays in front of other apps. A new style applies the next time a panel opens." = "浮动面板始终位于其他 App 前面。新样式在下次打开面板时生效。";
+"In use means during a transcription or speech, including paused speech." = "“使用时”是指正在转写或朗读，包括朗读暂停时。";
 "Permissions" = "权限";
 "Open at Login" = "登录时打开";
 "Allow only what you use. You can change this later in Settings > General." = "只需允许您使用的功能。以后可在“设置 > 通用”中更改。";
@@ -481,6 +482,10 @@
 
 /* ===== Paste permission ===== */
 "Allow Pasting into Other Apps..." = "允许粘贴到其他 App...";
+
+/* ===== History ===== */
 "An earlier history that could not be read is deleted too." = "无法读取的旧历史记录也会一并删除。";
+
+/* ===== Clipboard ===== */
 "Could Not Copy" = "无法拷贝";
 "Another app keeps changing the clipboard. Please try again." = "其他应用不断更改剪贴板。请重试。";

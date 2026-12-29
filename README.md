@@ -121,7 +121,7 @@ The button can be dragged anywhere on screen, and its position is saved.
 - Customizable panel shortcuts with modifier key support
 - Panel windows for real-time transcription with paste target selection
 - Panel windows for TTS with text editing and word highlighting
-- Panel window style: Floating (stays in front of other apps) or Standard Window
+- Panels stay in front of other apps while in use, always, or never
 - Audio output device selection for TTS
 - Save synthesized audio to file (M4A/MP3 format)
 - Language selection for STT and TTS
@@ -249,7 +249,7 @@ While SpeechDock is recording, the item that started the recording stops it. **S
 
 Open Settings with `Cmd + ,` or from the menu bar. The unified settings window uses a sidebar with the following categories:
 
-- **General**: Launch at login, panel window style and text size, permissions
+- **General**: Launch at login, when panels stay in front, text size, permissions
 - **Transcription**: Provider, model, language, audio input, automatic stop, panel behavior, history
 - **Speech**: Provider, model, voice, audio output, speed, panel behavior
 - **Translation**: Provider, model, target language, subtitle translation
@@ -259,12 +259,15 @@ Open Settings with `Cmd + ,` or from the menu bar. The unified settings window u
 - **API Keys**: Keys for cloud providers (optional)
 - **About**: Version, links, support
 
-### Panel Style
+### Panels in Front of Other Apps
 
-Choose the panels' window style in **Settings** > **General**. It applies the next time a panel opens:
+Choose when a panel stays in front of other apps in **Settings** > **General** > **Keep in Front of Other Apps**:
 
-- **Floating**: The panel stays in front of other apps
-- **Standard Window**: The panel behaves like any other macOS window
+- **While in Use**: During a transcription or speech, including paused speech
+- **Always**: Whenever a panel is open
+- **Never**: The panel behaves like any other macOS window
+
+To bring back a panel behind other windows, click the Dock icon. For the transcription panel, its shortcut and the menu also work when nothing is being transcribed.
 
 Only one panel can be open at a time. Opening one closes the other and keeps its unsaved text for the next time.
 

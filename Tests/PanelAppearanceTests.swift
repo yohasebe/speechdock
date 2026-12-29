@@ -13,7 +13,7 @@ final class PanelAppearanceTests: XCTestCase {
             ("opaque", NSAppearance.Name.aqua, true),
             ("contrast-dark", NSAppearance.Name.accessibilityHighContrastDarkAqua, true)
         ] {
-            state.panelStyle = opaque ? .standardWindow : .floating
+            state.panelStyle = opaque ? .never : .always
             let view = TTSFloatingView(appState: state)
             let host = NSHostingView(rootView: view)
             let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 920, height: 440), styleMask: .borderless, backing: .buffered, defer: false)

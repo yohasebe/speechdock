@@ -111,8 +111,9 @@
 
 /* Settings - General - Appearance */
 "Appearance" = "Erscheinungsbild";
-"Floating" = "Schwebend";
-"Standard Window" = "Standardfenster";
+"While in Use" = "Während der Nutzung";
+"Always" = "Immer";
+"Never" = "Nie";
 
 /* Settings - General - Subtitle Mode */
 "Position" = "Position";
@@ -389,9 +390,9 @@
 "Hide the transcription panel meanwhile" = "Transkriptionsfenster dabei ausblenden";
 "Lines" = "Zeilen";
 "Restore Defaults" = "Standard wiederherstellen";
-"Window Style" = "Fensterstil";
+"Keep in Front of Other Apps" = "Vor anderen Apps halten";
 "Transcription and Speech Panels" = "Fenster für Transkription und Vorlesen";
-"A floating panel stays in front of other apps. A new style applies the next time a panel opens." = "Ein schwebendes Fenster bleibt vor anderen Apps. Ein neuer Stil gilt ab dem nächsten Öffnen.";
+"In use means during a transcription or speech, including paused speech." = "Nutzung bedeutet: während einer Transkription oder Sprachausgabe, auch wenn diese pausiert ist.";
 "Permissions" = "Berechtigungen";
 "Open at Login" = "Bei der Anmeldung öffnen";
 "Allow only what you use. You can change this later in Settings > General." = "Nur erlauben, was benötigt wird. Später änderbar unter Einstellungen > Allgemein.";
@@ -481,6 +482,10 @@
 
 /* ===== Paste permission ===== */
 "Allow Pasting into Other Apps..." = "Einfügen in andere Apps erlauben ...";
+
+/* ===== History ===== */
 "An earlier history that could not be read is deleted too." = "Ein früherer Verlauf, der nicht gelesen werden konnte, wird ebenfalls gelöscht.";
+
+/* ===== Clipboard ===== */
 "Could Not Copy" = "Kopieren nicht möglich";
 "Another app keeps changing the clipboard. Please try again." = "Eine andere App ändert ständig die Zwischenablage. Bitte versuchen Sie es erneut.";

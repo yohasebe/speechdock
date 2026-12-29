@@ -5,6 +5,7 @@ import XCTest
 @MainActor
 final class WindowLevelCoordinatorTests: XCTestCase {
     func testRepeatedPanelPresentationDoesNotEscalateLevel() {
+        WindowLevelCoordinator.shared.panelStaysInFront = true
         for _ in 0..<110 { XCTAssertEqual(WindowLevelCoordinator.shared.speechPanelLevel(), .floating) }
     }
 
@@ -38,26 +39,61 @@ final class WindowLevelCoordinatorTests: XCTestCase {
         return window
     }
 
-    func testSettingsInUseLowersOnlyFloatingSpeechPanels() {
+    func testSettingsInUseLowersOnlySpeechPanels() {
         let coordinator = WindowLevelCoordinator.shared
-        let floatingPanel = window("speechPanel", minimizable: false)
-        floatingPanel.level = .floating
-        let standardPanel = window("speechPanel", minimizable: true)
-        standardPanel.level = .normal
+        coordinator.panelStaysInFront = true
+        let panel = window("speechPanel", minimizable: true)
+        panel.level = .floating
         let subtitle = window("subtitle", minimizable: false)
         subtitle.level = .floating
         let settings = window("settings", minimizable: true)
-        defer { [floatingPanel, standardPanel, subtitle, settings].forEach { $0.close() } }
+        defer { [panel, subtitle, settings].forEach { $0.close() } }
 
         coordinator.keyWindowChanged(to: settings)
-        XCTAssertEqual(floatingPanel.level, .normal)
-        XCTAssertEqual(coordinator.speechPanelLevel(), .normal)
-        XCTAssertEqual(standardPanel.level, .normal)
+        XCTAssertEqual(panel.level, .normal)
         XCTAssertEqual(subtitle.level, .floating)
 
-        coordinator.keyWindowChanged(to: floatingPanel)
-        XCTAssertEqual(floatingPanel.level, .floating)
-        XCTAssertEqual(coordinator.speechPanelLevel(), .floating)
+        coordinator.keyWindowChanged(to: panel)
+        XCTAssertEqual(panel.level, .floating)
+    }
+
+    func testPanelLeavesTheFrontOnlyWhenItsWorkEnds() {
+        let coordinator = WindowLevelCoordinator.shared
+        coordinator.panelStaysInFront = true
+        let panel = window("speechPanel", minimizable: true)
+        let other = window("other", minimizable: true)
+        defer { [panel, other].forEach { $0.close() }; coordinator.panelStaysInFront = true }
+        panel.level = coordinator.speechPanelLevel()
+        other.orderFrontRegardless()
+        panel.orderFrontRegardless()
+
+        coordinator.panelStaysInFront = false
+        XCTAssertEqual(panel.level, .normal)
+        XCTAssertLessThan(panel.orderedIndex, other.orderedIndex)
+        other.orderFrontRegardless()
+        XCTAssertGreaterThan(panel.orderedIndex, other.orderedIndex)
+        coordinator.panelStaysInFront = true
+        XCTAssertLessThan(panel.orderedIndex, other.orderedIndex)
+    }
+
+    func testWhenPanelsStayInFront() {
+        let state = AppState(startServices: false)
+        XCTAssertEqual(state.panelStyle, .whileInUse)
+        XCTAssertFalse(state.panelStaysInFront)
+        for speech in [TTSState.loading, .speaking, .paused] {
+            state.ttsState = speech
+            XCTAssertTrue(state.panelStaysInFront)
+        }
+        state.panelStyle = .never
+        XCTAssertFalse(state.panelStaysInFront)
+        state.ttsState = .idle
+        state.panelStyle = .always
+        XCTAssertTrue(state.panelStaysInFront)
+        state.panelStyle = .whileInUse
+        state.transcriptionState = .recording
+        XCTAssertTrue(state.panelStaysInFront)
+        state.transcriptionState = .idle
+        XCTAssertFalse(state.panelStaysInFront)
     }
 
     func testWindowsAttachedToSettingsCountAsSettings() {

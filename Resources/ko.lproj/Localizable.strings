@@ -111,8 +111,9 @@
 
 /* Settings - General - Appearance */
 "Appearance" = "외형";
-"Floating" = "플로팅";
-"Standard Window" = "표준 윈도우";
+"While in Use" = "사용 중에만";
+"Always" = "항상";
+"Never" = "안 함";
 
 /* Settings - General - Subtitle Mode */
 "Position" = "위치";
@@ -389,9 +390,9 @@
 "Hide the transcription panel meanwhile" = "그동안 받아쓰기 패널 숨기기";
 "Lines" = "줄 수";
 "Restore Defaults" = "기본값으로 복원";
-"Window Style" = "윈도우 스타일";
+"Keep in Front of Other Apps" = "다른 앱보다 앞에 표시";
 "Transcription and Speech Panels" = "받아쓰기 및 읽기 패널";
-"A floating panel stays in front of other apps. A new style applies the next time a panel opens." = "플로팅 패널은 다른 앱 앞에 표시됩니다. 변경한 스타일은 다음에 패널을 열 때 적용됩니다.";
+"In use means during a transcription or speech, including paused speech." = "사용 중은 받아쓰기 중이거나, 일시 정지를 포함한 읽기 중을 뜻합니다.";
 "Permissions" = "권한";
 "Open at Login" = "로그인 시 열기";
 "Allow only what you use. You can change this later in Settings > General." = "사용하는 기능만 허용하세요. 나중에 설정 > 일반에서 바꿀 수 있습니다.";
@@ -481,6 +482,10 @@
 
 /* ===== Paste permission ===== */
 "Allow Pasting into Other Apps..." = "다른 앱에 붙여넣기 허용...";
+
+/* ===== History ===== */
 "An earlier history that could not be read is deleted too." = "읽을 수 없었던 이전 기록도 삭제합니다.";
+
+/* ===== Clipboard ===== */
 "Could Not Copy" = "복사할 수 없음";
 "Another app keeps changing the clipboard. Please try again." = "다른 앱이 클립보드를 계속 변경하고 있습니다. 다시 시도하십시오.";

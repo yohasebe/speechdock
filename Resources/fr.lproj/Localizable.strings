@@ -111,8 +111,9 @@
 
 /* Settings - General - Appearance */
 "Appearance" = "Apparence";
-"Floating" = "Flottant";
-"Standard Window" = "Fenêtre standard";
+"While in Use" = "Pendant l’utilisation";
+"Always" = "Toujours";
+"Never" = "Jamais";
 
 /* Settings - General - Subtitle Mode */
 "Position" = "Position";
@@ -389,9 +390,9 @@
 "Hide the transcription panel meanwhile" = "Masquer alors la fenêtre de transcription";
 "Lines" = "Lignes";
 "Restore Defaults" = "Rétablir les valeurs par défaut";
-"Window Style" = "Style de fenêtre";
+"Keep in Front of Other Apps" = "Garder devant les autres apps";
 "Transcription and Speech Panels" = "Fenêtres de transcription et de lecture";
-"A floating panel stays in front of other apps. A new style applies the next time a panel opens." = "Une fenêtre flottante reste devant les autres apps. Le nouveau style s’applique à la prochaine ouverture.";
+"In use means during a transcription or speech, including paused speech." = "L’utilisation correspond à une transcription ou une lecture en cours, même en pause.";
 "Permissions" = "Autorisations";
 "Open at Login" = "Ouvrir avec la session";
 "Allow only what you use. You can change this later in Settings > General." = "N’autorisez que ce que vous utilisez. Modifiable ensuite dans Réglages > Général.";
@@ -481,6 +482,10 @@
 
 /* ===== Paste permission ===== */
 "Allow Pasting into Other Apps..." = "Autoriser le collage dans d’autres apps...";
+
+/* ===== History ===== */
 "An earlier history that could not be read is deleted too." = "Un ancien historique illisible est aussi supprimé.";
+
+/* ===== Clipboard ===== */
 "Could Not Copy" = "Copie impossible";
 "Another app keeps changing the clipboard. Please try again." = "Une autre app modifie sans cesse le presse-papiers. Veuillez réessayer.";

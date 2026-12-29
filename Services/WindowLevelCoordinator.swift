@@ -1,8 +1,8 @@
 import AppKit
 
-/// Decides the level of the floating speech panels.
+/// Decides the level of the speech panels.
 ///
-/// They float above other apps, but while Settings (or a sheet on it) is the
+/// They float above other apps when the setting asks for it, but while Settings (or a sheet on it) is the
 /// window being used, they drop to the normal level so Settings can come to the
 /// front. Using a panel again, or switching to another app, puts them back.
 @MainActor
@@ -13,13 +13,18 @@ final class WindowLevelCoordinator {
     private static let speechPanelIdentifier = NSUserInterfaceItemIdentifier("speechPanel")
 
     private var settingsInUse = false
+
+    /// Whether the open panel stays in front of other apps.
+    var panelStaysInFront = true {
+        didSet { if panelStaysInFront != oldValue { applyLevel() } }
+    }
     private var observers: [NSObjectProtocol] = []
 
     private init() {}
 
-    /// The level for a floating speech panel right now. Other floating tools (the
+    /// The level for a speech panel right now. Other floating tools (the
     /// menu, the mic button, subtitles) keep their own levels.
-    func speechPanelLevel() -> NSWindow.Level { settingsInUse ? .normal : .floating }
+    func speechPanelLevel() -> NSWindow.Level { settingsInUse || !panelStaysInFront ? .normal : .floating }
 
     /// Follows which window is in use. Called once at launch.
     func startObserving() {
@@ -53,18 +58,17 @@ final class WindowLevelCoordinator {
     private func setSettingsInUse(_ inUse: Bool, front: NSWindow?) {
         guard inUse != settingsInUse else { return }
         settingsInUse = inUse
-        let level = speechPanelLevel()
-        for panel in NSApp.windows where Self.isFloatingSpeechPanel(panel) && panel.level != level {
-            panel.level = level
-        }
+        applyLevel()
         // Changing a panel's level can order it in front of the window just made key
         // (Settings, or the menu panel); keep that window on top.
         front?.orderFront(nil)
     }
 
-    /// A speech panel in floating style, which cannot be minimized; standard-window panels stay normal.
-    private static func isFloatingSpeechPanel(_ window: NSWindow) -> Bool {
-        window.identifier == speechPanelIdentifier && !window.styleMask.contains(.miniaturizable)
+    private func applyLevel() {
+        let level = speechPanelLevel()
+        for panel in NSApp.windows where panel.identifier == Self.speechPanelIdentifier && panel.level != level {
+            panel.level = level
+        }
     }
 
     static func configureSavePanel(_ panel: NSSavePanel) {

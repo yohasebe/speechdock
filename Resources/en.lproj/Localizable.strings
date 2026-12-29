@@ -111,8 +111,9 @@
 
 /* Settings - General - Appearance */
 "Appearance" = "Appearance";
-"Floating" = "Floating";
-"Standard Window" = "Standard Window";
+"While in Use" = "While in Use";
+"Always" = "Always";
+"Never" = "Never";
 
 /* Settings - General - Subtitle Mode */
 "Position" = "Position";
@@ -399,9 +400,9 @@
 "Hide the transcription panel meanwhile" = "Hide the transcription panel meanwhile";
 "Lines" = "Lines";
 "Restore Defaults" = "Restore Defaults";
-"Window Style" = "Window Style";
+"Keep in Front of Other Apps" = "Keep in Front of Other Apps";
 "Transcription and Speech Panels" = "Transcription and Speech Panels";
-"A floating panel stays in front of other apps. A new style applies the next time a panel opens." = "A floating panel stays in front of other apps. A new style applies the next time a panel opens.";
+"In use means during a transcription or speech, including paused speech." = "In use means during a transcription or speech, including paused speech.";
 "Permissions" = "Permissions";
 "Open at Login" = "Open at Login";
 "Allow only what you use. You can change this later in Settings > General." = "Allow only what you use. You can change this later in Settings > General.";
@@ -491,6 +492,10 @@
 
 /* ===== Paste permission ===== */
 "Allow Pasting into Other Apps..." = "Allow Pasting into Other Apps...";
+
+/* ===== History ===== */
 "An earlier history that could not be read is deleted too." = "An earlier history that could not be read is deleted too.";
+
+/* ===== Clipboard ===== */
 "Could Not Copy" = "Could Not Copy";
 "Another app keeps changing the clipboard. Please try again." = "Another app keeps changing the clipboard. Please try again.";

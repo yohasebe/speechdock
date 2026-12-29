@@ -268,12 +268,15 @@ Press `Ctrl + Option + /` to show all shortcuts:
 
 Panel shortcuts can be customized with modifier key support in **Settings** > **Shortcuts**.
 
-## Panel Style
+## Panels in Front of Other Apps
 
-Choose in **Settings** > **General**. A new style applies the next time a panel opens:
+Choose when a panel stays in front of other apps in **Settings** > **General** > **Keep in Front of Other Apps**:
 
-- **Floating** — The panel stays in front of other apps
-- **Standard Window** — The panel behaves like any other macOS window
+- **While in Use** — During a transcription or speech, including paused speech
+- **Always** — Whenever a panel is open
+- **Never** — The panel behaves like any other macOS window
+
+To bring back a panel behind other windows, click the Dock icon. For the transcription panel, its shortcut and the menu also work when nothing is being transcribed.
 
 Only one panel can be open at a time. Opening one closes the other and keeps its unsaved text for the next time.
 
@@ -303,7 +306,7 @@ Open Settings with `Cmd + ,` or from the menu bar. The unified settings window u
 
 <figure>
   <img src="images/settings-general.svg" alt="General Settings" style="max-width: 720px;">
-  <figcaption>General — Launch at login, panel window style and text size, permissions</figcaption>
+  <figcaption>General — Launch at login, when panels stay in front, text size, permissions</figcaption>
 </figure>
 
 <figure>

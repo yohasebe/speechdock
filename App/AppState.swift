@@ -18,14 +18,17 @@ enum TranscriptionState: Equatable {
 }
 
 /// Panel window style for STT/TTS panels
+/// When the transcription and speech panels stay in front of other apps.
 enum PanelStyle: String, CaseIterable {
-    case floating = "floating"
-    case standardWindow = "standardWindow"
+    case whileInUse
+    case always
+    case never
 
     var displayName: String {
         switch self {
-        case .floating: return NSLocalizedString("Floating", comment: "Panel style name")
-        case .standardWindow: return NSLocalizedString("Standard Window", comment: "Panel style name")
+        case .whileInUse: return NSLocalizedString("While in Use", comment: "When panels stay in front")
+        case .always: return NSLocalizedString("Always", comment: "When panels stay in front")
+        case .never: return NSLocalizedString("Never", comment: "When panels stay in front")
         }
     }
 }
@@ -397,7 +400,7 @@ final class AppState {
     }
 
     /// Panel window style (floating or standard window)
-    var panelStyle: PanelStyle = .floating {
+    var panelStyle: PanelStyle = .whileInUse {
         didSet {
             guard !isLoadingPreferences else { return }
             savePreferences()
@@ -696,6 +699,15 @@ final class AppState {
         }
     }
 
+    /// Whether the open panel stays in front of other apps right now.
+    var panelStaysInFront: Bool {
+        switch panelStyle {
+        case .always: return true
+        case .never: return false
+        case .whileInUse: return isTranscriptionBusy || ttsState == .loading || ttsState == .speaking || ttsState == .paused
+        }
+    }
+
     /// Stops the recording the way it was started: the floating mic pastes, the panel keeps the text.
     func stopActiveRecording() {
         if isQuickRecording { FloatingMicButtonManager.shared.stopRecording() }
@@ -708,10 +720,14 @@ final class AppState {
         } else {
             // If panel is already showing, start recording
             // If panel is not showing, show it first (and optionally start recording based on setting)
-            if showFloatingWindow {
-                startRecording()
-            } else {
+            if !showFloatingWindow {
                 showSTTPanel()
+            } else if floatingWindowManager.isCovered {
+                // As when it opens: the panel comes back, and records if set to
+                floatingWindowManager.bringToFront()
+                if sttAutoStart { startRecording() }
+            } else {
+                startRecording()
             }
         }
     }
@@ -734,12 +750,12 @@ final class AppState {
     }
 
     func toggleSTTPanelVisibility() {
-        if showFloatingWindow && floatingWindowManager.isActuallyVisible { hideSTTPanel() }
+        if showFloatingWindow && !floatingWindowManager.isCovered { hideSTTPanel() }
         else { showSTTPanel(allowAutoStart: false) }
     }
 
     func toggleTTSPanelVisibility() {
-        if showTTSWindow && floatingWindowManager.isActuallyVisible { hideTTSPanel() }
+        if showTTSWindow && !floatingWindowManager.isCovered { hideTTSPanel() }
         else { showTTSPanel() }
     }
 

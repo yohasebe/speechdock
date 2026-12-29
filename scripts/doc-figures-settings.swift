@@ -80,7 +80,7 @@ func rawValue(_ name: String, in path: String) -> String {
 }
 
 /// The localization key a case's display name uses, as in
-/// `case .floating: return NSLocalizedString("Floating", ...`.
+/// `case .always: return NSLocalizedString("Always", ...`.
 func displayNameKey(_ name: String, in path: String) -> String {
     let text = source(path)
     guard let range = text.range(of: #"case \.\#(name): return NSLocalizedString\("[^"]+""#, options: .regularExpression) else { fail("\(path) has no display name for \(name)") }
@@ -276,9 +276,9 @@ func settingsGeneral(_ strings: Strings) -> String {
     return settingsPage(strings, category: "general", [
         SettingsSection(rows: [.toggle(strings.label("Open at Login", in: view), on: false)]),
         SettingsSection(header: strings.label("Transcription and Speech Panels", in: view), rows: [
-            .picker(strings.label("Window Style", in: view), strings.label(style, in: state)),
+            .picker(strings.label("Keep in Front of Other Apps", in: view), strings.label(style, in: state)),
             .slider(strings.label("Text Size", in: view), "\(Int(size)) pt", position: CGFloat((size - low) / (high - low))),
-        ], footer: strings.label("A floating panel stays in front of other apps. A new style applies the next time a panel opens.", in: view)),
+        ], footer: strings.label("In use means during a transcription or speech, including paused speech.", in: view)),
         SettingsSection(header: strings.label("Permissions", in: view), rows: [
             .permission(icon: "mic.fill", color: Color.recording, strings.label("Microphone", in: permissions),
                         use: strings.label("Transcribing what you say", in: permissions), status: granted),

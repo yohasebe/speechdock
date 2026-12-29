@@ -93,6 +93,7 @@ struct TranscriptionFloatingView: View {
             .accessibilityHidden(true)
         }
         .toolbar { toolbar }
+        .onChange(of: appState.panelStaysInFront, initial: true) { _, value in WindowLevelCoordinator.shared.panelStaysInFront = value }
         .onChange(of: appState.currentTranscription) { _, newValue in
             // Update editedText during recording (append mode)
             if isRecording {

@@ -498,11 +498,6 @@ class ToggleSTTPanelCommand: NSScriptCommand {
                 return
             }
 
-            // Ensure app is activated when called from AppleScript (needed for windows to appear)
-            NSApp.activate(ignoringOtherApps: true)
-            // Small delay to ensure activation completes
-            try? await Task.sleep(nanoseconds: 100_000_000)  // 100ms
-
             AppState.shared.toggleSTTPanelVisibility()
             self.resumeExecution(withResult: nil)
         }
@@ -557,11 +552,6 @@ class ToggleTTSPanelCommand: NSScriptCommand {
                 self.resumeExecution(withResult: nil)
                 return
             }
-
-            // Ensure app is activated when called from AppleScript (needed for windows to appear)
-            NSApp.activate(ignoringOtherApps: true)
-            // Small delay to ensure activation completes
-            try? await Task.sleep(nanoseconds: 100_000_000)  // 100ms
 
             guard !AppState.shared.isFloatingMicBusy else {
                 self.refuseWhileTranscribing()
