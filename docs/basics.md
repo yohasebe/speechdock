@@ -147,6 +147,7 @@ Uses the macOS Vision Framework for text recognition.
 Display real-time transcription as a floating subtitle overlay:
 
 - **Floating subtitles** — Appears on top of all windows
+- **Record and Stop** — Start and stop a recording with the button at the top left
 - **Customizable** — Font size, opacity, max lines, position
 - **Draggable** — Drag the top handle to move the overlay
 - **Real-time translation** — Optionally translate subtitles as you speak

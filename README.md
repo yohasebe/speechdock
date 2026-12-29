@@ -90,6 +90,7 @@ Uses macOS Vision Framework for text recognition. Requires Screen Recording perm
 Display real-time transcription as subtitles overlay during recording:
 
 - **On-screen subtitles** - Show transcription as floating subtitles anywhere on screen
+- **Record and Stop** - Start and stop a recording with the button at the top left
 - **Real-time translation** - Optionally translate subtitles as you speak
 - **Customizable appearance** - Adjust font size, opacity, position (top/bottom), and max lines
 - **Draggable position** - Use the top handle to drag subtitles to any location on screen

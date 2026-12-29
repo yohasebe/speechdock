@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Settings > Transcription sets how many transcriptions the history keeps, from none to 100; new installations keep 25.
 - The history menu groups transcriptions by day and shows their times, and deleting the history asks first.
+- The subtitles have a button that starts and stops a recording.
+- Settings > Shortcuts names shortcuts that macOS also uses.
 - Text left unsaved in a panel comes back the next time it opens when another feature closed the panel.
 
 ### Changed
@@ -25,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The translate button names the provider when it differs from the one you chose.
 
 ### Fixed
+- Japanese and Chinese transcriptions no longer have spaces between sentences.
 - Opening Settings no longer switches the audio input from an app or the Mac back to the microphone.
 - A transcription opened from the history over text in the panel can be undone with Command-Z, and cannot be opened while recording.
 - A message says when text could not be copied, and the transcription panel stays open with the text.

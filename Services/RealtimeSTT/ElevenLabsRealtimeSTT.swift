@@ -126,12 +126,7 @@ final class ElevenLabsRealtimeSTT: NSObject, RealtimeSTTService {
         // Only send final result if there's uncommitted partial text to preserve
         // (committed text was already sent via didReceivePartialResult)
         if !currentPartialText.isEmpty {
-            let finalText: String
-            if committedText.isEmpty {
-                finalText = currentPartialText
-            } else {
-                finalText = committedText + " " + currentPartialText
-            }
+            let finalText = committedText.followed(by: currentPartialText)
             delegate?.realtimeSTT(self, didReceiveFinalResult: finalText)
         }
 
@@ -285,8 +280,7 @@ final class ElevenLabsRealtimeSTT: NSObject, RealtimeSTTService {
         guard !isIntentionallyStopping, reconnectAttempts < maxReconnectAttempts else {
             if isListening {
                 // Send accumulated text before reporting error so it's not lost
-                let fullText = committedText.isEmpty ? currentPartialText :
-                    (currentPartialText.isEmpty ? committedText : committedText + " " + currentPartialText)
+                let fullText = committedText.followed(by: currentPartialText)
                 if !fullText.isEmpty {
                     delegate?.realtimeSTT(self, didReceivePartialResult: fullText)
                 }
@@ -362,7 +356,7 @@ final class ElevenLabsRealtimeSTT: NSObject, RealtimeSTTService {
                 // Track current partial text
                 currentPartialText = text
                 // Combine committed text with current partial text
-                let fullText = committedText.isEmpty ? text : committedText + " " + text
+                let fullText = committedText.followed(by: text)
                 delegate?.realtimeSTT(self, didReceivePartialResult: fullText)
             } else {
                 // Empty partial - clear current partial
@@ -393,7 +387,7 @@ final class ElevenLabsRealtimeSTT: NSObject, RealtimeSTTService {
                 dprint("ElevenLabsRealtimeSTT: Current committedText: '\(committedText.suffix(100))...'")
                 #endif
 
-                committedText = committedText.isEmpty ? text : committedText + " " + text
+                committedText = committedText.followed(by: text)
 
                 // Clear partial text since it's now committed
                 currentPartialText = ""

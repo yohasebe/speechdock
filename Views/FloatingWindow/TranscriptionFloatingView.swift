@@ -100,13 +100,7 @@ struct TranscriptionFloatingView: View {
                 // Force update to ensure text appears even if text view has focus
                 forceTextUpdate = true
                 // Append new transcription to base text
-                if baseText.isEmpty {
-                    editedText = newValue
-                } else if newValue.isEmpty {
-                    editedText = baseText
-                } else {
-                    editedText = baseText + " " + newValue
-                }
+                editedText = baseText.followed(by: newValue)
                 // Reset force flag after a brief delay
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                     forceTextUpdate = false

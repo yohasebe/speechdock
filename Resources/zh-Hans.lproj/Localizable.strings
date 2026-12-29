@@ -489,3 +489,6 @@
 /* ===== Clipboard ===== */
 "Could Not Copy" = "无法拷贝";
 "The text could not be put on the clipboard. Please try again." = "无法将文本放入剪贴板。请重试。";
+
+/* ===== Shortcuts ===== */
+"Also used by macOS. Choose another combination, or turn it off in System Settings > Keyboard > Keyboard Shortcuts." = "macOS 也在使用。请选择其他组合，或在“系统设置”>“键盘”>“键盘快捷键”中将其关闭。";

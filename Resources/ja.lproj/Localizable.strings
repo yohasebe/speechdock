@@ -499,3 +499,6 @@
 /* ===== Clipboard ===== */
 "Could Not Copy" = "コピーできませんでした";
 "The text could not be put on the clipboard. Please try again." = "テキストをクリップボードに入れられませんでした。もう一度お試しください。";
+
+/* ===== Shortcuts ===== */
+"Also used by macOS. Choose another combination, or turn it off in System Settings > Keyboard > Keyboard Shortcuts." = "macOS でも使われています。別の組み合わせを選ぶか、システム設定 > キーボード > キーボードショートカットでオフにしてください。";

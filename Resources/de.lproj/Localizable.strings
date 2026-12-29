@@ -489,3 +489,6 @@
 /* ===== Clipboard ===== */
 "Could Not Copy" = "Kopieren nicht möglich";
 "The text could not be put on the clipboard. Please try again." = "Der Text konnte nicht in die Zwischenablage kopiert werden. Bitte versuchen Sie es erneut.";
+
+/* ===== Shortcuts ===== */
+"Also used by macOS. Choose another combination, or turn it off in System Settings > Keyboard > Keyboard Shortcuts." = "Wird auch von macOS verwendet. Wählen Sie eine andere Kombination oder deaktivieren Sie sie unter Systemeinstellungen > Tastatur > Tastaturkurzbefehle.";

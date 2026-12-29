@@ -189,6 +189,6 @@ final class RealtimeTranscriptEventTests: XCTestCase {
             service.parseTranscriptionMessage(event("committed_transcript", "はい"))
             service.parseTranscriptionMessage(event("committed_transcript_with_timestamps", "はい"))
         }
-        XCTAssertEqual(recorder.partials.last, "はい はい")
+        XCTAssertEqual(recorder.partials.last, "はいはい")
     }
 }

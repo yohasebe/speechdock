@@ -540,24 +540,11 @@ final class SpeechAnalyzerSTT: NSObject, RealtimeSTTService {
 
                     await MainActor.run { [currentText] in
                         // Build full transcription by combining accumulated + current
-                        let fullTranscription: String
-                        if self.accumulatedTranscription.isEmpty {
-                            fullTranscription = currentText
-                        } else if currentText.isEmpty {
-                            fullTranscription = self.accumulatedTranscription
-                        } else {
-                            fullTranscription = self.accumulatedTranscription + " " + currentText
-                        }
+                        let fullTranscription = self.accumulatedTranscription.followed(by: currentText)
 
                         if result.isFinal {
                             // Final result - add to accumulated and notify
-                            if !currentText.isEmpty {
-                                if self.accumulatedTranscription.isEmpty {
-                                    self.accumulatedTranscription = currentText
-                                } else {
-                                    self.accumulatedTranscription += " " + currentText
-                                }
-                            }
+                            self.accumulatedTranscription = self.accumulatedTranscription.followed(by: currentText)
                             #if DEBUG
                             debugLog("SpeechAnalyzerSTT: Notifying FINAL: '\(fullTranscription)'")
                             #endif

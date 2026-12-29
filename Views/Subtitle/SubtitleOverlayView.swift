@@ -117,8 +117,8 @@ struct SubtitleOverlayView: View {
         let textAlignment: TextAlignment = isRTL ? .trailing : .leading
         let frameAlignment: Alignment = isRTL ? .trailing : .leading
 
-        // Always show the container when recording, even if text is empty
-        if appState.isRecording || !text.isEmpty {
+        // The header stays without text, so that a recording can be started from it
+        if appState.subtitleModeEnabled || !text.isEmpty {
             VStack(alignment: isRTL ? .trailing : .leading, spacing: 8) {
                 // Header with recording indicator and controls
                 headerView
@@ -214,19 +214,9 @@ struct SubtitleOverlayView: View {
             .help("Close subtitles")
             .accessibilityLabel("Close subtitles")
 
-            // Recording indicator with stop button (left side)
+            // Record and stop button (left side)
+            recordButton
             if appState.isRecording {
-                Button { appState.stopActiveRecording() } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "stop.fill").font(.system(size: 11))
-                        Text("Stop").font(.system(size: 13, weight: .medium))
-                    }
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 10)
-                    .frame(height: 24)
-                    .background(Palette.recording, in: RoundedRectangle(cornerRadius: 7))
-                }
-                .buttonStyle(.plain)
                 RecordingWaveform(barCount: 16, color: .white.opacity(0.7))
                 if appState.subtitleTranslationEnabled && appState.subtitleTranslationState.isTranslating {
                     ProgressView().controlSize(.small).colorScheme(.dark)
@@ -270,6 +260,25 @@ struct SubtitleOverlayView: View {
             }
         }
         .frame(height: 24)
+    }
+
+    private var recordButton: some View {
+        let isRecording = appState.isRecordingActive
+        let isFinishing = appState.isTranscriptionBusy && !isRecording
+        return Button { isRecording ? appState.stopActiveRecording() : appState.startRecording() } label: {
+            HStack(spacing: 6) {
+                Image(systemName: isRecording ? "stop.fill" : "mic.fill").font(.system(size: 11))
+                Text(isRecording ? "Stop" : "Record").font(.system(size: 13, weight: .medium))
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 10)
+            .frame(height: 24)
+            .background(Palette.recording, in: RoundedRectangle(cornerRadius: 7))
+            .opacity(isFinishing ? 0.5 : 1)
+        }
+        .buttonStyle(.plain)
+        .disabled(isFinishing)
+        .help(appState.hotKeyService?.sttKeyCombo.displayString ?? "")
     }
 
     /// Translation toggle that's always visible in header

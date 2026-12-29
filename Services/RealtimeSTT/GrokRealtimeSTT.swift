@@ -234,14 +234,7 @@ final class GrokRealtimeSTT: NSObject, RealtimeSTTService {
 
     /// Emit didReceiveFinalResult with the current accumulatedText (+ trailing partial).
     private func emitFinalResult() {
-        let finalText: String
-        if accumulatedText.isEmpty {
-            finalText = currentPartialText
-        } else if currentPartialText.isEmpty {
-            finalText = accumulatedText
-        } else {
-            finalText = accumulatedText + " " + currentPartialText
-        }
+        let finalText = accumulatedText.followed(by: currentPartialText)
         if !finalText.isEmpty {
             delegate?.realtimeSTT(self, didReceiveFinalResult: finalText)
         }
@@ -470,17 +463,13 @@ final class GrokRealtimeSTT: NSObject, RealtimeSTTService {
                 if let last = lastAccumulatedSegment, last.start == start && last.text == text {
                     return
                 }
-                if accumulatedText.isEmpty {
-                    accumulatedText = text
-                } else {
-                    accumulatedText += " " + text
-                }
+                accumulatedText = accumulatedText.followed(by: text)
                 currentPartialText = ""
                 lastAccumulatedSegment = (start, text)
                 delegate?.realtimeSTT(self, didReceivePartialResult: accumulatedText)
             } else {
                 currentPartialText = text
-                let display = accumulatedText.isEmpty ? text : accumulatedText + " " + text
+                let display = accumulatedText.followed(by: text)
                 delegate?.realtimeSTT(self, didReceivePartialResult: display)
             }
 

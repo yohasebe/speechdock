@@ -8,7 +8,33 @@ final class RegisteredHotKey {
     private(set) var status: OSStatus = noErr
     var keyDownHandler: (() -> Void)?
 
+    /// Why the shortcut may not work, for the settings. macOS does not tell about other apps.
+    var problem: String? {
+        if status != noErr {
+            return String(format: NSLocalizedString("Shortcut could not be registered (error %d). Choose another combination.", comment: "Hotkey registration error"), status)
+        }
+        if isUsedByMacOS {
+            return NSLocalizedString("Also used by macOS. Choose another combination, or turn it off in System Settings > Keyboard > Keyboard Shortcuts.", comment: "Hotkey conflict with macOS")
+        }
+        return nil
+    }
+
+    private let keyCode: UInt32
+    private let modifiers: UInt32
+
+    private var isUsedByMacOS: Bool {
+        var list: Unmanaged<CFArray>?
+        guard CopySymbolicHotKeys(&list) == noErr, let shortcuts = list?.takeRetainedValue() as? [[String: Any]] else { return false }
+        return shortcuts.contains {
+            $0[kHISymbolicHotKeyEnabled as String] as? Bool == true
+                && ($0[kHISymbolicHotKeyCode as String] as? NSNumber)?.uint32Value == keyCode
+                && ($0[kHISymbolicHotKeyModifiers as String] as? NSNumber)?.uint32Value == modifiers
+        }
+    }
+
     init(keyCode: UInt32, modifiers: UInt32) {
+        self.keyCode = keyCode
+        self.modifiers = modifiers
         var event = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
         let pointer = Unmanaged.passUnretained(self).toOpaque()
         status = InstallEventHandler(GetApplicationEventTarget(), { _, event, context in

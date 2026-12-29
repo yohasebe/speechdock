@@ -263,14 +263,7 @@ final class OpenAIRealtimeSTT: NSObject, RealtimeSTTService {
 
     /// Emit didReceiveFinalResult with the current accumulatedText (+ trailing partial).
     private func emitFinalResult() {
-        let finalText: String
-        if accumulatedText.isEmpty {
-            finalText = currentPartialText
-        } else if currentPartialText.isEmpty {
-            finalText = accumulatedText
-        } else {
-            finalText = accumulatedText + " " + currentPartialText
-        }
+        let finalText = accumulatedText.followed(by: currentPartialText)
         if !finalText.isEmpty {
             delegate?.realtimeSTT(self, didReceiveFinalResult: finalText)
         }
@@ -563,7 +556,7 @@ final class OpenAIRealtimeSTT: NSObject, RealtimeSTTService {
                 // Also handle potential invalid UTF-8 sequences
                 let delta = sanitizeUnicodeString(rawDelta)
                 currentPartialText += delta
-                let fullText = accumulatedText.isEmpty ? currentPartialText : accumulatedText + " " + currentPartialText
+                let fullText = accumulatedText.followed(by: currentPartialText)
                 delegate?.realtimeSTT(self, didReceivePartialResult: fullText)
                 dprint("OpenAIRealtimeSTT: Delta text: '\(delta)'")
 
@@ -577,11 +570,7 @@ final class OpenAIRealtimeSTT: NSObject, RealtimeSTTService {
                 // Normalize and sanitize Unicode
                 let transcript = sanitizeUnicodeString(rawTranscript)
                 // Commit the transcript
-                if accumulatedText.isEmpty {
-                    accumulatedText = transcript
-                } else {
-                    accumulatedText += " " + transcript
-                }
+                accumulatedText = accumulatedText.followed(by: transcript)
                 currentPartialText = ""
                 delegate?.realtimeSTT(self, didReceivePartialResult: accumulatedText)
                 dprint("OpenAIRealtimeSTT: Transcription completed: '\(transcript.prefix(50))...'")

@@ -489,3 +489,6 @@
 /* ===== Clipboard ===== */
 "Could Not Copy" = "복사할 수 없음";
 "The text could not be put on the clipboard. Please try again." = "텍스트를 클립보드에 넣을 수 없습니다. 다시 시도하십시오.";
+
+/* ===== Shortcuts ===== */
+"Also used by macOS. Choose another combination, or turn it off in System Settings > Keyboard > Keyboard Shortcuts." = "macOS에서도 사용 중입니다. 다른 조합을 선택하거나 시스템 설정 > 키보드 > 키보드 단축키에서 끄십시오.";

@@ -489,3 +489,6 @@
 /* ===== Clipboard ===== */
 "Could Not Copy" = "Copie impossible";
 "The text could not be put on the clipboard. Please try again." = "Le texte n’a pas pu être placé dans le presse-papiers. Veuillez réessayer.";
+
+/* ===== Shortcuts ===== */
+"Also used by macOS. Choose another combination, or turn it off in System Settings > Keyboard > Keyboard Shortcuts." = "Également utilisé par macOS. Choisissez une autre combinaison ou désactivez-le dans Réglages Système > Clavier > Raccourcis clavier.";

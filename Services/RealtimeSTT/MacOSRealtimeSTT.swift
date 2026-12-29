@@ -147,14 +147,7 @@ final class MacOSRealtimeSTT: NSObject, RealtimeSTTService {
                     let currentTranscription = result.bestTranscription.formattedString
 
                     // Combine accumulated transcription with current session's transcription
-                    let fullTranscription: String
-                    if self.accumulatedTranscription.isEmpty {
-                        fullTranscription = currentTranscription
-                    } else if currentTranscription.isEmpty {
-                        fullTranscription = self.accumulatedTranscription
-                    } else {
-                        fullTranscription = self.accumulatedTranscription + " " + currentTranscription
-                    }
+                    let fullTranscription = self.accumulatedTranscription.followed(by: currentTranscription)
 
                     if result.isFinal {
                         self.finalResponseReceived = true
@@ -230,13 +223,7 @@ final class MacOSRealtimeSTT: NSObject, RealtimeSTTService {
         restartTimestamp = Date()
 
         // Save current transcription to accumulated text
-        if !lastTranscription.isEmpty {
-            if accumulatedTranscription.isEmpty {
-                accumulatedTranscription = lastTranscription
-            } else {
-                accumulatedTranscription += " " + lastTranscription
-            }
-        }
+        accumulatedTranscription = accumulatedTranscription.followed(by: lastTranscription)
 
         // Keep references to old request/task for cleanup
         let oldRequest = recognitionRequest
@@ -304,14 +291,7 @@ final class MacOSRealtimeSTT: NSObject, RealtimeSTTService {
                     let currentTranscription = result.bestTranscription.formattedString
 
                     // Combine accumulated transcription with current session's transcription
-                    let fullTranscription: String
-                    if self.accumulatedTranscription.isEmpty {
-                        fullTranscription = currentTranscription
-                    } else if currentTranscription.isEmpty {
-                        fullTranscription = self.accumulatedTranscription
-                    } else {
-                        fullTranscription = self.accumulatedTranscription + " " + currentTranscription
-                    }
+                    let fullTranscription = self.accumulatedTranscription.followed(by: currentTranscription)
 
                     if result.isFinal {
                         self.finalResponseReceived = true
