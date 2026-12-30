@@ -110,6 +110,17 @@ final class ReplacedTextTests: XCTestCase {
         XCTAssertEqual(states.undo(to: "another text"), [])
     }
 
+    func testNoMoreThanAHundredStatesAreKeptInEitherDirection() {
+        var states = ReplacedTextStates()
+        states.set(ReplacedText(text: "0", marks: [mark(0, "zero", "0")]))
+        for number in 1...150 { states.edit(to: ReplacedText(text: String(number))) }
+        for number in (0..<150).reversed() { _ = states.undo(to: String(number)) }
+        XCTAssertEqual(states.current, ReplacedText(text: "0"))
+        for number in 1...150 { _ = states.redo(to: String(number)) }
+        XCTAssertEqual(states.undo(to: "149"), [])
+        XCTAssertEqual(states.undo(to: "0"), [])
+    }
+
     func testMarksSetAfterTheTextBelongToItsState() {
         var states = ReplacedTextStates()
         states.set(ReplacedText(text: "typed"))

@@ -471,7 +471,12 @@ struct ScrollableTextView: NSViewRepresentable {
         }
 
         func textView(_ textView: NSTextView, shouldChangeTextIn range: NSRange, replacementString: String?) -> Bool {
-            if let binding = parent.appliedReplacements, !binding.wrappedValue.isEmpty, let replacementString {
+            if let binding = parent.appliedReplacements, let replacementString {
+                // The text may have been set without this view, as when a translation gives way to its original
+                if states.current.text != textView.string {
+                    states.set(ReplacedText(text: textView.string, marks: binding.wrappedValue.valid(in: textView.string)))
+                }
+                guard !binding.wrappedValue.isEmpty else { return true }
                 binding.wrappedValue = binding.wrappedValue.afterEdit(of: range, newLength: (replacementString as NSString).length)
             }
             return true

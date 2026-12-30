@@ -155,10 +155,14 @@ struct ReplacedTextStates {
 
     mutating func edit(to state: ReplacedText) {
         guard state.text != current.text else { return set(state) }
-        earlier.append(current)
-        if earlier.count > 100 { earlier.removeFirst() }
+        Self.add(current, to: &earlier)
         later = []
         current = state
+    }
+
+    private static func add(_ state: ReplacedText, to states: inout [ReplacedText]) {
+        states.append(state)
+        if states.count > 100 { states.removeFirst() }
     }
 
     /// An undo that takes several edits back at once passes the states between.
@@ -172,7 +176,7 @@ struct ReplacedTextStates {
 
     private static func step(to text: String, from: inout [ReplacedText], leaving: inout [ReplacedText],
                              current: inout ReplacedText) -> [TextReplacementMatch] {
-        leaving.append(current)
+        add(current, to: &leaving)
         if let index = from.lastIndex(where: { $0.text == text }) {
             current = from[index]
             from.removeSubrange(index...)

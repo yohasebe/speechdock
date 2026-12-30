@@ -46,15 +46,18 @@ final class AppState {
 
     // MARK: - STT State
     var isRecording = false {
-        didSet {
-            guard oldValue, !isRecording else { return }
-            recordingSTTLanguage = nil
-            endSubtitleTranslationOfSameLanguage()
-        }
+        didSet { if oldValue, !isRecording { endSubtitleTranslationOfSameLanguage() } }
     }
     var currentTranscription = ""
     var transcriptionState: TranscriptionState = .idle {
-        didSet { if hasServiceToLeave { leaveServicesWithoutKey() } }
+        didSet {
+            // A recording that ended, also one that never got to listen, no longer decides the language
+            if recordingSTTLanguage != nil, transcriptionState != .preparing, transcriptionState != .recording {
+                recordingSTTLanguage = nil
+                endSubtitleTranslationOfSameLanguage()
+            }
+            if hasServiceToLeave { leaveServicesWithoutKey() }
+        }
     }
     /// A key was removed while its service was in use.
     @ObservationIgnored private var hasServiceToLeave = false
