@@ -32,7 +32,21 @@ final class MacOSTTS: NSObject, TTSService, @unchecked Sendable {
     private var _audioFileExtension: String = "m4a"
     var audioFileExtension: String { _audioFileExtension }
 
+    private(set) var lastAudioSpeed: Double = 1.0
+
     var supportsSpeedControl: Bool { true }
+
+    /// The rate given to `say` for a speed, or nil for its own pace (about 175 words per minute).
+    nonisolated static func wordsPerMinute(for speed: Double) -> Int? {
+        guard abs(speed - 1.0) > 0.01 else { return nil }
+        return max(50, min(500, Int(baseWordsPerMinute * speed)))
+    }
+    private nonisolated static let baseWordsPerMinute = 175.0
+
+    /// The speed the audio has once `say` was given that rate.
+    nonisolated static func audioSpeed(for speed: Double) -> Double {
+        wordsPerMinute(for: speed).map { Double($0) / baseWordsPerMinute } ?? 1.0
+    }
 
     /// MacOS TTS doesn't support streaming - always generates full audio first
     var useStreamingMode: Bool {
@@ -84,7 +98,8 @@ final class MacOSTTS: NSObject, TTSService, @unchecked Sendable {
         if !selectedVoice.isEmpty {
             voice = selectedVoice
         } else {
-            voice = findBestVoice(for: detectedLanguage)
+            voice = await findBestVoice(for: detectedLanguage)
+            try synthesis.check(generation)
         }
 
         // Calculate word ranges and weights for highlighting
@@ -116,14 +131,12 @@ final class MacOSTTS: NSObject, TTSService, @unchecked Sendable {
             arguments.append(voice)
         }
 
-        // Add rate option for Save Audio when speed != 1.0
-        // Default ~175 wpm, valid range ~50-500 wpm
-        if abs(selectedSpeed - 1.0) > 0.01 {
-            let baseRate = 175.0
-            let rate = Int(baseRate * selectedSpeed)
-            let clampedRate = max(50, min(500, rate))
+        // The speed is made part of the audio, so a saved file has it too
+        let wordsPerMinute = Self.wordsPerMinute(for: selectedSpeed)
+        let audioSpeed = Self.audioSpeed(for: selectedSpeed)
+        if let wordsPerMinute {
             arguments.append("-r")
-            arguments.append(String(clampedRate))
+            arguments.append(String(wordsPerMinute))
         }
 
         arguments.append("-o")
@@ -174,8 +187,9 @@ final class MacOSTTS: NSObject, TTSService, @unchecked Sendable {
 
         try synthesis.check(generation)
 
-        // Set initial playback rate from selectedSpeed
-        currentPlaybackRate = Float(selectedSpeed)
+        // The audio already has the speed; playback makes up only for what `say` could not do
+        lastAudioSpeed = audioSpeed
+        currentPlaybackRate = Self.playbackRate(for: selectedSpeed, audioSpeed: audioSpeed)
 
         // Load and play the audio file
         do {
@@ -246,10 +260,12 @@ final class MacOSTTS: NSObject, TTSService, @unchecked Sendable {
         audioPlayerNode = playerNode
         timePitchNode = timePitch
 
-        // Schedule the entire file
-        playerNode.scheduleFile(file, at: nil) { [weak self] in
+        // The callback comes once the audio was heard, not when the file was read
+        let generation = synthesis.generation
+        playerNode.scheduleFile(file, at: nil, completionCallbackType: .dataPlayedBack) { [weak self] _ in
             Task { @MainActor in
-                self?.audioEngineDidFinishPlaying()
+                guard let self, self.synthesis.generation == generation else { return }
+                self.audioEngineDidFinishPlaying()
             }
         }
 
@@ -349,7 +365,7 @@ final class MacOSTTS: NSObject, TTSService, @unchecked Sendable {
     /// Can be called during playback for real-time speed adjustment
     @MainActor
     func setPlaybackRate(_ rate: Float) {
-        let clampedRate = max(0.25, min(4.0, rate))
+        let clampedRate = Self.playbackRate(for: Double(rate), audioSpeed: lastAudioSpeed)
         currentPlaybackRate = clampedRate
 
         // Update active playback
@@ -411,8 +427,9 @@ final class MacOSTTS: NSObject, TTSService, @unchecked Sendable {
     }
 
     /// Find the best available voice name for the `say` command
-    private func findBestVoice(for languageCode: String) -> String? {
-        let voiceList = getAvailableVoices()
+    @MainActor
+    private func findBestVoice(for languageCode: String) async -> String? {
+        let voiceList = await Self.sayVoiceList()
 
         let preferredVoices: [String: [String]]
         switch languageCode {
@@ -461,41 +478,31 @@ final class MacOSTTS: NSObject, TTSService, @unchecked Sendable {
             ?? names.first
     }
 
-    /// Cached voice list from `say -v ?`. Voices rarely change during app
-    /// lifetime, and the subprocess call blocks, so the result is cached to
-    /// avoid stalling the main thread on every speak call.
-    private var cachedSayVoiceList: [String]?
+    /// The voice list from `say -v ?`. Voices rarely change while the app runs, so it is asked for once.
+    @MainActor private static var sayVoices: Task<[String], Never>?
 
-    /// Get list of available voices from `say -v ?`
-    private func getAvailableVoices() -> [String] {
-        if let cached = cachedSayVoiceList {
-            return cached
-        }
-
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/say")
-        process.arguments = ["-v", "?"]
-
-        let pipe = Pipe()
-        process.standardOutput = pipe
-
-        do {
-            try process.run()
-            // Read before waiting: waiting first can deadlock if the output
-            // exceeds the pipe buffer.
+    /// Reads the list away from the main thread: `say` takes about a second.
+    @MainActor
+    private static func sayVoiceList() async -> [String] {
+        if let sayVoices { return await sayVoices.value }
+        let reading = Task.detached { () -> [String] in
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: "/usr/bin/say")
+            process.arguments = ["-v", "?"]
+            let pipe = Pipe()
+            process.standardOutput = pipe
+            guard (try? process.run()) != nil else { return [] }
+            // Read before waiting: waiting first can deadlock if the output exceeds the pipe buffer.
             let data = pipe.fileHandleForReading.readDataToEndOfFile()
             process.waitUntilExit()
-
-            if let output = String(data: data, encoding: .utf8) {
-                let voices = output.components(separatedBy: .newlines)
-                cachedSayVoiceList = voices
-                return voices
-            }
-        } catch {
-            // Ignore errors
+            guard process.terminationStatus == 0 else { return [] }
+            return (String(data: data, encoding: .utf8) ?? "").components(separatedBy: .newlines).filter { !$0.isEmpty }
         }
-
-        return []
+        sayVoices = reading
+        let voices = await reading.value
+        // A list that could not be read is asked for again next time
+        if voices.isEmpty, sayVoices == reading { sayVoices = nil }
+        return voices
     }
 
     private func calculateWordRanges(for text: String) -> [NSRange] {

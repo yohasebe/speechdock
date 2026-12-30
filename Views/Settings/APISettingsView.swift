@@ -250,8 +250,10 @@ struct APIKeyEditor: View {
                     saveError = nil
                     check.textChanged(from: old, to: new, savedValue: savedValue)
                 }
-                status
                 Toggle("Show key", isOn: $showKey)
+                // Room for one line is kept, so the sheet stays as it is while a key is checked.
+                VStack(alignment: .leading, spacing: 8) { status }
+                    .frame(maxWidth: .infinity, minHeight: 24, alignment: .topLeading)
             }
 
             VStack(alignment: .leading, spacing: 6) {
@@ -301,20 +303,17 @@ struct APIKeyEditor: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             case .read:
-                message(NSLocalizedString("Read from 1Password. The key has not been checked yet.", comment: "API key check"),
-                        symbol: "checkmark.circle", color: .secondary)
-                checkButton("Check")
+                row(NSLocalizedString("Read from 1Password. The key has not been checked yet.", comment: "API key check"),
+                    symbol: "checkmark.circle", color: .secondary, button: "Check")
             case .checking:
                 progress("Checking...")
             case .done(.valid):
                 message(NSLocalizedString("The key works.", comment: "API key check"), symbol: "checkmark.circle.fill", color: Palette.ready)
             case .done(.invalid(let reason)):
-                message(reason, symbol: "exclamationmark.triangle.fill", color: Palette.recording)
-                checkButton("Check Again")
+                row(reason, symbol: "exclamationmark.triangle.fill", color: Palette.recording, button: "Check Again")
             case .done(.networkError):
-                message(NSLocalizedString("The key could not be checked. You can still save it.", comment: "API key check"),
-                        symbol: "questionmark.circle", color: .secondary)
-                checkButton("Check Again")
+                row(NSLocalizedString("The key could not be checked. You can still save it.", comment: "API key check"),
+                    symbol: "questionmark.circle", color: .secondary, button: "Check Again")
             }
         }
     }
@@ -322,6 +321,15 @@ struct APIKeyEditor: View {
     private func checkButton(_ title: LocalizedStringKey) -> some View {
         Button(title) { Task { _ = await check.result(for: APIKeyCheck.value(of: apiKey)) } }
             .disabled(!canSave)
+    }
+
+    /// A result and the button to check again side by side, so the sheet keeps its height.
+    private func row(_ text: String, symbol: String, color: Color, button: LocalizedStringKey) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            message(text, symbol: symbol, color: color)
+            Spacer(minLength: 0)
+            checkButton(button)
+        }
     }
 
     private func progress(_ text: LocalizedStringKey) -> some View {

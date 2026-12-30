@@ -13,7 +13,7 @@ struct TTSSettingsView: View {
                 }
                 TTSModelPicker(appState: appState)
                 TTSVoicePicker(appState: appState)
-                if appState.selectedTTSProvider == .elevenLabs {
+                if appState.selectedTTSProvider == .elevenLabs || appState.selectedTTSProvider == .grok {
                     Picker("Language", selection: $appState.selectedTTSLanguage) {
                         ForEach(LanguageCode.allCases) { Text($0.displayName).tag($0.rawValue) }
                     }

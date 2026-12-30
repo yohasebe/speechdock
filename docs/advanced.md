@@ -188,7 +188,7 @@ Subtitles can be translated as you speak. This works with all audio sources (mic
 
 ## Language Selection
 
-Cloud STT detects the language or uses the one you choose. macOS STT needs a chosen language and starts with the language of your Mac. Cloud TTS generally detects the language from the text; the manual TTS language picker is available for ElevenLabs.
+Cloud STT detects the language or uses the one you choose. macOS STT needs a chosen language and starts with the language of your Mac. Cloud TTS generally detects the language from the text; the manual TTS language picker is available for ElevenLabs and Grok.
 
 ## TTS Speed Control (Save Audio)
 

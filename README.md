@@ -183,7 +183,7 @@ To use cloud providers, you need to configure API keys:
    - **ElevenLabs**: [ElevenLabs Settings](https://elevenlabs.io/app/settings/api-keys)
    - **Grok (xAI)**: [xAI Console](https://console.x.ai/)
 
-API keys are securely stored in macOS Keychain. The field also accepts a 1Password reference (`op://vault/item/field`), read with the 1Password CLI; see [Advanced Features](https://yohasebe.github.io/speechdock/advanced.html#1password-references). Environment variables work too (`OPENAI_API_KEY`, `GEMINI_API_KEY`, `ELEVENLABS_API_KEY`, `XAI_API_KEY`; the older `GROK_API_KEY` is still accepted).
+API keys are securely stored in macOS Keychain. **Check** and **Save** send the key to its provider to verify it. The field also accepts a 1Password reference (`op://vault/item/field`), read with the 1Password CLI; see [Advanced Features](https://yohasebe.github.io/speechdock/advanced.html#1password-references). Environment variables work too (`OPENAI_API_KEY`, `GEMINI_API_KEY`, `ELEVENLABS_API_KEY`, `XAI_API_KEY`; the older `GROK_API_KEY` is still accepted); a variable that is set is used instead of a key saved in Settings.
 
 When the saved translation provider cannot be used, the panel and subtitles use another available provider. The translate button names it, and its menu gives the reason, such as “API key not set.” Your saved preference is retained.
 
@@ -224,6 +224,7 @@ Shortcuts can be customized in **Settings** > **Shortcuts**.
 | Stop Recording | `Cmd + S` |
 | Paste Text | `Cmd + Return` |
 | Select Target | `Cmd + Shift + Return` |
+| Save Text | `Cmd + Shift + S` |
 | Cancel | `Cmd + .` |
 
 ### Speech Panel

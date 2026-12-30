@@ -6,6 +6,7 @@ struct PanelNotice: View {
 
     let kind: Kind
     let text: String
+    var onClose: (() -> Void)?
     var onCancel: (() -> Void)?
 
     var body: some View {
@@ -16,29 +17,37 @@ struct PanelNotice: View {
             case .error: Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Palette.recording)
             }
             Text(text)
+                .lineLimit(5)
                 .fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
-            Spacer(minLength: 8)
             if let onCancel {
-                Button("Cancel", action: onCancel).controlSize(.small).keyboardShortcut(.escape, modifiers: [])
+                Button("Cancel", action: onCancel).keyboardShortcut(.escape, modifiers: [])
+            }
+            if let onClose {
+                Button(action: onClose) { Image(systemName: "xmark").font(.system(size: 12, weight: .medium)) }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.secondary)
+                    .help("Close")
+                    .accessibilityLabel("Close")
             }
         }
     }
 }
 
-/// The frame of the row above the text.
+/// The frame of a notice. It lies over the text, so nothing moves when it comes and goes.
 struct PanelNoticeRow<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 8) { content }
-                .font(.callout)
-                .padding(.horizontal, 16)
-                .padding(.bottom, 9)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .accessibilityElement(children: .contain)
+        let shape = RoundedRectangle(cornerRadius: 8)
+        HStack(spacing: 8) { content }
+            .font(.callout)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(Palette.window, in: shape)
+            .overlay { shape.strokeBorder(Palette.line) }
+            .shadow(color: .black.opacity(0.1), radius: 3, y: 1)
+            .accessibilityElement(children: .contain)
     }
 }
 
@@ -74,9 +83,10 @@ struct PanelPrompt: View {
 }
 
 /// The text of a speech panel on its sheet, with a prompt while it is empty.
-struct PanelTextArea<Editor: View>: View {
+struct PanelTextArea<Notice: View, Editor: View>: View {
     let text: String
     let prompt: PanelPrompt?
+    @ViewBuilder let notice: Notice
     @ViewBuilder let editor: Editor
 
     var body: some View {
@@ -94,6 +104,8 @@ struct PanelTextArea<Editor: View>: View {
                         .allowsHitTesting(false)
                 }
             }
+            // Beside the count, which keeps the bottom right corner
+            .overlay(alignment: .bottomLeading) { notice.padding(8).padding(.trailing, 110) }
             .background(Palette.card)
             .clipShape(shape)
             .overlay { shape.strokeBorder(Palette.line).allowsHitTesting(false) }

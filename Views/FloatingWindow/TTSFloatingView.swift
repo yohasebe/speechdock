@@ -26,7 +26,7 @@ struct TTSFloatingView: View {
 
     /// The text is read-only (but scrolls) while it is spoken, translated or a translation.
     private var isEditorDisabled: Bool {
-        isSpeakingOrLoading || appState.ttsState == .paused
+        isSpeakingOrLoading || appState.ttsState == .paused || appState.isSavingAudio
             || appState.translationState.isTranslating || appState.translationState.isTranslated
     }
 
@@ -47,8 +47,7 @@ struct TTSFloatingView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            notice
-            PanelTextArea(text: editableText, prompt: prompt) {
+            PanelTextArea(text: editableText, prompt: prompt) { notice } editor: {
                 ScrollableTextView(
                     text: $editableText,
                     isEditable: !isEditorDisabled,
@@ -144,35 +143,34 @@ struct TTSFloatingView: View {
     @ViewBuilder
     private var notice: some View {
         if case .error(let message) = appState.ttsState {
-            PanelNotice(kind: .error, text: message)
+            PanelNotice(kind: .error, text: message, onClose: { appState.ttsState = .idle })
         } else if appState.ttsState == .loading {
             PanelNotice(kind: .progress, text: NSLocalizedString("Generating audio...", comment: "Panel status"))
         } else if appState.isSavingAudio {
             PanelNotice(kind: .progress, text: NSLocalizedString("Preparing the audio file...", comment: "Panel status"))
         } else if case .error(let message) = appState.translationState {
-            PanelNotice(kind: .error, text: message)
+            PanelNotice(kind: .error, text: message, onClose: { appState.translationState = .idle })
         }
     }
 
     private var footer: some View {
         PanelFooter {
-            if !isSpeakingOrLoading {
-                TranslationControls(appState: appState, text: textToTranslate, applySameLanguageGuard: false)
-            }
+            // Controls stay in place while speaking, so the row does not move.
+            TranslationControls(appState: appState, text: textToTranslate, applySameLanguageGuard: false)
+                .disabled(isSpeakingOrLoading || appState.isSavingAudio)
         } main: {
             playbackControls
         } trailing: {
-            if !isSpeakingOrLoading {
-                PanelButton { appState.startOCR() } label: { Label("From Screen", systemImage: "text.viewfinder") }
-                    .help("\(NSLocalizedString("Capture Text on Screen", comment: "Panel action")) (\((appState.hotKeyService?.ocrKeyCombo ?? .ocrDefault).displayString))")
-                PanelButton {
-                    appState.ttsText = editableText
-                    appState.synthesizeAndSaveTTSAudio(editableText)
-                } label: { Label("Save", systemImage: "square.and.arrow.down") }
-                    .applyCustomShortcut(shortcuts.shortcut(for: .ttsSave))
-                    .help(TranscriptionFloatingView.help("Save Audio...", shortcuts.shortcut(for: .ttsSave)))
-                    .disabled(editableText.isEmpty || appState.isSavingAudio)
-            }
+            PanelButton { appState.startOCR() } label: { Label("From Screen", systemImage: "text.viewfinder") }
+                .help("\(NSLocalizedString("Capture Text on Screen", comment: "Panel action")) (\((appState.hotKeyService?.ocrKeyCombo ?? .ocrDefault).displayString))")
+                .disabled(isSpeakingOrLoading)
+            PanelButton {
+                appState.ttsText = editableText
+                appState.synthesizeAndSaveTTSAudio(editableText)
+            } label: { Label("Save", systemImage: "square.and.arrow.down") }
+                .applyCustomShortcut(shortcuts.shortcut(for: .ttsSave))
+                .help(TranscriptionFloatingView.help("Save Audio...", shortcuts.shortcut(for: .ttsSave)))
+                .disabled(editableText.isEmpty || !appState.canSpeakPanelText || isSpeakingOrLoading)
         }
     }
 
@@ -187,7 +185,7 @@ struct TTSFloatingView: View {
             }
             .applyCustomShortcut(shortcuts.shortcut(for: .ttsSpeak))
             .help(TranscriptionFloatingView.help("Speak", shortcuts.shortcut(for: .ttsSpeak)))
-            .disabled(editableText.isEmpty || appState.isSavingAudio)
+            .disabled(editableText.isEmpty || !appState.canSpeakPanelText)
         case .loading:
             RoundButton(title: "Cancel", symbol: "stop.fill", color: Palette.accent, isActive: true) { appState.stopTTS() }
                 .applyCustomShortcut(shortcuts.shortcut(for: .ttsStop))
@@ -198,6 +196,7 @@ struct TTSFloatingView: View {
                         color: Palette.accent, isActive: !isPaused) { appState.pauseResumeTTS() }
                 .applyCustomShortcut(shortcuts.shortcut(for: .ttsSpeak))
                 .help(TranscriptionFloatingView.help(isPaused ? "Resume" : "Pause", shortcuts.shortcut(for: .ttsSpeak)))
+                .disabled(isPaused && !appState.canSpeakPanelText)
                 .overlay(alignment: .leading) {
                     Button { appState.stopTTS() } label: {
                         Image(systemName: "stop.fill")
@@ -370,8 +369,5 @@ struct TTSSpeedMenu: View {
 
     private func setSpeed(_ speed: Double) {
         appState.selectedTTSSpeed = speed
-        if appState.ttsState == .speaking || appState.ttsState == .paused {
-            appState.setTTSPlaybackRate(Float(speed))
-        }
     }
 }

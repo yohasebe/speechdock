@@ -51,8 +51,7 @@ struct TranscriptionFloatingView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            notice
-            PanelTextArea(text: editedText, prompt: prompt) {
+            PanelTextArea(text: editedText, prompt: prompt) { notice } editor: {
                 ScrollableTextView(
                     text: Binding(get: { editedText }, set: { value in
                         editedText = value
@@ -255,10 +254,10 @@ struct TranscriptionFloatingView: View {
         case .processing:
             PanelNotice(kind: .progress, text: NSLocalizedString("Transcribing...", comment: "Panel status"))
         case .error(let message):
-            PanelNotice(kind: .error, text: message)
+            PanelNotice(kind: .error, text: message, onClose: { appState.transcriptionState = .idle })
         case .idle, .result:
             if case .error(let message) = appState.translationState {
-                PanelNotice(kind: .error, text: message)
+                PanelNotice(kind: .error, text: message, onClose: { appState.translationState = .idle })
             }
         }
     }
@@ -271,8 +270,9 @@ struct TranscriptionFloatingView: View {
         PanelFooter {
             if appState.isHearing || appState.transcriptionState == .recording {
                 recordingStatus
-            } else if !isBusy {
-                TranslationControls(appState: appState, text: textToTranslate)
+            } else {
+                // Stays in place while busy, so the row does not move.
+                TranslationControls(appState: appState, text: textToTranslate).disabled(isBusy)
             }
         } main: {
             recordButton

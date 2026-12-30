@@ -273,7 +273,7 @@ end tell
 
 ### is recording (read-only)
 
-Whether STT is currently recording.
+Whether STT is recording or getting ready to record.
 
 ```applescript
 tell application "SpeechDock"

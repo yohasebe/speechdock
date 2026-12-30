@@ -37,6 +37,9 @@ protocol TTSService: AnyObject {
     /// Last generated audio data (nil for providers that don't support saving, e.g., macOS)
     var lastAudioData: Data? { get }
 
+    /// The speed already in `lastAudioData` (1.0 unless the provider made the audio faster or slower)
+    var lastAudioSpeed: Double { get }
+
     /// File extension for the audio format (e.g., "mp3", "wav")
     var audioFileExtension: String { get }
 
@@ -83,6 +86,13 @@ struct TTSModelInfo: Identifiable, Hashable {
 // MARK: - Default Model ID
 
 extension TTSService {
+    var lastAudioSpeed: Double { 1.0 }
+
+    /// The rate that plays audio made at `audioSpeed` at the chosen speed.
+    static func playbackRate(for speed: Double, audioSpeed: Double) -> Float {
+        Float(max(0.25, min(4.0, speed)) / audioSpeed)
+    }
+
     /// Returns the default model ID from availableModels() (single source of truth)
     var defaultModelId: String {
         availableModels().first(where: { $0.isDefault })?.id
@@ -160,6 +170,15 @@ enum TTSProvider: String, CaseIterable, Identifiable, Codable {
     case grok = "Grok"
 
     var id: String { rawValue }
+
+    /// The speed a saved file has for a chosen speed; the rest is left to playback.
+    func savedAudioSpeed(for speed: Double) -> Double {
+        switch self {
+        case .macOS: return MacOSTTS.audioSpeed(for: speed)
+        case .elevenLabs: return ElevenLabsTTS.audioSpeed(for: speed)
+        case .openAI, .gemini, .grok: return 1.0
+        }
+    }
 
     var envKeyName: String? {
         switch self {

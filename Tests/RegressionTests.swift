@@ -269,6 +269,154 @@ final class RegressionTests: XCTestCase {
     }
 
     @MainActor
+    func testSameTextWithSameSettingsIsPlayedFromTheKeptAudio() async {
+        let app = AppState(startServices: false)
+        app.showTTSWindow = true
+        var made = 0, replayed: [Data] = []
+        app.ttsServiceFactory = { _ in
+            made += 1
+            let service = DelayedTTS()
+            service.started = { service.complete() }
+            return service
+        }
+        app.speechReplayFactory = { kept in
+            replayed.append(kept.audio)
+            let service = DelayedTTS()
+            service.started = { service.complete() }
+            return service
+        }
+        func speak(_ text: String) async {
+            app.speak(text)
+            for _ in 0..<20 where app.ttsState != .speaking { await Task.yield() }
+            await Task.yield()
+        }
+
+        await speak("hello world")
+        XCTAssertEqual(app.ttsState, .speaking)
+        await speak("hello world")
+        XCTAssertEqual(made, 1)
+        XCTAssertEqual(replayed, [Data([0, 0])])
+
+        // Another text, voice or a closed panel does not use it
+        await speak("hello world")
+        XCTAssertEqual(replayed.count, 2)
+        await speak("another text")
+        XCTAssertEqual(made, 2)
+        app.selectedTTSVoice = "other"
+        await speak("another text")
+        XCTAssertEqual(made, 3)
+        await speak("another text")
+        XCTAssertEqual(replayed.count, 3)
+        // Another speed is made up for in playback
+        app.selectedTTSSpeed = 1.5
+        await speak("another text")
+        XCTAssertEqual(replayed.count, 4)
+        // A speed that playback cannot make up for is generated
+        app.selectedTTSSpeed = 8
+        await speak("another text")
+        XCTAssertEqual(made, 4)
+        XCTAssertEqual(replayed.count, 4)
+        // Without the panel nothing is kept
+        app.showTTSWindow = false
+        await speak("another text")
+        XCTAssertEqual(made, 5)
+        await speak("another text")
+        XCTAssertEqual(made, 6)
+        XCTAssertEqual(replayed.count, 4)
+        app.stopTTS()
+    }
+
+    @MainActor
+    func testPlayStoppedBeforeItBeganDoesNotBegin() async {
+        let app = AppState(startServices: false)
+        app.showTTSWindow = true
+        let first = DelayedTTS()
+        first.started = { first.complete() }
+        app.ttsServiceFactory = { _ in first }
+        var began = 0
+        app.speechReplayFactory = { _ in
+            let service = DelayedTTS()
+            service.started = { began += 1 }
+            return service
+        }
+        app.speak("hello world")
+        for _ in 0..<20 where app.ttsState != .speaking { await Task.yield() }
+        await Task.yield()
+        var replays = 0
+        let makeReplay = app.speechReplayFactory
+        app.speechReplayFactory = { replays += 1; return makeReplay($0) }
+        app.speak("hello world")
+        app.stopTTS()
+        for _ in 0..<5 { await Task.yield() }
+        XCTAssertEqual(replays, 1)
+        XCTAssertEqual(began, 0)
+        XCTAssertEqual(app.ttsState, .idle)
+    }
+
+    @MainActor
+    func testPausedSpeechEndsWhenTheVoiceOrTheTextChanges() {
+        let app = AppState(startServices: false)
+        app.ttsState = .paused
+        app.selectedTTSSpeed = 1.5
+        XCTAssertEqual(app.ttsState, .paused)
+        app.selectedTTSVoice = "other"
+        XCTAssertEqual(app.ttsState, .idle)
+        app.ttsState = .paused
+        app.selectedTTSLanguage = "ja"
+        XCTAssertEqual(app.ttsState, .idle)
+    }
+
+    @MainActor
+    func testPanelTextIsNotSpokenOrSavedWhileItIsTranslated() async {
+        let app = AppState(startServices: false)
+        var made = 0
+        app.ttsServiceFactory = { _ in made += 1; return DelayedTTS() }
+        app.ttsText = "hello world"
+        app.translationState = .translating
+        app.speakCurrentText()
+        app.synthesizeAndSaveTTSAudio("hello world")
+        XCTAssertEqual(made, 0)
+        XCTAssertEqual(app.ttsState, .idle)
+        XCTAssertFalse(app.isSavingAudio)
+        app.translationState = .idle
+
+        // A file being prepared keeps its text, and its failure leaves speech as it is
+        app.isSavingAudio = true
+        app.speakCurrentText()
+        XCTAssertEqual(made, 0)
+        app.translateText("hello world", to: .japanese)
+        XCTAssertFalse(app.translationState.isTranslating)
+        app.isSavingAudio = false
+    }
+
+    @MainActor
+    func testSavedAudioHasTheSpeedItsProviderGivesIt() {
+        XCTAssertEqual(TTSProvider.openAI.savedAudioSpeed(for: 2.0), 1.0)
+        XCTAssertEqual(TTSProvider.macOS.savedAudioSpeed(for: 2.0), 2.0)
+        XCTAssertEqual(TTSProvider.macOS.savedAudioSpeed(for: 0.25), 50.0 / 175.0, accuracy: 0.001)
+        XCTAssertEqual(TTSProvider.elevenLabs.savedAudioSpeed(for: 2.0), 1.2, accuracy: 0.001)
+        XCTAssertEqual(TTSProvider.elevenLabs.savedAudioSpeed(for: 1.0), 1.0)
+    }
+
+    @MainActor
+    func testKeptAudioIsNotSaidToBeGenerated() async {
+        let app = AppState(startServices: false)
+        let first = DelayedTTS()
+        first.started = { first.complete() }
+        app.ttsServiceFactory = { _ in first }
+        app.speechReplayFactory = { _ in DelayedTTS() }
+        app.showTTSWindow = true
+        app.speak("hello world")
+        XCTAssertEqual(app.ttsState, .loading)
+        for _ in 0..<20 where app.ttsState != .speaking { await Task.yield() }
+        await Task.yield()
+        app.ttsState = .idle
+        app.speak("hello world")
+        XCTAssertEqual(app.ttsState, .speaking)
+        app.stopTTS()
+    }
+
+    @MainActor
     func testCancelledAudioSaveLeavesTheNextOneInProgress() async {
         let app = AppState(startServices: false)
         let first = DelayedTTS(), second = DelayedTTS()
@@ -311,6 +459,16 @@ final class RegressionTests: XCTestCase {
         await Task.yield()
         await Task.yield()
         XCTAssertEqual(completions, 0)
+    }
+
+    @MainActor
+    func testSpeedInTheAudioIsNotAppliedAgainInPlayback() {
+        XCTAssertNil(MacOSTTS.wordsPerMinute(for: 1.0))
+        XCTAssertEqual(MacOSTTS.wordsPerMinute(for: 1.5), 262)
+        XCTAssertEqual(MacOSTTS.wordsPerMinute(for: 4.0), 500)
+        XCTAssertEqual(MacOSTTS.playbackRate(for: 1.5, audioSpeed: 1.5), 1.0, accuracy: 0.001)
+        XCTAssertEqual(MacOSTTS.playbackRate(for: 2.0, audioSpeed: 1.2), 1.667, accuracy: 0.001)
+        XCTAssertEqual(MacOSTTS.playbackRate(for: 1.5, audioSpeed: 1.0), 1.5, accuracy: 0.001)
     }
 
     func testAudioCacheIncludesEverySynthesisInput() {

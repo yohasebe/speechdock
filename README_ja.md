@@ -183,13 +183,13 @@ brew upgrade --cask speechdock
    - **ElevenLabs**: [ElevenLabs Settings](https://elevenlabs.io/app/settings/api-keys)
    - **Grok (xAI)**: [xAI Console](https://console.x.ai/)
 
-APIキーはmacOSキーチェーンに安全に保存されます。入力欄には 1Password の参照（`op://保管庫/項目/フィールド`）も書けます。1Password CLI で読み込みます。詳しくは [高度な機能](https://yohasebe.github.io/speechdock/advanced_ja.html#1password-references) を参照してください。環境変数も使えます（`OPENAI_API_KEY`、`GEMINI_API_KEY`、`ELEVENLABS_API_KEY`、`XAI_API_KEY`。古い名前の `GROK_API_KEY` も受け付けます）。
+APIキーはmacOSキーチェーンに安全に保存されます。**確認** と **保存** は、キーをプロバイダに送って使えるかを確かめます。入力欄には 1Password の参照（`op://保管庫/項目/フィールド`）も書けます。1Password CLI で読み込みます。詳しくは [高度な機能](https://yohasebe.github.io/speechdock/advanced_ja.html#1password-references) を参照してください。環境変数も使えます（`OPENAI_API_KEY`、`GEMINI_API_KEY`、`ELEVENLABS_API_KEY`、`XAI_API_KEY`。古い名前の `GROK_API_KEY` も受け付けます）。環境変数があるときは、設定で保存したキーよりも優先されます。
 
 保存した翻訳プロバイダが使えない場合は、パネルと字幕は利用可能な別のプロバイダを使います。翻訳のボタンにその名前が出て、「API キー未設定」などの理由はメニューで確認できます。保存したプロバイダの設定は維持します。
 
 ### 権限
 
-権限はすべて任意で、その機能を使うときにだけ必要です。「システムとアプリの保護の上書き」がなくても、文字起こしをして自分でコピーと貼り付けをしたり、入力や貼り付けをしたテキストを読み上げたりできます。読み上げにマイクの許可は必要ありません。
+権限はすべて任意で、その機能を使うときにだけ必要です。「システムとアプリの保護の上書き」がなくても、文字起こしをして自分でコピーとペーストをしたり、入力やペーストをしたテキストを読み上げたりできます。読み上げにマイクの許可は必要ありません。
 
 | 権限 | 用途 |
 |------|------|
@@ -224,6 +224,7 @@ APIキーはmacOSキーチェーンに安全に保存されます。入力欄に
 | 録音停止 | `Cmd + S` |
 | ペースト | `Cmd + Return` |
 | ペースト先選択 | `Cmd + Shift + Return` |
+| テキストを保存 | `Cmd + Shift + S` |
 | キャンセル | `Cmd + .` |
 
 ### 読み上げのパネル

@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings > API Keys says when an environment variable is used instead of a saved key, and the saved key can be removed.
 - Removing the key of the service in use switches transcription or speech to macOS.
 - AppleScript's `is recording` is true while a recording is getting ready.
+- The speech panel plays the audio it already made when the same text is spoken again with the same settings, without generating it again.
+- Status and error messages in the transcription and speech panels appear over the text instead of moving it, and errors can be closed.
+- The speech panel's buttons stay in place, dimmed, while it speaks.
+- Settings > Speech offers the language for Grok as well as ElevenLabs.
 
 ### Fixed
 - Words spoken right after starting a transcription are no longer lost while speech recognition gets ready or connects.
@@ -32,6 +36,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings > Shortcuts drops the warning about a macOS shortcut once it is turned off in System Settings.
 - Cancelling a 1Password check ends the request to 1Password.
 - Reading a large audio file no longer holds up the window.
+- macOS speech is played at the chosen speed; it used to be faster or slower than chosen at any speed but 1×.
+- macOS speech on a chosen audio output is no longer cut off before its end.
+- The speech panel shows that macOS speech is being generated instead of standing still until it starts.
+- A speed changed in Settings or by AppleScript applies to the speech being played.
+- Resuming paused speech after translating the text or changing the voice speaks the text and voice shown, from the start.
+- ElevenLabs audio saved after it was played has the same speed as audio saved without playing.
+- The speech panel does not speak or save a text while it is being translated, and a failed save leaves speech under way as it is.
 
 ## [0.2.0] - 2026-12-29
 

@@ -29,6 +29,7 @@ final class ElevenLabsTTS: NSObject, TTSService {
     var useStreamingMode: Bool = true
 
     private(set) var lastAudioData: Data?
+    private(set) var lastAudioSpeed: Double = 1.0
     var audioFileExtension: String { useStreamingMode ? "m4a" : "mp3" }
 
     var supportsSpeedControl: Bool { true }
@@ -108,6 +109,7 @@ final class ElevenLabsTTS: NSObject, TTSService {
         let generation = synthesis.generation
         try synthesis.check(generation)
         accumulatedPCMData = Data()
+        lastAudioSpeed = 1.0
 
         // Build API request for PCM streaming
         let voiceId = selectedVoice.isEmpty ? "21m00Tcm4TlvDq8ikWAM" : selectedVoice
@@ -250,10 +252,8 @@ final class ElevenLabsTTS: NSObject, TTSService {
         ]
 
         // Add speed for non-streaming (Save Audio) when speed != 1.0
-        if abs(selectedSpeed - 1.0) > 0.01 {
-            let elevenLabsSpeed = convertSpeedToElevenLabsRange(selectedSpeed)
-            voiceSettings["speed"] = elevenLabsSpeed
-        }
+        let audioSpeed = Self.audioSpeed(for: selectedSpeed)
+        if audioSpeed != 1.0 { voiceSettings["speed"] = audioSpeed }
 
         var body: [String: Any] = [
             "text": text,
@@ -273,9 +273,10 @@ final class ElevenLabsTTS: NSObject, TTSService {
 
         // Store audio data for saving
         lastAudioData = data
+        lastAudioSpeed = audioSpeed
 
-        // Set initial playback rate from selectedSpeed
-        playbackController.setPlaybackRate(Float(selectedSpeed))
+        // The audio already has part of the speed; playback makes up for the rest
+        playbackController.setPlaybackRate(Self.playbackRate(for: selectedSpeed, audioSpeed: audioSpeed))
 
         // Play the audio
         try playbackController.playAudio(data: data, fileExtension: "mp3")
@@ -308,7 +309,7 @@ final class ElevenLabsTTS: NSObject, TTSService {
         if useStreamingMode {
             streamingPlayer.setPlaybackRate(rate)
         } else {
-            playbackController.setPlaybackRate(rate)
+            playbackController.setPlaybackRate(Self.playbackRate(for: Double(rate), audioSpeed: lastAudioSpeed))
         }
     }
 
@@ -319,7 +320,12 @@ final class ElevenLabsTTS: NSObject, TTSService {
 
     /// Convert normalized speed (0.5-2.0) to ElevenLabs range (0.7-1.2)
     /// Used only for Save Audio (non-streaming) when speed != 1.0
-    private func convertSpeedToElevenLabsRange(_ speed: Double) -> Double {
+    /// The speed asked of ElevenLabs when the whole audio is made at once (0.7 to 1.2).
+    nonisolated static func audioSpeed(for speed: Double) -> Double {
+        abs(speed - 1.0) > 0.01 ? convertSpeedToElevenLabsRange(speed) : 1.0
+    }
+
+    private nonisolated static func convertSpeedToElevenLabsRange(_ speed: Double) -> Double {
         // 0.5 -> 0.7, 1.0 -> 1.0, 2.0 -> 1.2
         let normalizedSpeed: Double
         if speed <= 1.0 {

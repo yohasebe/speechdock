@@ -66,6 +66,7 @@ Open the transcription panel with the global hotkey (default: `Ctrl + Option + R
 | Record / Stop | `Cmd + R` / `Cmd + S` |
 | Paste | `Cmd + Return` |
 | Select Paste Target | `Cmd + Shift + Return` |
+| Save Text | `Cmd + Shift + S` |
 | Cancel | `Cmd + .` |
 
 The paste button and its shortcuts appear once SpeechDock is allowed to control other apps. To allow it, choose **Allow Pasting into Other Apps...** from the "…" menu. Without it, copy the text with **Copy** (`Cmd + Shift + C`).

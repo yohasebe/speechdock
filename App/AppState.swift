@@ -163,25 +163,38 @@ final class AppState {
     var selectedTTSVoice: String = "" {  // Empty means auto-detect
         didSet {
             guard !isLoadingPreferences else { return }
+            endPausedSpeech()
             savePreferences()
         }
     }
     var selectedTTSModel: String = "" {  // Empty means use default
         didSet {
             guard !isLoadingPreferences else { return }
+            endPausedSpeech()
             savePreferences()
         }
     }
     var selectedTTSSpeed: Double = 1.0 {  // Speed multiplier (1.0 = normal)
         didSet {
             guard !isLoadingPreferences else { return }
+            // Also for audio still being made, which starts at the speed chosen by then
+            ttsService?.selectedSpeed = selectedTTSSpeed
+            ttsService?.setPlaybackRate(Float(selectedTTSSpeed))
             savePreferences()
         }
     }
-    var showTTSWindow = false
+    var showTTSWindow = false {
+        didSet { if !showTTSWindow { keptSpeech = nil } }
+    }
+    /// Paused audio is of the text and voice as they were; once they change, the next play starts anew.
+    private func endPausedSpeech() {
+        if ttsState == .paused { stopTTS() }
+    }
     private var ttsPlaybackTask: Task<Void, Never>?
     private var ttsGeneration = UUID()
-    private var lastSynthesisKey: TTSAudioCacheKey?
+    /// The last complete audio, played again when the same text is spoken with the same settings.
+    private var keptSpeech: KeptSpeech?
+    var speechReplayFactory: (KeptSpeech) -> TTSService = { SpeechReplay($0) }
 
     private func synthesisKey(for text: String) -> TTSAudioCacheKey {
         TTSAudioCacheKey(text: text, provider: selectedTTSProvider, model: selectedTTSModel,
@@ -266,9 +279,10 @@ final class AppState {
             savePreferences()
         }
     }
-    var selectedTTSLanguage: String = "" {  // "" = Auto (only used by ElevenLabs)
+    var selectedTTSLanguage: String = "" {  // "" = Auto (used by ElevenLabs and Grok)
         didSet {
             guard !isLoadingPreferences else { return }
+            endPausedSpeech()
             savePreferences()
         }
     }
@@ -1472,8 +1486,13 @@ final class AppState {
 
     /// Speak the current ttsText (can be called from panel button)
     func speakCurrentText() {
+        guard canSpeakPanelText else { return }
         speak(ttsText)
     }
+
+    /// The panel's text is spoken or saved only while it is not about to change:
+    /// not during a translation, and speech does not start beside a file being prepared.
+    var canSpeakPanelText: Bool { !translationState.isTranslating && !isSavingAudio }
 
     /// Speaks a text without changing the one in the speech panel.
     func speak(_ text: String) {
@@ -1481,14 +1500,20 @@ final class AppState {
         dprint("TTS: speak, text length: \(text.count), provider: \(selectedTTSProvider.rawValue)")
 
 
+        let cacheKey = synthesisKey(for: text)
+        let kept = keptSpeech.flatMap { kept in
+            cacheKey.canPlay(audioFor: kept.key) && (0.25...4.0).contains(selectedTTSSpeed / kept.speed) ? kept : nil
+        }
+        keptSpeech = kept
         stopTTSPlayback()
-        ttsState = .loading
+        // Audio that is kept starts at once, so nothing is said to be generated.
+        ttsState = kept == nil ? .loading : .speaking
 
         // Apply text replacement rules before speaking
         let processedText = TextReplacementService.shared.applyReplacements(to: text)
 
         // Start TTS playback
-        ttsService = ttsServiceFactory(selectedTTSProvider)
+        ttsService = kept.map(speechReplayFactory) ?? ttsServiceFactory(selectedTTSProvider)
         ttsService?.delegate = self
         ttsService?.selectedVoice = selectedTTSVoice
         if !selectedTTSModel.isEmpty {
@@ -1500,18 +1525,22 @@ final class AppState {
         }
         ttsService?.audioOutputDeviceUID = selectedAudioOutputDeviceUID
 
-        // Store the text being spoken
-        let cacheKey = synthesisKey(for: text)
         let generation = ttsGeneration
         guard let service = ttsService else { return }
 
         ttsPlaybackTask = Task {
+            guard !Task.isCancelled, ttsGeneration == generation, ttsService === service else { return }
             do {
                 try await service.speak(text: processedText)
                 guard !Task.isCancelled, ttsGeneration == generation, ttsService === service else { return }
-                lastSynthesisKey = cacheKey
+                // Kept audio stays as it was made: its key tells the speed a saved file would have
+                if kept == nil, showTTSWindow, let audio = service.lastAudioData, !audio.isEmpty {
+                    keptSpeech = KeptSpeech(key: cacheKey, audio: audio, fileExtension: service.audioFileExtension, speed: service.lastAudioSpeed)
+                }
             } catch {
                 guard !Task.isCancelled, ttsGeneration == generation, ttsService === service else { return }
+                // Audio that could not be played again is made anew next time
+                keptSpeech = nil
                 // The service has already reported why it gave up the speech
                 if error is CancellationError { return }
                 service.stop()
@@ -1523,6 +1552,7 @@ final class AppState {
     func pauseResumeTTS() {
         guard let service = ttsService else { return }
         if service.isPaused {
+            guard canSpeakPanelText else { return }
             service.resume()
             // Resuming can fail at once (the audio output changed while paused) and
             // report an error; keep that rather than showing "speaking".
@@ -1533,17 +1563,11 @@ final class AppState {
         }
     }
 
-    /// Set TTS playback rate dynamically during playback (0.25 to 4.0)
-    func setTTSPlaybackRate(_ rate: Float) {
-        ttsService?.setPlaybackRate(rate)
-    }
-
     /// Stop TTS playback without resetting UI state (used internally)
     private func stopTTSPlayback() {
         ttsGeneration = UUID()
         ttsPlaybackTask?.cancel()
         ttsPlaybackTask = nil
-        lastSynthesisKey = nil
         ttsService?.delegate = nil
         ttsService?.stop()
         ttsService?.clearAudioCache()
@@ -1553,17 +1577,11 @@ final class AppState {
     func stopTTS() {
         stopTTSPlayback()
         ttsState = .idle
-        lastSynthesisKey = nil
 
         // Ensure window state flag is in sync (in case stopTTS is called directly)
         if showTTSWindow && !floatingWindowManager.isVisible {
             showTTSWindow = false
         }
-    }
-
-    /// Get the file extension for TTS audio
-    var ttsAudioFileExtension: String {
-        ttsService?.audioFileExtension ?? "mp3"
     }
 
     /// Task for save audio operation (to allow cancellation)
@@ -1573,16 +1591,17 @@ final class AppState {
     /// - Reuses complete audio only when every synthesis input matches
     /// - Otherwise synthesizes new audio using non-streaming mode before saving
     func synthesizeAndSaveTTSAudio(_ text: String) {
-        guard !text.isEmpty else { return }
+        guard !text.isEmpty, canSpeakPanelText else { return }
 
-        // Check if we can reuse existing audio data (must be complete, not partial streaming data)
-        if synthesisKey(for: text) == lastSynthesisKey,
-           let audioData = ttsService?.lastAudioData,
-           !audioData.isEmpty {
-            // Reuse existing audio - show save panel directly (no loading state needed)
-            showSavePanel(with: audioData, fileExtension: ttsAudioFileExtension)
+        // Complete audio made for the same text and settings is saved as it is
+        let cacheKey = synthesisKey(for: text)
+        if let kept = keptSpeech, cacheKey.canPlay(audioFor: kept.key),
+           kept.speed == selectedTTSProvider.savedAudioSpeed(for: selectedTTSSpeed) {
+            showSavePanel(with: kept.audio, fileExtension: kept.fileExtension)
             return
         }
+        // An earlier error would hide that the file is being prepared
+        if case .error = ttsState { ttsState = .idle }
 
         // Cancel any existing save task
         saveAudioTask?.cancel()
@@ -1634,15 +1653,25 @@ final class AppState {
 
                 // Get the audio data
                 if let audioData = saveService.lastAudioData, !audioData.isEmpty {
+                    self.keptSpeech = KeptSpeech(key: cacheKey, audio: audioData, fileExtension: saveService.audioFileExtension, speed: saveService.lastAudioSpeed)
                     self.showSavePanel(with: audioData, fileExtension: saveService.audioFileExtension)
                 } else {
-                    self.ttsState = .error(TTSError.notGenerated.localizedDescription)
+                    self.reportSaveFailure(TTSError.notGenerated.localizedDescription)
                 }
             } catch {
                 guard !Task.isCancelled else { return }
                 self.isSavingAudio = false
-                self.ttsState = .error(error.localizedDescription)
+                self.reportSaveFailure(error.localizedDescription)
             }
+        }
+    }
+
+    /// A failed save leaves speech that is under way as it is, with its controls.
+    private func reportSaveFailure(_ message: String) {
+        if isSpeechActive {
+            BriefNotice.shared.show(title: NSLocalizedString("Could Not Save Audio", comment: "Audio save error alert title"), message: message)
+        } else {
+            ttsState = .error(message)
         }
     }
 
@@ -1783,6 +1812,8 @@ final class AppState {
     ///   - targetLanguage: Target language
     ///   - sourceLanguage: Source language (nil for auto-detect)
     func translateText(_ text: String, to targetLanguage: LanguageCode, from sourceLanguage: LanguageCode? = nil) {
+        // A file being prepared is of the text as it is
+        guard !isSavingAudio else { return }
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             dprint("Translation: Empty text, skipping")
 
@@ -1838,6 +1869,7 @@ final class AppState {
                 if let result = result {
                     dprint("Translation: Success! Result length = \(result.translatedText.count)")
 
+                    endPausedSpeech()
                     translationState = .translated(result.translatedText)
                     translationTargetLanguage = targetLanguage
 
@@ -1884,8 +1916,9 @@ final class AppState {
 
     /// Revert to original text before translation
     func revertToOriginalText() {
-        guard translationState.isTranslated else { return }
+        guard translationState.isTranslated, !isSavingAudio else { return }
 
+        endPausedSpeech()
         translationState = .idle
 
         // Restore TTS language
@@ -2677,6 +2710,8 @@ extension AppState: TTSDelegate {
     func tts(_ service: TTSService, didFinishSpeaking successfully: Bool) {
         guard ttsService === service else { return }
         ttsState = .idle
+        // Without the panel there is nothing to play or save it for again
+        if !showTTSWindow { service.clearAudioCache() }
     }
 
     func tts(_ service: TTSService, didFailWithError error: Error) {
