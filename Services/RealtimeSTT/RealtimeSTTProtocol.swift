@@ -18,8 +18,6 @@ protocol RealtimeSTTService: AnyObject {
     var audioSource: STTAudioSource { get set }  // Audio input source
 
     // VAD auto-stop settings (only used by providers that support it)
-    var vadMinimumRecordingTime: TimeInterval { get set }  // Seconds before auto-stop activates
-    var vadSilenceDuration: TimeInterval { get set }  // Seconds of silence to trigger auto-stop
 
     func startListening() async throws
     func stopListening()
@@ -136,27 +134,6 @@ enum RealtimeSTTProvider: String, CaseIterable, Identifiable, Codable {
             }
             #endif
             return false
-        }
-    }
-
-    /// Supported audio formats for file transcription
-    var supportedAudioFormats: String {
-        switch self {
-        case .openAI:
-            return "MP3, WAV, M4A, FLAC, WebM, MP4"
-        case .gemini:
-            return "MP3, WAV, AAC, OGG, FLAC"
-        case .elevenLabs:
-            return "MP3, WAV, M4A, OGG, FLAC"
-        case .macOS:
-            #if compiler(>=6.1)
-            if #available(macOS 26, *) {
-                return "MP3, WAV, M4A, AAC, AIFF, FLAC, MP4"
-            }
-            #endif
-            return ""
-        case .grok:
-            return "MP3, WAV, M4A, AAC, OGG, FLAC, WebM, MP4"
         }
     }
 

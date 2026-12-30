@@ -9,13 +9,6 @@ struct TranslatedSentence: Equatable {
     let translated: String
 }
 
-/// Trigger that caused sentence confirmation
-enum SentenceConfirmationTrigger {
-    case tokenizer      // NLTokenizer detected sentence boundary
-    case sttFinal       // STT final result signal
-    case pauseTimeout   // No input for threshold duration
-}
-
 // MARK: - Protocol
 
 /// Protocol for context-aware translation
@@ -469,7 +462,6 @@ final class MacOSTranslationAvailability {
             availableLanguagesCache = result
             lastCacheTime = Date()
             dprint("MacOSTranslationAvailability: Found \(result.count) installed languages: \(result.map { $0.rawValue })")
-
 
             return result
         }

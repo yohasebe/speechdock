@@ -191,4 +191,13 @@ final class RealtimeTranscriptEventTests: XCTestCase {
         }
         XCTAssertEqual(recorder.partials.last, "はいはい")
     }
+
+    func testLanguageIsSentOnlyWhereTheProviderTakesIt() {
+        XCTAssertTrue(GrokRealtimeSTT.sendsLanguage("en"))
+        XCTAssertFalse(GrokRealtimeSTT.sendsLanguage("ja"))
+        XCTAssertFalse(GrokRealtimeSTT.sendsLanguage(""))
+        XCTAssertTrue(GeminiRealtimeSTT.sendsLanguage(model: ""))
+        XCTAssertTrue(GeminiRealtimeSTT.sendsLanguage(model: GeminiRealtimeSTT.transcribeModelId))
+        XCTAssertFalse(GeminiRealtimeSTT.sendsLanguage(model: "gemini-3.8-live"))
+    }
 }

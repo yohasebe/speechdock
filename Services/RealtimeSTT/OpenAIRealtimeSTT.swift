@@ -23,10 +23,6 @@ final class OpenAIRealtimeSTT: NSObject, RealtimeSTTService {
     var audioInputDeviceUID: String = ""  // "" = System Default
     var audioSource: STTAudioSource = .microphone
 
-    // VAD settings for turn detection
-    var vadMinimumRecordingTime: TimeInterval = 10.0
-    var vadSilenceDuration: TimeInterval = 0.5  // 500ms
-
     private var audioEngine: AVAudioEngine?
     private var configurationObserver: AudioEngineConfigurationObserver?
     private var webSocketTask: URLSessionWebSocketTask?

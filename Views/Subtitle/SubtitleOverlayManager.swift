@@ -16,6 +16,11 @@ final class SubtitleOverlayManager {
     /// Flag to prevent updatePosition() calls during drag
     private(set) var isDragging = false
 
+    /// Height for the most lines the subtitles show; saved positions refer to a window of this height.
+    /// Whether the window keeps its lower edge when its height changes; otherwise its upper edge.
+    private var keepsLowerEdge = true
+    private var isFitting = false
+
     /// Window level for subtitle overlay (above most windows but below system UI)
     private static let subtitleWindowLevel = NSWindow.Level(rawValue: Int(NSWindow.Level.floating.rawValue) + 1)
 
@@ -35,7 +40,7 @@ final class SubtitleOverlayManager {
     func show(appState: AppState, on screen: NSScreen? = nil) {
         self.appState = appState
 
-        let targetScreen = screen ?? overlayWindow?.screen ?? NSScreen.main ?? NSScreen.screens.first
+        let targetScreen = screen ?? overlayWindow?.screen ?? screenOfCustomPosition(appState) ?? NSScreen.main ?? NSScreen.screens.first
 
         // Hide existing window if any (without animation to avoid delays)
         if let existingWindow = overlayWindow {
@@ -60,8 +65,9 @@ final class SubtitleOverlayManager {
 
         if appState.subtitleUseCustomPosition {
             // Use saved custom position, but validate it's within current screen bounds
+            keepsLowerEdge = appState.subtitleCustomKeepsLowerEdge
             var x = appState.subtitleCustomX
-            var y = appState.subtitleCustomY
+            var y = keepsLowerEdge ? appState.subtitleCustomY : appState.subtitleCustomY - windowHeight
 
             // Ensure the window is within screen bounds
             let fullScreenFrame = targetScreen.visibleFrame
@@ -75,6 +81,7 @@ final class SubtitleOverlayManager {
                 height: windowHeight
             )
         } else if appState.subtitlePosition == .top {
+            keepsLowerEdge = false
             windowFrame = NSRect(
                 x: screenFrame.origin.x + (screenFrame.width - windowWidth) / 2,
                 y: screenFrame.maxY - windowHeight - 20,
@@ -82,6 +89,7 @@ final class SubtitleOverlayManager {
                 height: windowHeight
             )
         } else {
+            keepsLowerEdge = true
             windowFrame = NSRect(
                 x: screenFrame.origin.x + (screenFrame.width - windowWidth) / 2,
                 y: screenFrame.origin.y + 20,
@@ -107,7 +115,6 @@ final class SubtitleOverlayManager {
         window.isOpaque = false
         window.backgroundColor = .clear
         window.level = Self.subtitleWindowLevel
-        window.ignoresMouseEvents = false  // Allow mouse interaction for dragging
         window.isMovableByWindowBackground = false // Explicit handle in SubtitleOverlayView.
         window.hasShadow = false
         // Remove .stationary to allow free movement
@@ -151,6 +158,30 @@ final class SubtitleOverlayManager {
 
     }
 
+    /// The screen that a position chosen by dragging is on.
+    private func screenOfCustomPosition(_ appState: AppState) -> NSScreen? {
+        guard appState.subtitleUseCustomPosition else { return nil }
+        let inside = NSPoint(x: appState.subtitleCustomX + 1,
+                             y: appState.subtitleCustomY + (appState.subtitleCustomKeepsLowerEdge ? 1 : -1))
+        return NSScreen.screens.first { $0.frame.contains(inside) }
+    }
+
+    /// Give the window the height of what it shows.
+    func fitHeight(_ height: CGFloat) {
+        guard let window = overlayWindow, height > 0 else { return }
+        var frame = window.frame
+        let height = height.rounded(.up)
+        guard abs(frame.height - height) > 0.5 else { return }
+        if !keepsLowerEdge { frame.origin.y = frame.maxY - height }
+        frame.size.height = height
+        if let visible = window.screen?.visibleFrame {
+            frame.origin.y = max(visible.minY, min(frame.origin.y, visible.maxY - height))
+        }
+        isFitting = true
+        window.setFrame(frame, display: true)
+        isFitting = false
+    }
+
     /// Update the overlay position (top/bottom or custom)
     func updatePosition() {
         guard let appState = appState, overlayWindow != nil else { return }
@@ -178,9 +209,7 @@ final class SubtitleOverlayManager {
             object: window,
             queue: .main
         ) { [weak self] _ in
-            Task { @MainActor in
-                self?.windowDidMove()
-            }
+            MainActor.assumeIsolated { self?.windowDidMove() }
         }
     }
 
@@ -194,7 +223,7 @@ final class SubtitleOverlayManager {
     }
 
     private func windowDidMove() {
-        guard overlayWindow != nil, appState != nil else { return }
+        guard overlayWindow != nil, appState != nil, !isFitting else { return }
 
         // Mark as dragging to prevent updatePosition() calls
         isDragging = true
@@ -215,8 +244,11 @@ final class SubtitleOverlayManager {
 
         // Save the position
         let frame = window.frame
+        // The edge nearer to the end of the screen stays where it is when the height changes
+        keepsLowerEdge = frame.midY < (window.screen?.visibleFrame ?? currentScreenFrame).midY
+        appState.subtitleCustomKeepsLowerEdge = keepsLowerEdge
         appState.subtitleCustomX = frame.origin.x
-        appState.subtitleCustomY = frame.origin.y
+        appState.subtitleCustomY = keepsLowerEdge ? frame.minY : frame.maxY
 
         // Set custom position flag without triggering updatePosition
         if !appState.subtitleUseCustomPosition {

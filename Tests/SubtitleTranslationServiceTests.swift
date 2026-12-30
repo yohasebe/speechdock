@@ -53,17 +53,6 @@ final class SubtitleTranslationServiceTests: XCTestCase {
         XCTAssertNotEqual(sentence1, sentence3)
     }
 
-    // MARK: - SentenceConfirmationTrigger Tests
-
-    func testSentenceConfirmationTrigger_AllCases() {
-        let tokenizer = SentenceConfirmationTrigger.tokenizer
-        let sttFinal = SentenceConfirmationTrigger.sttFinal
-        let pauseTimeout = SentenceConfirmationTrigger.pauseTimeout
-
-        // Ensure all cases are distinct
-        XCTAssertTrue(tokenizer != sttFinal || tokenizer != pauseTimeout || sttFinal != pauseTimeout)
-    }
-
     // MARK: - ContextualTranslator Factory Tests
 
     @MainActor

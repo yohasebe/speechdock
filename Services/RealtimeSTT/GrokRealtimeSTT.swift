@@ -21,12 +21,13 @@ final class GrokRealtimeSTT: NSObject, RealtimeSTTService {
     /// codes are forwarded as-is to give the recognizer a hint and improve accuracy.
     /// Verified broken (2026-04-27): ja. Add additional codes here if discovered.
     private static let knownBrokenLanguageCodes: Set<String> = ["ja"]
+
+    /// Whether a chosen language is sent; otherwise the server detects it.
+    static func sendsLanguage(_ code: String) -> Bool {
+        !code.isEmpty && !knownBrokenLanguageCodes.contains(code.lowercased())
+    }
     var audioInputDeviceUID: String = ""  // "" = System Default
     var audioSource: STTAudioSource = .microphone
-
-    // VAD settings (kept for protocol compatibility; xAI server handles endpointing)
-    var vadMinimumRecordingTime: TimeInterval = 10.0
-    var vadSilenceDuration: TimeInterval = 0.5
 
     private var audioEngine: AVAudioEngine?
     private var configurationObserver: AudioEngineConfigurationObserver?
@@ -274,9 +275,8 @@ final class GrokRealtimeSTT: NSObject, RealtimeSTTService {
         // Forward the language hint when supplied — improves recognition accuracy.
         // Skip codes known to silently stall the xAI server (see knownBrokenLanguageCodes);
         // auto-detect works for those. Empty string means user picked Auto.
-        let langCode = selectedLanguage.lowercased()
-        if !langCode.isEmpty && !Self.knownBrokenLanguageCodes.contains(langCode) {
-            items.append(URLQueryItem(name: "language", value: langCode))
+        if Self.sendsLanguage(selectedLanguage) {
+            items.append(URLQueryItem(name: "language", value: selectedLanguage.lowercased()))
         }
         components.queryItems = items
         guard let url = components.url else {

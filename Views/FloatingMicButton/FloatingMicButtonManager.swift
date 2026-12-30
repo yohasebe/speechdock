@@ -46,12 +46,6 @@ final class FloatingMicButtonManager {
     private weak var appState: AppState?
     private var positionSaveTimer: Timer?
 
-    /// Partial text inserted via direct Accessibility API (for replacement on update)
-    private(set) var lastInsertedPartialText: String = ""
-
-    /// Whether we're using direct insertion mode for this session
-    private(set) var isUsingDirectInsertion: Bool = false
-
     /// The app that was frontmost when recording started
     private var targetApp: NSRunningApplication?
 
@@ -260,11 +254,6 @@ final class FloatingMicButtonManager {
             }
         }
 
-        // Always use HUD mode - direct insertion via Accessibility API is unreliable
-        // across different apps (Word, Stickies, etc. don't expose text elements properly)
-        isUsingDirectInsertion = false
-        lastInsertedPartialText = ""
-
         logger.debug("Starting recording, targetApp=\(self.targetApp?.localizedName ?? "none", privacy: .public)")
 
         // Show the HUD for real-time transcription display
@@ -353,8 +342,6 @@ final class FloatingMicButtonManager {
             guard appState.transcriptionState == .processing else { return finalText }
             appState.transcriptionState = finishingErrorMessage.map { .error($0) } ?? .idle
             appState.currentTranscription = ""
-            lastInsertedPartialText = ""
-            isUsingDirectInsertion = false
             return finalText
         }
         finishRecordingTask = task
@@ -395,8 +382,14 @@ final class FloatingMicButtonManager {
     }
 
     /// Returns when the text has been pasted or left on the clipboard.
-    private func insertFinalText(_ text: String) async {
-        guard !text.isEmpty else { return }
+    /// The replacement rules apply to what is pasted; a text that could not be copied is kept as spoken.
+    private func insertFinalText(_ spoken: String) async {
+        let text = TextReplacementService.shared.applyReplacements(to: spoken)
+        guard !text.isEmpty else {
+            targetApp = nil
+            FloatingMicTextHUD.shared.hideUnlessShowingError()
+            return
+        }
 
         logger.debug("Inserting text via clipboard, length=\(text.count)")
 
@@ -414,13 +407,13 @@ final class FloatingMicButtonManager {
             let isCopied = ClipboardService.shared.copyToClipboard(text)
             FloatingMicTextHUD.shared.hideUnlessShowingError()
             if isCopied { showTargetAppClosedAlert(appName: targetApp.localizedName) }
-            else { AppState.shared.keepUnlessInHistory(text) }
+            else { AppState.shared.keepUnlessInHistory(spoken) }
             return
         }
 
         // Without a known app the text could reach any app opened meanwhile.
         guard let targetApp = targetAppToActivate else {
-            if ClipboardService.shared.copyWithoutTarget(text) == .notCopied { AppState.shared.keepUnlessInHistory(text) }
+            if ClipboardService.shared.copyWithoutTarget(text) == .notCopied { AppState.shared.keepUnlessInHistory(spoken) }
             FloatingMicTextHUD.shared.hideUnlessShowingError()
             return
         }
@@ -436,7 +429,7 @@ final class FloatingMicButtonManager {
             let isCopied = ClipboardService.shared.copyToClipboard(text)
             FloatingMicTextHUD.shared.hideUnlessShowingError()
             if isCopied { showTargetAppClosedAlert(appName: targetApp.localizedName) }
-            else { AppState.shared.keepUnlessInHistory(text) }
+            else { AppState.shared.keepUnlessInHistory(spoken) }
             return
         }
 
@@ -449,7 +442,7 @@ final class FloatingMicButtonManager {
         switch result {
         case .pasted: ClipboardService.shared.restoreClipboardState(savedClipboardState)
         case .copied: break
-        case .notCopied: AppState.shared.keepUnlessInHistory(text)
+        case .notCopied: AppState.shared.keepUnlessInHistory(spoken)
         }
         logger.debug("Text insertion finished: \(String(describing: result), privacy: .public)")
         FloatingMicTextHUD.shared.hideUnlessShowingError()

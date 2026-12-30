@@ -58,7 +58,9 @@ final class HistoryEntryTests: XCTestCase {
         state.returnToOriginalText()
         state.transcriptionState = .preparing
         settle(window)
-        state.currentTranscription = "and more"
+        let service = RealtimeSTTFactory.makeService(for: .macOS)
+        state.realtimeSTTService = service
+        state.realtimeSTT(service, didReceivePartialResult: "and more")
         settle(window)
         XCTAssertEqual(editor.string, "Original and more")
     }

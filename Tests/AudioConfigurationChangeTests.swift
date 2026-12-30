@@ -12,8 +12,6 @@ final class AudioConfigurationChangeTests: XCTestCase {
         var selectedLanguage = ""
         var audioInputDeviceUID = ""
         var audioSource: STTAudioSource = .microphone
-        var vadMinimumRecordingTime: TimeInterval = 0
-        var vadSilenceDuration: TimeInterval = 0
         var stopCount = 0
         func startListening() async throws {}
         func stopListening() {

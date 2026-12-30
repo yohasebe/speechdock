@@ -34,8 +34,6 @@ final class MacOSTTS: NSObject, TTSService, @unchecked Sendable {
 
     private(set) var lastAudioSpeed: Double = 1.0
 
-    var supportsSpeedControl: Bool { true }
-
     /// The rate given to `say` for a speed, or nil for its own pace (about 175 words per minute).
     nonisolated static func wordsPerMinute(for speed: Double) -> Int? {
         guard abs(speed - 1.0) > 0.01 else { return nil }
@@ -62,11 +60,6 @@ final class MacOSTTS: NSObject, TTSService, @unchecked Sendable {
     /// Current playback rate (0.25 to 4.0, default 1.0) - for dynamic speed control during playback
     private(set) var currentPlaybackRate: Float = 1.0
 
-    private var currentText = ""
-    private var wordRanges: [NSRange] = []
-    private var wordWeights: [Double] = []  // Relative weight of each word for timing
-    private var highlightTimer: Timer?
-    private var speechStartTime: Date?
     private var actualDuration: TimeInterval = 0
     private var pausedTime: TimeInterval = 0
     private var tempAudioFile: URL?
@@ -86,7 +79,6 @@ final class MacOSTTS: NSObject, TTSService, @unchecked Sendable {
         let generation = synthesis.generation
         try synthesis.check(generation)
 
-        currentText = text
         isSpeaking = true
         isPaused = false
 
@@ -101,10 +93,6 @@ final class MacOSTTS: NSObject, TTSService, @unchecked Sendable {
             voice = await findBestVoice(for: detectedLanguage)
             try synthesis.check(generation)
         }
-
-        // Calculate word ranges and weights for highlighting
-        wordRanges = calculateWordRanges(for: text)
-        wordWeights = calculateWordWeights(for: text, ranges: wordRanges, language: detectedLanguage)
 
         // Generate audio file first to get actual duration
         let audioFile = FileManager.default.temporaryDirectory.appendingPathComponent("tts_audio_\(UUID().uuidString).aiff")
@@ -218,8 +206,6 @@ final class MacOSTTS: NSObject, TTSService, @unchecked Sendable {
             throw TTSError.notGenerated
         }
 
-        speechStartTime = Date()
-        startHighlightTimer()
         audioPlayer?.play()
 
         // Notify that playback has started
@@ -269,8 +255,6 @@ final class MacOSTTS: NSObject, TTSService, @unchecked Sendable {
             }
         }
 
-        speechStartTime = Date()
-        startHighlightTimer()
         playerNode.play()
 
         // Notify that playback has started
@@ -309,8 +293,6 @@ final class MacOSTTS: NSObject, TTSService, @unchecked Sendable {
     /// Called when AVAudioEngine finishes playing
     @MainActor
     private func audioEngineDidFinishPlaying() {
-        highlightTimer?.invalidate()
-        highlightTimer = nil
         stopAudioEngine()
         isSpeaking = false
         isPaused = false
@@ -339,7 +321,6 @@ final class MacOSTTS: NSObject, TTSService, @unchecked Sendable {
         }
 
         isPaused = true
-        highlightTimer?.invalidate()
     }
 
     @MainActor
@@ -349,16 +330,10 @@ final class MacOSTTS: NSObject, TTSService, @unchecked Sendable {
         if audioEngine != nil {
             audioPlayerNode?.play()
         } else if let player = audioPlayer {
-            // Adjust start time to account for paused duration
-            if let startTime = speechStartTime {
-                let pauseDuration = player.currentTime - pausedTime
-                speechStartTime = startTime.addingTimeInterval(pauseDuration)
-            }
             player.play()
         }
 
         isPaused = false
-        startHighlightTimer()
     }
 
     /// Set playback rate dynamically (0.25 to 4.0)
@@ -381,8 +356,6 @@ final class MacOSTTS: NSObject, TTSService, @unchecked Sendable {
         synthesis.invalidate()
         if synthesisProcess?.isRunning == true { synthesisProcess?.terminate() }
         synthesisProcess = nil
-        highlightTimer?.invalidate()
-        highlightTimer = nil
 
         audioPlayer?.stop()
         audioPlayer = nil
@@ -397,10 +370,6 @@ final class MacOSTTS: NSObject, TTSService, @unchecked Sendable {
 
         isSpeaking = false
         isPaused = false
-        currentText = ""
-        wordRanges = []
-        wordWeights = []
-        speechStartTime = nil
         pausedTime = 0
     }
 
@@ -505,159 +474,6 @@ final class MacOSTTS: NSObject, TTSService, @unchecked Sendable {
         return voices
     }
 
-    private func calculateWordRanges(for text: String) -> [NSRange] {
-        var ranges: [NSRange] = []
-        let nsString = text as NSString
-
-        // Use CFStringTokenizer for better Japanese support
-        let tokenizer = CFStringTokenizerCreate(
-            nil,
-            text as CFString,
-            CFRangeMake(0, nsString.length),
-            kCFStringTokenizerUnitWord,
-            CFLocaleCopyCurrent()
-        )
-
-        var tokenType = CFStringTokenizerAdvanceToNextToken(tokenizer)
-        while tokenType != [] {
-            let cfRange = CFStringTokenizerGetCurrentTokenRange(tokenizer)
-            ranges.append(NSRange(location: cfRange.location, length: cfRange.length))
-            tokenType = CFStringTokenizerAdvanceToNextToken(tokenizer)
-        }
-
-        // Fallback: split by whitespace if no tokens found
-        if ranges.isEmpty {
-            let pattern = "\\S+"
-            if let regex = try? NSRegularExpression(pattern: pattern, options: []) {
-                let fullRange = NSRange(location: 0, length: nsString.length)
-                let matches = regex.matches(in: text, options: [], range: fullRange)
-                for match in matches {
-                    ranges.append(match.range)
-                }
-            }
-        }
-
-        return ranges
-    }
-
-    /// Calculate relative weights for each word based on character count, complexity, and following punctuation
-    /// Longer words and punctuation pauses take more time
-    private func calculateWordWeights(for text: String, ranges: [NSRange], language: String) -> [Double] {
-        guard !ranges.isEmpty else { return [] }
-
-        let nsString = text as NSString
-        var weights: [Double] = []
-
-        for (index, range) in ranges.enumerated() {
-            let word = nsString.substring(with: range)
-            var weight: Double
-
-            if language == "ja" {
-                // For Japanese, each character takes roughly equal time
-                // But kanji might take slightly longer due to complexity
-                let kanjiCount = word.unicodeScalars.filter { $0.value >= 0x4E00 && $0.value <= 0x9FFF }.count
-                weight = Double(word.count) + Double(kanjiCount) * 0.2
-            } else {
-                // For English and other languages, weight by syllable approximation
-                // Simple heuristic: count vowel groups
-                let vowels = CharacterSet(charactersIn: "aeiouAEIOU")
-                var syllables = 0
-                var previousWasVowel = false
-
-                for char in word.unicodeScalars {
-                    let isVowel = vowels.contains(char)
-                    if isVowel && !previousWasVowel {
-                        syllables += 1
-                    }
-                    previousWasVowel = isVowel
-                }
-
-                weight = max(1.0, Double(syllables))
-            }
-
-            // Add extra weight for punctuation pauses after the word
-            let endLocation = range.location + range.length
-            if endLocation < nsString.length {
-                // Check characters following this word for punctuation
-                let remainingLength = min(3, nsString.length - endLocation)
-                let followingChars = nsString.substring(with: NSRange(location: endLocation, length: remainingLength))
-
-                // Long pause punctuation (period, question mark, exclamation, paragraph)
-                if followingChars.contains(where: { ".!?。！？\n".contains($0) }) {
-                    weight += language == "ja" ? 1.5 : 2.0
-                }
-                // Medium pause punctuation (comma, semicolon, colon)
-                else if followingChars.contains(where: { ",;:、；：".contains($0) }) {
-                    weight += language == "ja" ? 0.8 : 1.0
-                }
-            }
-
-            // Add small pause weight for the last word (end of utterance)
-            if index == ranges.count - 1 {
-                weight += 0.5
-            }
-
-            weights.append(weight)
-        }
-
-        // Normalize weights so they sum to 1.0
-        let totalWeight = weights.reduce(0, +)
-        if totalWeight > 0 {
-            weights = weights.map { $0 / totalWeight }
-        }
-
-        return weights
-    }
-
-    private func startHighlightTimer() {
-        guard !wordRanges.isEmpty, actualDuration > 0 else { return }
-
-        // Use a frequent timer to update highlighting smoothly
-        let updateInterval: TimeInterval = 0.03  // 30ms updates for smoother tracking
-
-        // Look-ahead offset: highlight slightly before audio (visual perception is faster)
-        // This value represents what fraction of duration to look ahead
-        let lookAheadFraction: Double = 0.015  // ~1.5% look-ahead
-
-        highlightTimer = Timer.scheduledTimer(withTimeInterval: updateInterval, repeats: true) { [weak self] timer in
-            // Check self synchronously first to invalidate timer immediately if deallocated
-            guard self != nil else {
-                timer.invalidate()
-                return
-            }
-
-            Task { @MainActor [weak self] in
-                guard let self = self else { return }
-
-                guard self.isSpeaking, !self.isPaused,
-                      let player = self.audioPlayer, player.isPlaying else {
-                    return
-                }
-
-                let currentTime = player.currentTime
-                // Add look-ahead offset to show highlight slightly before the word is spoken
-                let adjustedProgress = min(1.0, (currentTime / self.actualDuration) + lookAheadFraction)
-
-                // Find the word index based on weighted progress
-                var cumulativeWeight: Double = 0
-                var wordIndex = 0
-
-                for (index, weight) in self.wordWeights.enumerated() {
-                    cumulativeWeight += weight
-                    if adjustedProgress <= cumulativeWeight {
-                        wordIndex = index
-                        break
-                    }
-                    wordIndex = index
-                }
-
-                if wordIndex >= 0 && wordIndex < self.wordRanges.count {
-                    self.delegate?.tts(self, willSpeakRange: self.wordRanges[wordIndex], of: self.currentText)
-                }
-            }
-        }
-    }
-
     // MARK: - Voice List
 
     @MainActor
@@ -738,12 +554,6 @@ final class MacOSTTS: NSObject, TTSService, @unchecked Sendable {
         [TTSModelInfo(id: "default", name: NSLocalizedString("System Default", comment: "TTS model"), description: NSLocalizedString("macOS built-in TTS", comment: "TTS model description"), isDefault: true)]
     }
 
-    @MainActor
-    func speedRange() -> ClosedRange<Double> {
-        // macOS say command supports ~50-500 wpm, base rate is 175
-        // So valid multiplier range is roughly 0.3 to 2.5
-        0.5...2.0
-    }
 }
 
 // MARK: - AVAudioPlayerDelegate
@@ -752,8 +562,6 @@ extension MacOSTTS: AVAudioPlayerDelegate {
     func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
         Task { @MainActor [weak self] in
             guard let self = self else { return }
-            self.highlightTimer?.invalidate()
-            self.highlightTimer = nil
 
             // Clean up temp audio file
             if let tempFile = self.tempAudioFile {

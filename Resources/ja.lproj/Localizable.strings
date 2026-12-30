@@ -222,11 +222,6 @@
 "'%@' is no longer running. The transcribed text has been saved to your clipboard. You can paste it manually with ⌘V." = "「%@」はすでに終了しています。文字起こしテキストはクリップボードに保存されています。⌘Vで手動でペーストできます。";
 
 /* ===== Donation ===== */
-"Thank you for using SpeechDock" = "SpeechDock をお使いいただきありがとうございます";
-"This app is free and open source. Development and maintenance costs (Apple Developer Program, etc.) are covered by the developer. If SpeechDock has been helpful to you, please consider supporting its continued development." = "このアプリは無料のオープンソースソフトウェアです。開発・維持にかかる費用（Apple Developer Program 等）は開発者が負担しています。SpeechDock がお役に立っていれば、開発の継続をご支援いただけると幸いです。";
-"Support" = "支援する";
-"Already Supported" = "すでに支援済み";
-"Later" = "後で";
 "Support Development" = "開発を支援";
 
 /* ===== Misc ===== */
@@ -339,6 +334,7 @@
 "SpeechDock Permissions" = "SpeechDock の権限";
 "Enter at least %d characters to translate" = "翻訳するには%d文字以上入力してください";
 "The spoken language is already the target language" = "話す言語が翻訳先と同じです";
+"The language is detected from the speech; this choice is not sent to the provider." = "言語は音声から判別されます。ここで選んだ言語はプロバイダに送られません。";
 "Invalid API key" = "API キーが無効です";
 "Speech stopped because the audio output changed." = "音声の出力先が変わったため、読み上げを止めました。";
 "Part of the text was left out because the voice did not read it as written." = "音声が原文どおりに読まなかったため、テキストの一部を省きました。";
@@ -380,9 +376,6 @@
 
 /* ===== Settings pages ===== */
 "Providers without an API key are not listed. Add keys under API Keys." = "APIキーのないプロバイダは表示されません。キーは「APIキー」で追加できます。";
-"Automatic Stop" = "自動停止";
-"Stop After Silence Of" = "停止するまでの無音";
-"Record for at Least" = "最短の録音時間";
 "Start recording when the panel opens" = "パネルを開いたら録音を始める";
 "Close the panel after pasting" = "ペーストしたらパネルを閉じる";
 "Saved audio keeps its original speed." = "保存する音声の速さは変わりません。";

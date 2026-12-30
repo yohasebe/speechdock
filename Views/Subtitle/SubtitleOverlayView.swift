@@ -86,22 +86,19 @@ struct SubtitleOverlayView: View {
     }
 
     var body: some View {
-        ZStack {
-            // Keep the transparent window content laid out even before text arrives.
-            Color.white.opacity(0.001)
-
-            VStack(spacing: 0) {
-                subtitleContent
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 10)
-
-                Spacer(minLength: 0)
+        // The window takes the height of the box, so that nothing invisible lies over other windows.
+        // Its own height, not the window's: the text area would otherwise get only what the window has left.
+        subtitleContent
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 10)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+                SubtitleOverlayManager.shared.fitHeight($0)
             }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .environment(\.colorScheme, .dark)  // The box is dark in both appearances.
         .overlay(alignment: .top) {
-            WindowDragHandle(color: .white.withAlphaComponent(0.6))
+            WindowDragHandle(color: .white.withAlphaComponent(0.85), size: CGSize(width: 56, height: 5))
                 .frame(height: 16)
                 .padding(.horizontal, 44)
                 .padding(.top, 8)
@@ -201,6 +198,8 @@ struct SubtitleOverlayView: View {
                 RoundedRectangle(cornerRadius: 12)
                     .fill(Color.black.opacity(appState.subtitleBackgroundOpacity))
             )
+            // The edge keeps the box visible over a dark screen.
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.white.opacity(0.35), lineWidth: 1))
         }
     }
 
@@ -299,8 +298,8 @@ struct SubtitleOverlayView: View {
                     .foregroundColor(appState.subtitleTranslationEnabled ? .white : .white.opacity(0.65))
             }
             .buttonStyle(.plain)
-            .disabled(appState.isSTTLanguageSameAsTranslationTarget)
-            .help(appState.isSTTLanguageSameAsTranslationTarget
+            .disabled(appState.isSTTLanguageSameAsTranslationTarget && !appState.subtitleTranslationEnabled)
+            .help(appState.isSTTLanguageSameAsTranslationTarget && !appState.subtitleTranslationEnabled
                   ? "The spoken language is already the target language"
                   : appState.subtitleTranslationEnabled ? "Disable translation" : "Enable translation")
 

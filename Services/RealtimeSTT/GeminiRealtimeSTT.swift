@@ -11,10 +11,6 @@ final class GeminiRealtimeSTT: NSObject, RealtimeSTTService {
     var audioInputDeviceUID: String = ""  // "" = System Default
     var audioSource: STTAudioSource = .microphone
 
-    // VAD auto-stop settings (Gemini has built-in VAD)
-    var vadMinimumRecordingTime: TimeInterval = 10.0
-    var vadSilenceDuration: TimeInterval = 3.0
-
     private var audioEngine: AVAudioEngine?
     private var configurationObserver: AudioEngineConfigurationObserver?
     private var webSocketTask: URLSessionWebSocketTask?
@@ -212,8 +208,11 @@ final class GeminiRealtimeSTT: NSObject, RealtimeSTTService {
     /// and a finalized `inputTranscription` segment when speech settles.
     static let transcribeModelId = "gemini-3.5-transcribe-live"
 
-    private var usesTranscribeModel: Bool {
-        (selectedModel.isEmpty ? defaultModelId : selectedModel) == Self.transcribeModelId
+    private var usesTranscribeModel: Bool { Self.sendsLanguage(model: selectedModel) }
+
+    /// Only the speech-to-text model, which is also the default, takes a language; the voice model detects it.
+    static func sendsLanguage(model: String) -> Bool {
+        model.isEmpty || model == transcribeModelId
     }
 
     func availableModels() -> [RealtimeSTTModelInfo] {

@@ -222,11 +222,6 @@
 "'%@' is no longer running. The transcribed text has been saved to your clipboard. You can paste it manually with ⌘V." = "'%@'이(가) 더 이상 실행되지 않습니다. 받아쓰기 텍스트가 클립보드에 저장되었습니다. ⌘V로 수동으로 붙여넣을 수 있습니다.";
 
 /* ===== Donation ===== */
-"Thank you for using SpeechDock" = "SpeechDock을 이용해 주셔서 감사합니다";
-"This app is free and open source. Development and maintenance costs (Apple Developer Program, etc.) are covered by the developer. If SpeechDock has been helpful to you, please consider supporting its continued development." = "이 앱은 무료 오픈 소스 소프트웨어입니다. 개발 및 유지 비용(Apple Developer Program 등)은 개발자가 부담하고 있습니다. SpeechDock이 도움이 되셨다면 지속적인 개발을 지원해 주세요.";
-"Support" = "지원하기";
-"Already Supported" = "이미 지원함";
-"Later" = "나중에";
 "Support Development" = "개발 지원";
 
 /* ===== Misc ===== */
@@ -329,6 +324,7 @@
 "SpeechDock Permissions" = "SpeechDock 권한";
 "Enter at least %d characters to translate" = "번역하려면 %d자 이상 입력하세요";
 "The spoken language is already the target language" = "말하는 언어가 번역 대상 언어와 같습니다";
+"The language is detected from the speech; this choice is not sent to the provider." = "언어는 음성에서 감지됩니다. 여기에서 선택한 언어는 제공업체로 전송되지 않습니다.";
 "Invalid API key" = "API 키가 올바르지 않습니다";
 "Speech stopped because the audio output changed." = "오디오 출력이 바뀌어 읽기를 멈췄습니다.";
 "Part of the text was left out because the voice did not read it as written." = "음성이 원문대로 읽지 않아 텍스트 일부를 건너뛰었습니다.";
@@ -370,9 +366,6 @@
 
 /* ===== Settings pages ===== */
 "Providers without an API key are not listed. Add keys under API Keys." = "API 키가 없는 제공자는 표시되지 않습니다. ‘API 키’에서 키를 추가하세요.";
-"Automatic Stop" = "자동 정지";
-"Stop After Silence Of" = "정지까지의 무음 시간";
-"Record for at Least" = "최소 녹음 시간";
 "Start recording when the panel opens" = "패널을 열면 녹음 시작";
 "Close the panel after pasting" = "붙여넣은 후 패널 닫기";
 "Saved audio keeps its original speed." = "저장한 오디오의 속도는 바뀌지 않습니다.";

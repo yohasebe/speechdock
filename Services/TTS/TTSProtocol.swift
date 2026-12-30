@@ -57,12 +57,6 @@ protocol TTSService: AnyObject {
     func availableVoices() -> [TTSVoice]
     func availableModels() -> [TTSModelInfo]
 
-    /// Returns the valid speed range for this provider
-    func speedRange() -> ClosedRange<Double>
-
-    /// Returns whether speed control is supported
-    var supportsSpeedControl: Bool { get }
-
     /// Enable/disable streaming mode for providers that support it
     /// When false, audio is fully downloaded before playback (better for save operations)
     var useStreamingMode: Bool { get set }
@@ -148,8 +142,6 @@ struct TTSVoice: Identifiable, Hashable {
 /// Delegate for receiving TTS events
 @MainActor
 protocol TTSDelegate: AnyObject {
-    /// Called when a word is about to be spoken
-    func tts(_ service: TTSService, willSpeakRange range: NSRange, of text: String)
 
     /// Called when audio playback actually starts
     func ttsDidStartSpeaking(_ service: TTSService)

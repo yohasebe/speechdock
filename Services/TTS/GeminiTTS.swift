@@ -31,8 +31,6 @@ final class GeminiTTS: NSObject, TTSService {
     private var _audioFileExtension: String = "m4a"
     var audioFileExtension: String { _audioFileExtension }
 
-    var supportsSpeedControl: Bool { true }
-
     private let apiKeyManager = APIKeyManager.shared
     private let playbackController = TTSAudioPlaybackController()
     private let baseURL = "https://generativelanguage.googleapis.com/v1beta/models"
@@ -46,10 +44,6 @@ final class GeminiTTS: NSObject, TTSService {
         playbackController.onPlaybackStarted = { [weak self] in
             guard let self = self else { return }
             self.delegate?.ttsDidStartSpeaking(self)
-        }
-        playbackController.onWordHighlight = { [weak self] range, text in
-            guard let self = self else { return }
-            self.delegate?.tts(self, willSpeakRange: range, of: text)
         }
         playbackController.onFinishSpeaking = { [weak self] success in
             guard let self = self else { return }
@@ -76,7 +70,6 @@ final class GeminiTTS: NSObject, TTSService {
         let generation = synthesis.generation
         try synthesis.check(generation)
         // Prepare text for highlighting
-        playbackController.prepareText(text)
 
         // Build API request
         // Pass the API key via the x-goog-api-key header instead of a URL query
@@ -223,10 +216,6 @@ final class GeminiTTS: NSObject, TTSService {
 
     func availableModels() -> [TTSModelInfo] {
         GeminiTTSModels.available
-    }
-
-    func speedRange() -> ClosedRange<Double> {
-        0.5...2.0  // Local playback rate; exports retain their generated pace.
     }
 
 }

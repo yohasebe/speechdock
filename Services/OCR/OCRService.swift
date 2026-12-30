@@ -11,7 +11,6 @@ enum OCRService {
     enum OCRError: LocalizedError {
         case noTextFound
         case recognitionFailed(Error)
-        case invalidImage
 
         var errorDescription: String? {
             switch self {
@@ -19,8 +18,6 @@ enum OCRService {
                 return "No text was found in the selected region"
             case .recognitionFailed(let error):
                 return "Text recognition failed: \(error.localizedDescription)"
-            case .invalidImage:
-                return "Invalid image for text recognition"
             }
         }
     }

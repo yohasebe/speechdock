@@ -24,7 +24,6 @@ final class SpeechReplay: TTSService {
         didSet { player.outputDeviceUID = audioOutputDeviceUID }
     }
     var useStreamingMode: Bool { get { false } set {} }
-    var supportsSpeedControl: Bool { true }
 
     let lastAudioData: Data?
     let lastAudioSpeed: Double
@@ -52,7 +51,6 @@ final class SpeechReplay: TTSService {
 
     func speak(text: String) async throws {
         guard let lastAudioData else { throw TTSError.notGenerated }
-        player.prepareText(text)
         player.setPlaybackRate(Self.playbackRate(for: selectedSpeed, audioSpeed: lastAudioSpeed))
         try player.playAudio(data: lastAudioData, fileExtension: audioFileExtension)
     }
@@ -64,5 +62,4 @@ final class SpeechReplay: TTSService {
     func clearAudioCache() {}
     func availableVoices() -> [TTSVoice] { [] }
     func availableModels() -> [TTSModelInfo] { [] }
-    func speedRange() -> ClosedRange<Double> { 0.25...4.0 }
 }

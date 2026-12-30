@@ -6,7 +6,6 @@ struct FloatingMicButtonView: View {
     let manager: FloatingMicButtonManager
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @AppStorage("quickMicMovementHintSeen") private var hintSeen = false
     @State private var showHint = false
     @State private var isHovering = false
@@ -17,29 +16,25 @@ struct FloatingMicButtonView: View {
 
     var body: some View {
         ZStack {
-            // Main button circle with blur background
-            Circle()
-                .fill(reduceTransparency ? AnyShapeStyle(Color(nsColor: .windowBackgroundColor)) : AnyShapeStyle(.regularMaterial))
-                .frame(width: buttonSize, height: buttonSize)
-
             // Button content
             ZStack {
-                // Background circle
+                // Background circle. Its shadow stays inside the window, which is no larger than the button.
                 Circle()
                     .fill(buttonBackground)
-                    .frame(width: buttonSize - 4, height: buttonSize - 4)
+                    .frame(width: buttonSize - 8, height: buttonSize - 8)
+                    .shadow(color: .black.opacity(0.22), radius: 2.5, x: 0, y: 1)
 
                 // Border for visibility
                 Circle()
                     .stroke(borderColor, lineWidth: borderWidth)
-                    .frame(width: buttonSize - 4, height: buttonSize - 4)
+                    .frame(width: buttonSize - 8, height: buttonSize - 8)
 
                 // Recording pulse animation
                 if appState.isHearing && !reduceMotion {
                     Circle()
                         .stroke(Palette.recording.opacity(0.5), lineWidth: 2)
-                        .frame(width: buttonSize - 4, height: buttonSize - 4)
-                        .scaleEffect(pulseAnimation ? 1.4 : 1.0)
+                        .frame(width: buttonSize - 8, height: buttonSize - 8)
+                        .scaleEffect(pulseAnimation ? 1.18 : 1.0)
                         .opacity(pulseAnimation ? 0 : 0.8)
                         .animation(
                             .easeInOut(duration: 1.0).repeatForever(autoreverses: false),
@@ -54,7 +49,6 @@ struct FloatingMicButtonView: View {
             }
         }
         .frame(width: buttonSize, height: buttonSize)
-        .shadow(color: .black.opacity(0.25), radius: 3, x: 0, y: 1)
         .contentShape(Circle())
         .onTapGesture {
             if !isDragging {

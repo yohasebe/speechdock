@@ -414,7 +414,17 @@ struct FloatingMicTextHUDView: View {
                 Spacer()
                 if AppState.shared.isRecordingActive {
                     KeyCap(keys: shortcutString)
-                    Text("Stop").foregroundStyle(.secondary)
+                    Button { FloatingMicButtonManager.shared.stopRecording() } label: {
+                        HStack(spacing: 5) {
+                            Image(systemName: "stop.fill").font(.system(size: 10))
+                            Text("Stop").font(.system(size: 12, weight: .medium))
+                        }
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 9)
+                        .frame(height: 22)
+                        .background(Palette.recording, in: RoundedRectangle(cornerRadius: 6))
+                    }
+                    .buttonStyle(.plain)
                 }
             }
             .font(.system(size: 12))

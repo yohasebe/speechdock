@@ -33,10 +33,19 @@ struct TranslationSettingsView: View {
                 }
             }
 
-            Section("Subtitles") {
+            Section {
                 Toggle("Translate subtitles", isOn: $appState.subtitleTranslationEnabled)
-                Toggle("Show the original above the translation", isOn: $appState.subtitleShowOriginal)
-                    .disabled(!appState.subtitleTranslationEnabled)
+                    .disabled(!appState.subtitleTranslationEnabled && (appState.isSTTLanguageSameAsTranslationTarget || availableProviders.isEmpty))
+                DependentToggle(title: "Show the original above the translation", isOn: $appState.subtitleShowOriginal,
+                                isAvailable: appState.subtitleTranslationEnabled)
+            } header: {
+                Text("Subtitles")
+            } footer: {
+                if availableProviders.isEmpty {
+                    MissingKeysNote()
+                } else if appState.isSTTLanguageSameAsTranslationTarget {
+                    SettingsNote("The spoken language is already the target language")
+                }
             }
         }
         .task(id: appState.translationProvider) { await loadAvailableLanguages() }

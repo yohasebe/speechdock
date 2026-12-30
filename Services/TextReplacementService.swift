@@ -83,10 +83,99 @@ struct TextReplacementExportData: Codable {
 }
 
 /// A match found in text that will be replaced
-struct TextReplacementMatch {
+struct TextReplacementMatch: Equatable {
     let range: NSRange
     let originalText: String
     let replacementText: String
+}
+
+/// A text that replacements are made in, with the place of each one that is still there.
+struct ReplacedText: Equatable {
+    var text: String
+    var marks: [TextReplacementMatch] = []
+
+    static func ranges(of find: String, in text: String) -> [NSRange] {
+        let string = text as NSString
+        var ranges: [NSRange] = []
+        var rest = NSRange(location: 0, length: string.length)
+        while rest.length > 0 {
+            let found = string.range(of: find, options: [], range: rest)
+            guard found.location != NSNotFound, found.length > 0 else { break }
+            ranges.append(found)
+            rest = NSRange(location: NSMaxRange(found), length: string.length - NSMaxRange(found))
+        }
+        return ranges
+    }
+
+    /// Replaces the given parts of the text, which are in order and do not overlap.
+    mutating func replace(_ ranges: [NSRange], with replacement: String) {
+        guard !ranges.isEmpty else { return }
+        let source = text as NSString
+        let length = (replacement as NSString).length
+        let result = NSMutableString()
+        var made: [TextReplacementMatch] = []
+        var end = 0
+        for range in ranges {
+            result.append(source.substring(with: NSRange(location: end, length: range.location - end)))
+            if length > 0 {
+                made.append(TextReplacementMatch(range: NSRange(location: result.length, length: length),
+                                                 originalText: source.substring(with: range), replacementText: replacement))
+            }
+            result.append(replacement)
+            end = NSMaxRange(range)
+        }
+        result.append(source.substring(from: end))
+
+        // An earlier replacement stays marked unless this one changed part of it
+        let kept = marks.compactMap { mark -> TextReplacementMatch? in
+            guard !ranges.contains(where: { NSIntersectionRange($0, mark.range).length > 0 }) else { return nil }
+            let shift = ranges.filter { NSMaxRange($0) <= mark.range.location }.reduce(0) { $0 + length - $1.length }
+            return mark.moved(by: shift)
+        }
+        text = result as String
+        marks = (kept + made).sorted { $0.range.location < $1.range.location }
+    }
+}
+
+extension TextReplacementMatch {
+    func moved(by shift: Int) -> TextReplacementMatch {
+        TextReplacementMatch(range: NSRange(location: range.location + shift, length: range.length),
+                             originalText: originalText, replacementText: replacementText)
+    }
+}
+
+extension Array where Element == TextReplacementMatch {
+    /// The marks whose replacement is still at its place in the text.
+    func valid(in text: String) -> [TextReplacementMatch] {
+        let string = text as NSString
+        return filter { $0.range.location >= 0 && NSMaxRange($0.range) <= string.length && string.substring(with: $0.range) == $0.replacementText }
+    }
+
+    /// The marks after part of the text is replaced by a text of the given length. A mark that the change touches is gone.
+    func afterEdit(of range: NSRange, newLength: Int) -> [TextReplacementMatch] {
+        compactMap { mark in
+            if NSMaxRange(mark.range) <= range.location { return mark }
+            if mark.range.location >= NSMaxRange(range) { return mark.moved(by: newLength - range.length) }
+            return nil
+        }
+    }
+
+    /// The marks of a text that was added to the end of another, at their place in the whole.
+    /// The whole may have lost the white space around the added text.
+    func moved(from part: String, intoEndOf whole: String) -> [TextReplacementMatch] {
+        let core = part.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !core.isEmpty else { return [] }
+        let kept = (part as NSString).range(of: core)
+        let place = (whole as NSString).range(of: core, options: .backwards).location
+        guard place != NSNotFound else { return [] }
+        // A replacement that reaches into the lost white space is marked where it is left
+        return compactMap { mark -> TextReplacementMatch? in
+            let range = NSIntersectionRange(mark.range, kept)
+            guard range.length > 0 else { return nil }
+            return TextReplacementMatch(range: NSRange(location: range.location + place - kept.location, length: range.length),
+                                        originalText: mark.originalText, replacementText: (part as NSString).substring(with: range))
+        }.valid(in: whole)
+    }
 }
 
 /// Service for managing text replacement rules
@@ -174,38 +263,22 @@ final class TextReplacementService: ObservableObject {
 
     /// Apply all enabled replacement rules to the given text
     func applyReplacements(to text: String) -> String {
-        var result = text
-
-        // Apply built-in pattern replacements first
-        result = applyBuiltInPatternReplacements(to: result)
-
-        // Then apply custom rules
-        for rule in rules where rule.isEnabled && !rule.find.isEmpty {
-            result = result.replacingOccurrences(of: rule.find, with: rule.replace)
-        }
-
-        return result
+        replacing(in: text).text
     }
 
-    /// Apply built-in pattern replacements using regex
-    private func applyBuiltInPatternReplacements(to text: String) -> String {
-        var result = text
+    /// The text with all enabled replacement rules applied, and where each replacement is in it.
+    func replacing(in text: String) -> ReplacedText {
+        var result = ReplacedText(text: text)
 
+        // Built-in patterns first, then the custom rules, each on the result of the one before
         for pattern in BuiltInPattern.allCases {
-            guard isBuiltInPatternEnabled(pattern),
-                  let regex = pattern.regex else { continue }
-
-            let replacement = builtInPatternReplacement(pattern)
-            let range = NSRange(result.startIndex..., in: result)
-            // Escape the template so user text like "$1" isn't treated as a capture group reference
-            result = regex.stringByReplacingMatches(
-                in: result,
-                options: [],
-                range: range,
-                withTemplate: NSRegularExpression.escapedTemplate(for: replacement)
-            )
+            guard isBuiltInPatternEnabled(pattern), let regex = pattern.regex else { continue }
+            let whole = NSRange(location: 0, length: (result.text as NSString).length)
+            result.replace(regex.matches(in: result.text, range: whole).map(\.range), with: builtInPatternReplacement(pattern))
         }
-
+        for rule in rules where rule.isEnabled && !rule.find.isEmpty {
+            result.replace(ReplacedText.ranges(of: rule.find, in: result.text), with: rule.replace)
+        }
         return result
     }
 

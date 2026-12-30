@@ -103,7 +103,7 @@ extension AppCommand {
     static func subtitles(_ state: AppState) -> AppCommand {
         AppCommand(id: .subtitles, title: NSLocalizedString("Subtitles", comment: "Menu item"),
                    symbol: "captions.bubble.fill", tile: Palette.violet, keys: state.hotKeyService?.subtitleKeyCombo,
-                   isOn: state.subtitleModeEnabled) { state.toggleSubtitleMode() }
+                   isOn: state.areSubtitlesShown) { state.toggleSubtitleMode() }
     }
 
     static func settings() -> AppCommand {

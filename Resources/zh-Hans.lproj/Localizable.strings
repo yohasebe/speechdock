@@ -222,11 +222,6 @@
 "'%@' is no longer running. The transcribed text has been saved to your clipboard. You can paste it manually with ⌘V." = "「%@」已不再运行。转录文本已保存到剪贴板。您可以使用 ⌘V 手动粘贴。";
 
 /* ===== Donation ===== */
-"Thank you for using SpeechDock" = "感谢使用 SpeechDock";
-"This app is free and open source. Development and maintenance costs (Apple Developer Program, etc.) are covered by the developer. If SpeechDock has been helpful to you, please consider supporting its continued development." = "本应用免费且开源。开发和维护费用（Apple Developer Program 等）由开发者承担。如果 SpeechDock 对您有所帮助，请考虑支持其持续开发。";
-"Support" = "支持";
-"Already Supported" = "已支持";
-"Later" = "稍后";
 "Support Development" = "支持开发";
 
 /* ===== Misc ===== */
@@ -329,6 +324,7 @@
 "SpeechDock Permissions" = "SpeechDock 权限";
 "Enter at least %d characters to translate" = "请至少输入 %d 个字符以进行翻译";
 "The spoken language is already the target language" = "所说的语言已是目标语言";
+"The language is detected from the speech; this choice is not sent to the provider." = "语言会从语音中检测；此处的选择不会发送给提供商。";
 "Invalid API key" = "API 密钥无效";
 "Speech stopped because the audio output changed." = "音频输出已更改，朗读已停止。";
 "Part of the text was left out because the voice did not read it as written." = "由于语音未按原文朗读，部分文本已被略过。";
@@ -370,9 +366,6 @@
 
 /* ===== Settings pages ===== */
 "Providers without an API key are not listed. Add keys under API Keys." = "没有 API 密钥的提供商不会列出。可在“API 密钥”中添加。";
-"Automatic Stop" = "自动停止";
-"Stop After Silence Of" = "静音多久后停止";
-"Record for at Least" = "最短录音时间";
 "Start recording when the panel opens" = "打开面板时开始录音";
 "Close the panel after pasting" = "粘贴后关闭面板";
 "Saved audio keeps its original speed." = "存储的音频保持原速。";

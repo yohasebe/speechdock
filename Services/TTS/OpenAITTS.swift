@@ -33,8 +33,6 @@ final class OpenAITTS: NSObject, TTSService {
     private(set) var lastAudioData: Data?
     var audioFileExtension: String { useStreamingMode ? "m4a" : "mp3" }
 
-    var supportsSpeedControl: Bool { false }
-
     private let apiKeyManager = APIKeyManager.shared
     private let playbackController = TTSAudioPlaybackController()
     private let streamingPlayer = StreamingAudioPlayer()
@@ -61,10 +59,6 @@ final class OpenAITTS: NSObject, TTSService {
         playbackController.onPlaybackStarted = { [weak self] in
             guard let self = self else { return }
             self.delegate?.ttsDidStartSpeaking(self)
-        }
-        playbackController.onWordHighlight = { [weak self] range, text in
-            guard let self = self else { return }
-            self.delegate?.tts(self, willSpeakRange: range, of: text)
         }
         playbackController.onFinishSpeaking = { [weak self] success in
             guard let self = self else { return }
@@ -222,7 +216,6 @@ final class OpenAITTS: NSObject, TTSService {
         let generation = synthesis.generation
         try synthesis.check(generation)
         let parts = try Self.speakableParts(of: text, startShort: false)
-        playbackController.prepareText(text)
 
         var files: [Data] = []
         try await read(parts, format: .mp3, apiKey: apiKey, needsAll: true) { audio in
@@ -308,10 +301,6 @@ final class OpenAITTS: NSObject, TTSService {
         [
             TTSModelInfo(id: OpenAISpeech.model, name: "GPT Audio 1.5", description: "Expressive, multilingual", isDefault: true)
         ]
-    }
-
-    func speedRange() -> ClosedRange<Double> {
-        0.25...4.0  // Local playback rate
     }
 
     // MARK: - Audio Conversion Helpers

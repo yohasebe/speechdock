@@ -31,10 +31,6 @@ final class SpeechAnalyzerSTT: NSObject, RealtimeSTTService {
     var audioInputDeviceUID: String = ""  // "" = System Default
     var audioSource: STTAudioSource = .microphone
 
-    // VAD auto-stop settings (not used by SpeechAnalyzer, but required by protocol)
-    var vadMinimumRecordingTime: TimeInterval = 10.0
-    var vadSilenceDuration: TimeInterval = 3.0
-
     // MARK: - SpeechAnalyzer Components
 
     private var transcriber: SpeechTranscriber?

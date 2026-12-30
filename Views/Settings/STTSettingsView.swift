@@ -11,20 +11,17 @@ struct STTSettingsView: View {
                 Picker("Provider", selection: $appState.selectedRealtimeProvider) {
                     ForEach(providers) { Text($0.rawValue).tag($0) }
                 }
+                .disabled(appState.isTranscriptionBusy)
                 STTModelPicker(appState: appState)
+                    .disabled(appState.isTranscriptionBusy)
                 STTLanguagePicker(appState: appState)
+                    .disabled(appState.isTranscriptionBusy)
                 LabeledContent("Audio Input") { AudioInputMenu(appState: appState) }
             } footer: {
-                if providers.count < RealtimeSTTProvider.allCases.count { MissingKeysNote() }
-            }
-
-            if [.gemini, .openAI].contains(appState.selectedRealtimeProvider) {
-                Section {
-                    SettingsSlider(title: "Stop After Silence Of", value: $appState.vadSilenceDuration, range: 1...10, step: 1, label: Self.seconds)
-                    SettingsSlider(title: "Record for at Least", value: $appState.vadMinimumRecordingTime, range: 5...60, step: 5, label: Self.seconds)
-                } header: {
-                    Text("Automatic Stop")
+                if appState.isSTTLanguageLeftToProvider {
+                    SettingsNote("The language is detected from the speech; this choice is not sent to the provider.")
                 }
+                if providers.count < RealtimeSTTProvider.allCases.count { MissingKeysNote() }
             }
 
             Section("Panel") {
@@ -62,10 +59,6 @@ struct STTSettingsView: View {
             }
             HistoryAlert.reportingDeletionFailure { try history.setLimit(limit) }
         })
-    }
-
-    private static func seconds(_ value: Double) -> String {
-        Duration.seconds(value).formatted(.units(allowed: [.seconds], width: .narrow))
     }
 
     private var providers: [RealtimeSTTProvider] {

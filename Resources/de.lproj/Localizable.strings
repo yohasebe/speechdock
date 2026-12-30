@@ -222,11 +222,6 @@
 "'%@' is no longer running. The transcribed text has been saved to your clipboard. You can paste it manually with ⌘V." = "„%@“ wird nicht mehr ausgeführt. Der transkribierte Text wurde in die Zwischenablage kopiert. Sie können ihn manuell mit ⌘V einsetzen.";
 
 /* ===== Donation ===== */
-"Thank you for using SpeechDock" = "Vielen Dank, dass Sie SpeechDock verwenden";
-"This app is free and open source. Development and maintenance costs (Apple Developer Program, etc.) are covered by the developer. If SpeechDock has been helpful to you, please consider supporting its continued development." = "Diese App ist kostenlos und Open Source. Entwicklungs- und Wartungskosten (Apple Developer Program usw.) werden vom Entwickler getragen. Wenn SpeechDock Ihnen nützlich war, unterstützen Sie bitte die Weiterentwicklung.";
-"Support" = "Unterstützen";
-"Already Supported" = "Bereits unterstützt";
-"Later" = "Später";
 "Support Development" = "Entwicklung unterstützen";
 
 /* ===== Misc ===== */
@@ -329,6 +324,7 @@
 "SpeechDock Permissions" = "SpeechDock-Berechtigungen";
 "Enter at least %d characters to translate" = "Geben Sie mindestens %d Zeichen ein, um zu übersetzen";
 "The spoken language is already the target language" = "Die gesprochene Sprache ist bereits die Zielsprache";
+"The language is detected from the speech; this choice is not sent to the provider." = "Die Sprache wird aus dem Gesprochenen erkannt; diese Auswahl wird nicht an den Anbieter gesendet.";
 "Invalid API key" = "Ungültiger API-Schlüssel";
 "Speech stopped because the audio output changed." = "Die Sprachausgabe wurde beendet, weil sich die Audioausgabe geändert hat.";
 "Part of the text was left out because the voice did not read it as written." = "Ein Teil des Textes wurde ausgelassen, weil die Stimme ihn nicht wortgetreu gelesen hat.";
@@ -370,9 +366,6 @@
 
 /* ===== Settings pages ===== */
 "Providers without an API key are not listed. Add keys under API Keys." = "Anbieter ohne API-Schlüssel werden nicht aufgeführt. Schlüssel unter „API-Schlüssel“ hinzufügen.";
-"Automatic Stop" = "Automatisch stoppen";
-"Stop After Silence Of" = "Stoppen nach Stille von";
-"Record for at Least" = "Mindestens aufnehmen";
 "Start recording when the panel opens" = "Aufnahme beim Öffnen starten";
 "Close the panel after pasting" = "Nach dem Einsetzen schließen";
 "Saved audio keeps its original speed." = "Gesicherte Audiodateien behalten ihre ursprüngliche Geschwindigkeit.";

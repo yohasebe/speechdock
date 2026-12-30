@@ -3,14 +3,6 @@ import AVFoundation
 @testable import SpeechDock
 
 final class RegressionTests: XCTestCase {
-    @MainActor
-    func testHighlightRangesWithEmojiCombiningMarksAndWhitespace() {
-        for text in ["👨‍👩‍👧‍👦 a", "😀 hello world", "e\u{301} cafe\n日本語", "  one\t two\n", ""] {
-            let ranges = TTSAudioPlaybackController.calculateWordRanges(for: text)
-            let words = ranges.map { (text as NSString).substring(with: $0) }
-            XCTAssertEqual(words, text.split(whereSeparator: { $0.isWhitespace }).map(String.init))
-        }
-    }
 
     func testModelSelectionAcrossProviderLists() {
         for ids in [["default"], ["one", "two"], []] {
@@ -693,8 +685,6 @@ private final class FinishingSTT: RealtimeSTTService {
     var selectedLanguage = ""
     var audioInputDeviceUID = ""
     var audioSource: STTAudioSource = .microphone
-    var vadMinimumRecordingTime: TimeInterval = 0
-    var vadSilenceDuration: TimeInterval = 0
     var finished = false
     var finishes = true
     var wasCancelled = false
@@ -727,7 +717,6 @@ private final class DelayedTTS: TTSService {
     var audioOutputDeviceUID = ""
     var lastAudioData: Data?
     var audioFileExtension = "wav"
-    var supportsSpeedControl = true
     var useStreamingMode = false
     var started: (() -> Void)?
     var continuation: CheckedContinuation<Void, Never>?
@@ -746,7 +735,6 @@ private final class DelayedTTS: TTSService {
     func clearAudioCache() { lastAudioData = nil; onClearCache?() }
     func availableVoices() -> [TTSVoice] { [] }
     func availableModels() -> [TTSModelInfo] { [] }
-    func speedRange() -> ClosedRange<Double> { 0.5...2 }
 }
 
 @MainActor

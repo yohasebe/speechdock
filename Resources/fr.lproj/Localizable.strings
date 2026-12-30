@@ -222,11 +222,6 @@
 "'%@' is no longer running. The transcribed text has been saved to your clipboard. You can paste it manually with ⌘V." = "« %@ » n’est plus en cours d’exécution. Le texte transcrit a été enregistré dans votre presse-papiers. Vous pouvez le coller manuellement avec ⌘V.";
 
 /* ===== Donation ===== */
-"Thank you for using SpeechDock" = "Merci d’utiliser SpeechDock";
-"This app is free and open source. Development and maintenance costs (Apple Developer Program, etc.) are covered by the developer. If SpeechDock has been helpful to you, please consider supporting its continued development." = "Cette application est gratuite et open source. Les coûts de développement et de maintenance (Apple Developer Program, etc.) sont pris en charge par le développeur. Si SpeechDock vous a été utile, n’hésitez pas à soutenir son développement continu.";
-"Support" = "Soutenir";
-"Already Supported" = "Déjà soutenu";
-"Later" = "Plus tard";
 "Support Development" = "Soutenir le développement";
 
 /* ===== Misc ===== */
@@ -329,6 +324,7 @@
 "SpeechDock Permissions" = "Autorisations de SpeechDock";
 "Enter at least %d characters to translate" = "Saisissez au moins %d caractères pour traduire";
 "The spoken language is already the target language" = "La langue parlée est déjà la langue cible";
+"The language is detected from the speech; this choice is not sent to the provider." = "La langue est détectée à partir de la parole ; ce choix n’est pas envoyé au fournisseur.";
 "Invalid API key" = "Clé API non valide";
 "Speech stopped because the audio output changed." = "La lecture s’est arrêtée car la sortie audio a changé.";
 "Part of the text was left out because the voice did not read it as written." = "Une partie du texte a été omise, car la voix ne l’a pas lue telle quelle.";
@@ -370,9 +366,6 @@
 
 /* ===== Settings pages ===== */
 "Providers without an API key are not listed. Add keys under API Keys." = "Les fournisseurs sans clé API ne sont pas affichés. Ajoutez des clés dans « Clés API ».";
-"Automatic Stop" = "Arrêt automatique";
-"Stop After Silence Of" = "Arrêter après un silence de";
-"Record for at Least" = "Durée minimale";
 "Start recording when the panel opens" = "Enregistrer dès l’ouverture";
 "Close the panel after pasting" = "Fermer après le collage";
 "Saved audio keeps its original speed." = "L’audio enregistré conserve sa vitesse d’origine.";

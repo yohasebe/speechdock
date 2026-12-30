@@ -9,8 +9,8 @@ struct SubtitleSettingsView: View {
         SettingsPage {
             Section {
                 Toggle("Show subtitles while recording", isOn: $appState.subtitleModeEnabled)
-                Toggle("Hide the transcription panel meanwhile", isOn: $appState.subtitleHidePanelWhenActive)
-                    .disabled(!appState.subtitleModeEnabled)
+                DependentToggle(title: "Hide the transcription panel meanwhile", isOn: $appState.subtitleHidePanelWhenActive,
+                                isAvailable: appState.subtitleModeEnabled)
             }
 
             Section("Appearance") {

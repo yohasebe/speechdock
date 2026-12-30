@@ -59,45 +59,6 @@ final class FileTranscriptionServiceTests: XCTestCase {
         }
     }
 
-    // MARK: - Supported Audio Formats Tests
-
-    func testSupportedAudioFormats_OpenAI() {
-        let formats = RealtimeSTTProvider.openAI.supportedAudioFormats
-        XCTAssertTrue(formats.contains("MP3"))
-        XCTAssertTrue(formats.contains("WAV"))
-        XCTAssertTrue(formats.contains("M4A"))
-    }
-
-    func testSupportedAudioFormats_Gemini() {
-        let formats = RealtimeSTTProvider.gemini.supportedAudioFormats
-        XCTAssertTrue(formats.contains("MP3"))
-        XCTAssertTrue(formats.contains("WAV"))
-        XCTAssertTrue(formats.contains("OGG"))
-    }
-
-    func testSupportedAudioFormats_ElevenLabs() {
-        let formats = RealtimeSTTProvider.elevenLabs.supportedAudioFormats
-        XCTAssertTrue(formats.contains("MP3"))
-        XCTAssertTrue(formats.contains("WAV"))
-        XCTAssertTrue(formats.contains("FLAC"))
-    }
-
-    func testSupportedAudioFormats_Grok() {
-        let formats = RealtimeSTTProvider.grok.supportedAudioFormats
-        XCTAssertTrue(formats.contains("MP3"))
-        XCTAssertTrue(formats.contains("WAV"))
-        XCTAssertFalse(formats.contains("AIFF"))
-    }
-
-    func testSupportedAudioFormats_UnsupportedProviders() {
-        if #available(macOS 26, *) {
-            XCTAssertTrue(RealtimeSTTProvider.macOS.supportedAudioFormats.contains("MP3"))
-            XCTAssertTrue(RealtimeSTTProvider.macOS.supportedAudioFormats.contains("AIFF"))
-        } else {
-            XCTAssertEqual(RealtimeSTTProvider.macOS.supportedAudioFormats, "")
-        }
-    }
-
     // MARK: - macOS 26+ File Transcription Properties
 
     func testMacOSFileTranscriptionDescription() {

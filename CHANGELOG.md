@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- The transcription panel shows the text replacement rules applied as soon as a recording stops, and underlines what they replaced; pointing at it shows the original.
+- The text shown under the floating mic has a Stop button.
+
+### Fixed
+- When an API key cannot be saved or removed, the message gives the reason from the keychain.
+- The API key sheet keeps its size while a key is read and checked.
+- The transcription panel comes back when the subtitles close, also after the setting that hides it was changed meanwhile; the speech panel is no longer hidden.
+- The Subtitles menu item is checked only while subtitles are on the screen, and `hide subtitle` leaves a recording alone when they are not.
+- Settings say when the chosen transcription language is detected from the speech instead, and subtitle translation can then be turned on for that language.
+- The Translate subtitles switch in Settings is unavailable, with the reason, when it cannot be turned on.
+- Text pasted by the floating mic gets the text replacement rules.
+- The floating mic no longer pastes the text of the transcription panel before its own.
+- The subtitles no longer block clicks above and below their box.
+- The subtitle box has an edge and a larger handle, so that it can be found and moved on a dark screen.
+- `show stt panel` and `toggle stt panel` return error 1024 when the panel cannot open.
+
+### Removed
+- The Automatic Stop settings for OpenAI and Gemini transcription, which had no effect, are removed.
+
 ## [0.3.0] - 2026-12-30
 
 ### Added

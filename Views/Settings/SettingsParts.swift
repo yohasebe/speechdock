@@ -65,6 +65,22 @@ struct SettingsSlider: View {
 }
 
 /// Shown where a provider is chosen while some of them have no key yet.
+/// A switch that only matters while the setting above it is on: indented under it, and dimmed while that is off.
+struct DependentToggle: View {
+    let title: LocalizedStringKey
+    @Binding var isOn: Bool
+    let isAvailable: Bool
+
+    var body: some View {
+        Toggle(isOn: $isOn) {
+            Text(title)
+                .foregroundStyle(isAvailable ? .primary : .tertiary)
+                .padding(.leading, 20)
+        }
+        .disabled(!isAvailable)
+    }
+}
+
 struct MissingKeysNote: View {
     var body: some View {
         SettingsNote("Providers without an API key are not listed. Add keys under API Keys.")

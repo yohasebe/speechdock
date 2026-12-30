@@ -9,13 +9,25 @@ struct TranscriptionFloatingView: View {
     @State private var editedText: String = ""
     @State private var forceTextUpdate: Bool = false  // Force text view update (for external text changes)
     @State private var baseText: String = ""  // Text to preserve when resuming recording
+    /// How many spaces the text lost at its start when it became the base of a recording.
+    @State private var baseLead = 0
     @State private var isPreviewShown = false
     @State private var showCopiedFeedback: Bool = false
     @State private var isDragOver: Bool = false  // Track drag over state for file drop
     @ObservedObject private var shortcuts = ShortcutSettingsManager.shared
 
+    /// A recording of this panel. The floating mic's recording is not: the panel is closed then,
+    /// and its text must not be joined to what the mic hears.
+    /// The panel's text with the replacement rules applied to what the recording has heard.
+    /// Text from before the recording already has them, and is left as it is.
+    private var textWithRulesApplied: String {
+        guard isRecording else { return editedText }
+        return baseText.followed(by: TextReplacementService.shared.applyReplacements(to: appState.currentSessionTranscription))
+    }
+
     private var isRecording: Bool {
-        appState.transcriptionState == .recording || appState.transcriptionState == .preparing
+        (appState.transcriptionState == .recording || appState.transcriptionState == .preparing)
+            && !appState.startedByFloatingMic
     }
 
     private var isTranscribingFile: Bool {
@@ -58,6 +70,10 @@ struct TranscriptionFloatingView: View {
                         if !isBusy && !appState.translationState.isTranslated { appState.editTranscription(value) }
                     }),
                     isEditable: isEditable,
+                    appliedReplacements: Binding(
+                        // A translation has none of the original's replacements
+                        get: { appState.translationState.isTranslated ? [] : appState.panelReplacements },
+                        set: { if !appState.translationState.isTranslated { appState.panelReplacements = $0 } }),
                     fontSize: CGFloat(appState.panelTextFontSize),
                     autoScrollToBottom: isRecording,  // Auto-scroll while recording
                     forceTextUpdate: forceTextUpdate,
@@ -94,9 +110,10 @@ struct TranscriptionFloatingView: View {
         }
         .toolbar { toolbar }
         .onChange(of: appState.panelStaysInFront, initial: true) { _, value in WindowLevelCoordinator.shared.panelStaysInFront = value }
-        .onChange(of: appState.currentTranscription) { _, newValue in
-            // Update editedText during recording (append mode)
-            if isRecording {
+        .onChange(of: appState.currentSessionTranscription) { _, newValue in
+            // Update editedText during recording (append mode). It is emptied when a recording starts,
+            // which says nothing about the text in the panel.
+            if isRecording, !newValue.isEmpty {
                 // Force update to ensure text appears even if text view has focus
                 forceTextUpdate = true
                 // Append new transcription to base text
@@ -162,8 +179,24 @@ struct TranscriptionFloatingView: View {
                 // Subtitle uses currentSessionTranscription (reset in startRecording), not currentTranscription.
                 // Save current text as base for append mode
                 baseText = editedText.trimmingCharacters(in: .whitespaces)
+                baseLead = baseText.isEmpty ? 0 : (editedText as NSString).range(of: baseText).location
             } else {
-                // Recording stopped
+                // Recording stopped: the rules apply to what it heard, and the panel shows the result
+                let replaced = TextReplacementService.shared.replacing(in: appState.currentSessionTranscription)
+                if !replaced.text.isEmpty || !appState.currentSessionTranscription.isEmpty {
+                    let text = baseText.followed(by: replaced.text)
+                    let baseLength = (baseText as NSString).length
+                    // The text from before lost the spaces at its start when the recording was added to it
+                    appState.panelReplacements = appState.panelReplacements
+                        .map { $0.moved(by: -baseLead) }
+                        .filter { $0.range.location >= 0 && NSMaxRange($0.range) <= baseLength }
+                        + replaced.marks.moved(from: replaced.text, intoEndOf: text).filter { $0.range.location >= baseLength }
+                    if text != editedText {
+                        forceTextUpdate = true
+                        editedText = text
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { forceTextUpdate = false }
+                    }
+                }
                 baseText = editedText.trimmingCharacters(in: .whitespaces)
                 appState.currentTranscription = editedText
             }
@@ -211,7 +244,7 @@ struct TranscriptionFloatingView: View {
         }
         ToolbarItem(placement: .primaryAction) {
             Menu {
-                Toggle("Subtitles", isOn: $appState.subtitleModeEnabled)
+                Toggle("Subtitles", isOn: Binding(get: { appState.areSubtitlesShown }, set: { _ in appState.toggleSubtitleMode() }))
                     .disabled(isTranscribingFile)
                 if offersPaste {
                     Button("Select Target", action: showPreview)
@@ -224,6 +257,7 @@ struct TranscriptionFloatingView: View {
                 PanelTextMenuItems(appState: appState, hasText: !editedText.isEmpty, canEdit: isEditable) {
                     editedText = ""
                     baseText = ""
+                    appState.panelReplacements = []
                     appState.clearTranscription()
                 }
             } label: {
@@ -341,7 +375,11 @@ struct TranscriptionFloatingView: View {
     private var pasteButton: some View {
         if isRecording {
             let shortcut = shortcuts.shortcut(for: .sttPaste)
-            PanelButton { appState.stopRecordingAndInsert(editedText) } label: {
+            PanelButton {
+                // Rules that leave nothing of the text leave nothing to paste
+                let text = textWithRulesApplied
+                if text.isEmpty { appState.stopRecording() } else { appState.stopRecordingAndInsert(text) }
+            } label: {
                 HStack(spacing: 6) {
                     if let icon = appState.floatingWindowManager.selectedWindow?.appIcon {
                         Image(nsImage: icon).resizable().frame(width: 17, height: 17)
@@ -426,8 +464,8 @@ struct TranscriptionFloatingView: View {
     /// Copy all text to clipboard
     private func copyTextToClipboard() {
         guard !editedText.isEmpty else { return }
-        let processedText = TextReplacementService.shared.applyReplacements(to: editedText)
-        guard ClipboardService.shared.copyToClipboard(processedText) else { return }
+        let text = textWithRulesApplied
+        guard !text.isEmpty, ClipboardService.shared.copyToClipboard(text) else { return }
 
         // Show "Copied!" feedback
         withAnimation(.easeInOut(duration: 0.2)) {

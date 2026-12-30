@@ -78,14 +78,10 @@ final class WindowLevelCoordinatorTests: XCTestCase {
 
     func testShortcutLeavesPanelHiddenForSubtitles() {
         let state = AppState(startServices: false)
-        let before = (state.subtitleModeEnabled, state.subtitleHidePanelWhenActive)
-        defer { (state.subtitleModeEnabled, state.subtitleHidePanelWhenActive) = before }
-        state.subtitleHidePanelWhenActive = true
-        state.subtitleModeEnabled = false
         XCTAssertTrue(state.bringsPanelBackFirst)
-        state.subtitleModeEnabled = true
+        state.panelHiddenForSubtitles = true
         XCTAssertFalse(state.bringsPanelBackFirst)
-        state.subtitleHidePanelWhenActive = false
+        state.panelHiddenForSubtitles = false
         XCTAssertTrue(state.bringsPanelBackFirst)
     }
 

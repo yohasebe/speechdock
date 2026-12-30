@@ -477,6 +477,10 @@ class ShowSTTPanelCommand: NSScriptCommand {
             // Small delay to ensure activation completes
             try? await Task.sleep(nanoseconds: 100_000_000)  // 100ms
 
+            guard AppState.shared.showFloatingWindow || AppState.shared.canShowSTTPanel else {
+                self.refuseWhileTranscribing()
+                return
+            }
             AppState.shared.showSTTPanel()
             self.resumeExecution(withResult: nil)
         }
@@ -500,6 +504,10 @@ class ToggleSTTPanelCommand: NSScriptCommand {
                 return
             }
 
+            guard AppState.shared.showFloatingWindow || AppState.shared.canShowSTTPanel else {
+                self.refuseWhileTranscribing()
+                return
+            }
             AppState.shared.toggleSTTPanelVisibility()
             self.resumeExecution(withResult: nil)
         }

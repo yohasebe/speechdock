@@ -26,6 +26,71 @@ extension Notification.Name {
 }
 
 class FocusableTextView: NSTextView {
+    // MARK: - Replacement shown under the pointer
+
+    /// Finds the replacements marked in the text; set by the view that underlines them.
+    var replacementMatches: ((String) -> [TextReplacementMatch])?
+    private var replacementPopover: NSPopover?
+    private var hoveredReplacement: NSRange?
+    private var hoverTrackingArea: NSTrackingArea?
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let hoverTrackingArea { removeTrackingArea(hoverTrackingArea) }
+        let area = NSTrackingArea(rect: .zero, options: [.mouseMoved, .mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self)
+        addTrackingArea(area)
+        hoverTrackingArea = area
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        super.mouseMoved(with: event)
+        showReplacement(at: convert(event.locationInWindow, from: nil))
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        super.mouseExited(with: event)
+        closeReplacementPopover()
+    }
+
+    /// The part of the view that a range of the text covers on its first line.
+    private func rect(of range: NSRange) -> NSRect? {
+        guard let window else { return nil }
+        let onScreen = firstRect(forCharacterRange: range, actualRange: nil)
+        guard onScreen.width > 0, onScreen.height > 0 else { return nil }
+        return convert(window.convertFromScreen(onScreen), from: nil)
+    }
+
+    private func showReplacement(at point: NSPoint) {
+        let hit = replacementMatches?(string).lazy.compactMap { match in
+            self.rect(of: match.range).flatMap { $0.contains(point) ? (match, $0) : nil }
+        }.first
+        guard let (match, rect) = hit else { return closeReplacementPopover() }
+        guard hoveredReplacement != match.range else { return }
+        closeReplacementPopover()
+        hoveredReplacement = match.range
+
+        let label = NSTextField(labelWithString: "\(match.originalText) → \(match.replacementText)")
+        label.font = .systemFont(ofSize: NSFont.systemFontSize)
+        label.sizeToFit()
+        let content = NSViewController()
+        content.view = NSView(frame: label.frame.insetBy(dx: -10, dy: -7))
+        label.setFrameOrigin(NSPoint(x: 10, y: 7))
+        content.view.addSubview(label)
+        let popover = NSPopover()
+        popover.contentViewController = content
+        popover.contentSize = content.view.frame.size
+        popover.behavior = .applicationDefined
+        popover.animates = false
+        popover.show(relativeTo: rect, of: self, preferredEdge: .minY)
+        replacementPopover = popover
+    }
+
+    private func closeReplacementPopover() {
+        replacementPopover?.close()
+        replacementPopover = nil
+        hoveredReplacement = nil
+    }
+
     // Focus is handled by FloatingWindowManager via didBecomeKeyNotification
 
     /// Whether this text view should handle audio file drops (for STT panel)
@@ -139,6 +204,7 @@ class FocusableTextView: NSTextView {
 
     override func didChangeText() {
         super.didChangeText()
+        closeReplacementPopover()
 
         // Check if spelling panel is visible and if there are no more errors
         let spellingPanel = NSSpellChecker.shared.spellingPanel
@@ -203,6 +269,9 @@ struct ScrollableTextView: NSViewRepresentable {
     @Binding var text: String
     var isEditable: Bool
     var showReplacementHighlights: Bool = true
+    /// The replacements already made in the text. They are underlined, and follow the text as it is edited.
+    /// Without them, the text that the rules would replace is underlined.
+    var appliedReplacements: Binding<[TextReplacementMatch]>?
     var fontSize: CGFloat = NSFont.systemFontSize
     var autoScrollToBottom: Bool = false  // Auto-scroll when text changes
     var forceTextUpdate: Bool = false  // Force text update even if text view has focus
@@ -236,6 +305,9 @@ struct ScrollableTextView: NSViewRepresentable {
         textView.isAutomaticQuoteSubstitutionEnabled = false
         textView.handlesAudioFileDrop = handlesAudioFileDrop
         textView.handlesTextFileDrop = handlesTextFileDrop
+        if showReplacementHighlights {
+            textView.replacementMatches = { [coordinator = context.coordinator] in coordinator.parent.replacements(in: $0) }
+        }
         if handlesTextFileDrop { textView.registerForDraggedTypes([.fileURL]) }
         textView.isAutomaticDashSubstitutionEnabled = false
         textView.isAutomaticTextReplacementEnabled = false
@@ -305,7 +377,15 @@ struct ScrollableTextView: NSViewRepresentable {
 
             // Apply text styling with replacement highlights only when text is externally set
             applyTextStyling(to: textView)
+            context.coordinator.underlined = appliedReplacements?.wrappedValue
+        } else if let marks = appliedReplacements?.wrappedValue, marks != context.coordinator.underlined, !textView.hasMarkedText() {
+            context.coordinator.underlineReplacements()
         }
+    }
+
+    /// What is underlined in the text.
+    fileprivate func replacements(in text: String) -> [TextReplacementMatch] {
+        appliedReplacements?.wrappedValue.valid(in: text) ?? TextReplacementService.shared.findMatches(in: text)
     }
 
     /// Apply text styling with replacement highlights
@@ -334,18 +414,13 @@ struct ScrollableTextView: NSViewRepresentable {
 
     /// Apply underline and tooltip for text replacement matches
     private func applyReplacementHighlights(to attrString: NSMutableAttributedString) {
-        let matches = TextReplacementService.shared.findMatches(in: attrString.string)
-
-        for match in matches {
+        for match in replacements(in: attrString.string) {
             guard match.range.location + match.range.length <= attrString.length else { continue }
 
             // Add dotted underline
             attrString.addAttribute(.underlineStyle, value: NSUnderlineStyle.single.rawValue, range: match.range)
             attrString.addAttribute(.underlineColor, value: NSColor.systemOrange, range: match.range)
 
-            // Add tooltip showing replacement
-            let tooltipText = "\(match.originalText) → \(match.replacementText)"
-            attrString.addAttribute(.toolTip, value: tooltipText, range: match.range)
         }
     }
 
@@ -357,6 +432,8 @@ struct ScrollableTextView: NSViewRepresentable {
         var parent: ScrollableTextView
         weak var textView: NSTextView?
         var fontSize: CGFloat = NSFont.systemFontSize
+        /// The replacements whose underlines the text has.
+        var underlined: [TextReplacementMatch]?
 
         init(_ parent: ScrollableTextView) {
             self.parent = parent
@@ -377,6 +454,38 @@ struct ScrollableTextView: NSViewRepresentable {
         func textDidChange(_ notification: Notification) {
             guard let textView = notification.object as? NSTextView else { return }
             parent.text = textView.string
+            // Not while text is being composed, which has its own underline
+            if parent.appliedReplacements != nil, !textView.hasMarkedText() { underlineReplacements() }
+        }
+
+        func textView(_ textView: NSTextView, shouldChangeTextIn range: NSRange, replacementString: String?) -> Bool {
+            if let marks = parent.appliedReplacements?.wrappedValue, !marks.isEmpty, let replacementString {
+                setReplacements(marks.afterEdit(of: range, newLength: (replacementString as NSString).length))
+            }
+            return true
+        }
+
+        /// Undoing the edit brings back the replacements it moved or removed.
+        private func setReplacements(_ marks: [TextReplacementMatch]) {
+            guard let binding = parent.appliedReplacements, binding.wrappedValue != marks else { return }
+            let before = binding.wrappedValue
+            textView?.undoManager?.registerUndo(withTarget: self) { $0.setReplacements(before) }
+            binding.wrappedValue = marks
+        }
+
+        /// Underlines the replacements that are in the text now, and nothing else.
+        func underlineReplacements() {
+            guard let textView, let storage = textView.textStorage else { return }
+            let whole = NSRange(location: 0, length: storage.length)
+            storage.beginEditing()
+            storage.removeAttribute(.underlineStyle, range: whole)
+            storage.removeAttribute(.underlineColor, range: whole)
+            for match in parent.replacements(in: storage.string) {
+                storage.addAttribute(.underlineStyle, value: NSUnderlineStyle.single.rawValue, range: match.range)
+                storage.addAttribute(.underlineColor, value: NSColor.systemOrange, range: match.range)
+            }
+            storage.endEditing()
+            underlined = parent.appliedReplacements?.wrappedValue
         }
     }
 }

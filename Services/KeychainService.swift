@@ -1,11 +1,14 @@
 import Foundation
 import Security
 
-enum KeychainError: Error {
-    case invalidData
-    case itemNotFound
-    case duplicateItem
-    case unhandledError(status: OSStatus)
+/// A keychain call that failed, described with the system's own message and code.
+struct KeychainError: LocalizedError {
+    let status: OSStatus
+
+    var errorDescription: String? {
+        let message = SecCopyErrorMessageString(status, nil) as String? ?? ""
+        return message.isEmpty ? "\(status)" : "\(message) (\(status))"
+    }
 }
 
 /// Thread-safe keychain service for storing sensitive data
@@ -33,9 +36,7 @@ final class KeychainService {
         lock.lock()
         defer { lock.unlock() }
 
-        guard let data = value.data(using: .utf8) else {
-            throw KeychainError.invalidData
-        }
+        let data = Data(value.utf8)
 
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
@@ -58,7 +59,7 @@ final class KeychainService {
             status = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
         }
         guard status == errSecSuccess else {
-            throw KeychainError.unhandledError(status: status)
+            throw KeychainError(status: status)
         }
     }
 
@@ -113,7 +114,7 @@ final class KeychainService {
 
         let status = SecItemDelete(query as CFDictionary)
         guard status == errSecSuccess || status == errSecItemNotFound else {
-            throw KeychainError.unhandledError(status: status)
+            throw KeychainError(status: status)
         }
     }
 }

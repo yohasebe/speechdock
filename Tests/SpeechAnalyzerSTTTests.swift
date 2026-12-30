@@ -22,8 +22,6 @@ final class SpeechAnalyzerSTTTests: XCTestCase {
 
     func testDefaultSettings() {
         let stt = SpeechAnalyzerSTT()
-        XCTAssertEqual(stt.vadMinimumRecordingTime, 10.0)
-        XCTAssertEqual(stt.vadSilenceDuration, 3.0)
         XCTAssertEqual(stt.audioSource, .microphone)
     }
 
@@ -65,8 +63,6 @@ final class SpeechAnalyzerSTTTests: XCTestCase {
         _ = stt.selectedLanguage
         _ = stt.audioInputDeviceUID
         _ = stt.audioSource
-        _ = stt.vadMinimumRecordingTime
-        _ = stt.vadSilenceDuration
 
         // If we get here, the protocol is properly implemented
         XCTAssertTrue(true)

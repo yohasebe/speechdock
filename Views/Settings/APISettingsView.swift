@@ -251,9 +251,15 @@ struct APIKeyEditor: View {
                     check.textChanged(from: old, to: new, savedValue: savedValue)
                 }
                 Toggle("Show key", isOn: $showKey)
-                // Room for one line is kept, so the sheet stays as it is while a key is checked.
-                VStack(alignment: .leading, spacing: 8) { status }
-                    .frame(maxWidth: .infinity, minHeight: 24, alignment: .topLeading)
+                // Room for the tallest state, two lines beside a button, is kept, so the sheet
+                // stays as it is while a key is checked.
+                ZStack(alignment: .leading) {
+                    row(" \n ", symbol: "checkmark.circle", color: .clear, button: "Check")
+                        .hidden()
+                        .accessibilityHidden(true)
+                    status
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
 
             VStack(alignment: .leading, spacing: 6) {
@@ -334,7 +340,7 @@ struct APIKeyEditor: View {
 
     /// A result and the button to check again side by side, so the sheet keeps its height.
     private func row(_ text: String, symbol: String, color: Color, button: LocalizedStringKey) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+        HStack(alignment: .center, spacing: 8) {
             message(text, symbol: symbol, color: color)
             Spacer(minLength: 0)
             checkButton(button)

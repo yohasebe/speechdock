@@ -12,8 +12,6 @@ final class EarlyStopTests: XCTestCase {
         var selectedLanguage = ""
         var audioInputDeviceUID = ""
         var audioSource: STTAudioSource = .microphone
-        var vadMinimumRecordingTime: TimeInterval = 0
-        var vadSilenceDuration: TimeInterval = 0
         var isInputStopped = false
         var ready: CheckedContinuation<Void, Never>?
 

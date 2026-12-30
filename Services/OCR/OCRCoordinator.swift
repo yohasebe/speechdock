@@ -94,7 +94,6 @@ final class OCRCoordinator: ObservableObject {
         overlayWindow = nil
         dprint("OCRCoordinator: Selection complete - \(rect)")
 
-
         // Start capture and OCR
         Task {
             await captureAndRecognize(rect: rect)
@@ -105,7 +104,6 @@ final class OCRCoordinator: ObservableObject {
         isSelecting = false
         overlayWindow = nil
         dprint("OCRCoordinator: Selection cancelled")
-
 
         onError?(nil)  // nil error indicates cancellation
     }
@@ -121,12 +119,10 @@ final class OCRCoordinator: ObservableObject {
             // Step 1: Capture the selected region
             dprint("OCRCoordinator: Capturing region...")
 
-
             let image = try await ScreenCaptureService.capture(rect: rect)
 
             // Step 2: Perform OCR
             dprint("OCRCoordinator: Performing OCR...")
-
 
             let recognizedText = try await OCRService.recognizeText(
                 from: image,
@@ -139,14 +135,12 @@ final class OCRCoordinator: ObservableObject {
             lastError = nil
             dprint("OCRCoordinator: OCR complete, text length: \(recognizedText.count)")
 
-
             onTextRecognized?(recognizedText)
 
         } catch {
             lastError = error
             lastRecognizedText = nil
             dprint("OCRCoordinator: Error - \(error.localizedDescription)")
-
 
             onError?(error)
         }
@@ -156,14 +150,11 @@ final class OCRCoordinator: ObservableObject {
 
     enum OCRError: LocalizedError {
         case permissionDenied
-        case selectionCancelled
 
         var errorDescription: String? {
             switch self {
             case .permissionDenied:
                 return "Screen recording permission is required for OCR. Please enable it in System Settings > Privacy & Security > Screen Recording."
-            case .selectionCancelled:
-                return "Selection was cancelled"
             }
         }
     }

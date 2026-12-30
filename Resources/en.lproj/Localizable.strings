@@ -222,11 +222,6 @@
 "'%@' is no longer running. The transcribed text has been saved to your clipboard. You can paste it manually with ⌘V." = "'%@' is no longer running. The transcribed text has been saved to your clipboard. You can paste it manually with ⌘V.";
 
 /* ===== Donation ===== */
-"Thank you for using SpeechDock" = "Thank you for using SpeechDock";
-"This app is free and open source. Development and maintenance costs (Apple Developer Program, etc.) are covered by the developer. If SpeechDock has been helpful to you, please consider supporting its continued development." = "This app is free and open source. Development and maintenance costs (Apple Developer Program, etc.) are covered by the developer. If SpeechDock has been helpful to you, please consider supporting its continued development.";
-"Support" = "Support";
-"Already Supported" = "Already Supported";
-"Later" = "Later";
 "Support Development" = "Support Development";
 
 /* ===== Misc ===== */
@@ -339,6 +334,7 @@
 "SpeechDock Permissions" = "SpeechDock Permissions";
 "Enter at least %d characters to translate" = "Enter at least %d characters to translate";
 "The spoken language is already the target language" = "The spoken language is already the target language";
+"The language is detected from the speech; this choice is not sent to the provider." = "The language is detected from the speech; this choice is not sent to the provider.";
 "Invalid API key" = "Invalid API key";
 "Speech stopped because the audio output changed." = "Speech stopped because the audio output changed.";
 "Part of the text was left out because the voice did not read it as written." = "Part of the text was left out because the voice did not read it as written.";
@@ -380,9 +376,6 @@
 
 /* ===== Settings pages ===== */
 "Providers without an API key are not listed. Add keys under API Keys." = "Providers without an API key are not listed. Add keys under API Keys.";
-"Automatic Stop" = "Automatic Stop";
-"Stop After Silence Of" = "Stop After Silence Of";
-"Record for at Least" = "Record for at Least";
 "Start recording when the panel opens" = "Start recording when the panel opens";
 "Close the panel after pasting" = "Close the panel after pasting";
 "Saved audio keeps its original speed." = "Saved audio keeps its original speed.";

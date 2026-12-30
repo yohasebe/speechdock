@@ -31,8 +31,6 @@ final class ElevenLabsTTS: NSObject, TTSService {
     private(set) var lastAudioData: Data?
     var audioFileExtension: String { useStreamingMode ? "m4a" : "mp3" }
 
-    var supportsSpeedControl: Bool { true }
-
     private let apiKeyManager = APIKeyManager.shared
     private let playbackController = TTSAudioPlaybackController()
     private let streamingPlayer = StreamingAudioPlayer()
@@ -51,10 +49,6 @@ final class ElevenLabsTTS: NSObject, TTSService {
         playbackController.onPlaybackStarted = { [weak self] in
             guard let self = self else { return }
             self.delegate?.ttsDidStartSpeaking(self)
-        }
-        playbackController.onWordHighlight = { [weak self] range, text in
-            guard let self = self else { return }
-            self.delegate?.tts(self, willSpeakRange: range, of: text)
         }
         playbackController.onFinishSpeaking = { [weak self] success in
             guard let self = self else { return }
@@ -147,7 +141,6 @@ final class ElevenLabsTTS: NSObject, TTSService {
         try streamingPlayer.startStreaming()
         dprint("ElevenLabs TTS: Starting streaming request")
 
-
         // Stream response using URLSession.bytes
         let (bytes, response) = try await URLSession.shared.bytes(for: request)
         try synthesis.check(generation)
@@ -198,7 +191,6 @@ final class ElevenLabsTTS: NSObject, TTSService {
             streamingPlayer.finishStream()
             dprint("ElevenLabs TTS: Streaming complete, total bytes: \(accumulatedPCMData.count)")
 
-
             // Convert accumulated PCM to M4A for saving (await to ensure lastAudioData is ready for Save Audio)
             if !accumulatedPCMData.isEmpty {
                 if let m4aData = await convertPCMToM4A(accumulatedPCMData) {
@@ -226,7 +218,6 @@ final class ElevenLabsTTS: NSObject, TTSService {
         let generation = synthesis.generation
         try synthesis.check(generation)
         // Prepare text for highlighting
-        playbackController.prepareText(text)
 
         // Build API request
         let voiceId = selectedVoice.isEmpty ? "21m00Tcm4TlvDq8ikWAM" : selectedVoice
@@ -330,11 +321,6 @@ final class ElevenLabsTTS: NSObject, TTSService {
             TTSModelInfo(id: "eleven_v3", name: "Eleven v3", description: "Latest, highest quality", isDefault: true),
             TTSModelInfo(id: "eleven_flash_v2_5", name: "Eleven Flash v2.5", description: "Fast, low latency")
         ]
-    }
-
-    func speedRange() -> ClosedRange<Double> {
-        // ElevenLabs speed range is approximately 0.5 to 2.0
-        0.5...2.0
     }
 
     // MARK: - Voice Fetching

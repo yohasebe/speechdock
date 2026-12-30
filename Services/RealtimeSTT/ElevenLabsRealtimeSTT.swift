@@ -11,10 +11,6 @@ final class ElevenLabsRealtimeSTT: NSObject, RealtimeSTTService {
     var audioInputDeviceUID: String = ""  // "" = System Default
     var audioSource: STTAudioSource = .microphone
 
-    // VAD auto-stop settings (not used by ElevenLabs streaming, but required by protocol)
-    var vadMinimumRecordingTime: TimeInterval = 10.0
-    var vadSilenceDuration: TimeInterval = 3.0
-
     private var audioEngine: AVAudioEngine?
     private var configurationObserver: AudioEngineConfigurationObserver?
     private var webSocketTask: URLSessionWebSocketTask?

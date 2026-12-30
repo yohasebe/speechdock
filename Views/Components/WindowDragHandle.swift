@@ -6,6 +6,7 @@ import SwiftUI
 /// away from controls, text selection, file drop targets, and resize edges.
 struct WindowDragHandle: NSViewRepresentable {
     var color: NSColor = .secondaryLabelColor
+    var size = CGSize(width: 32, height: 3)
 
     func makeNSView(context: Context) -> WindowDragHandleView {
         let view = WindowDragHandleView()
@@ -19,11 +20,16 @@ struct WindowDragHandle: NSViewRepresentable {
 
     func updateNSView(_ view: WindowDragHandleView, context: Context) {
         view.handleColor = color
+        view.handleSize = size
     }
 }
 
 final class WindowDragHandleView: NSView {
     var handleColor: NSColor = .secondaryLabelColor {
+        didSet { needsDisplay = true }
+    }
+
+    var handleSize = CGSize(width: 32, height: 3) {
         didSet { needsDisplay = true }
     }
 
@@ -46,7 +52,8 @@ final class WindowDragHandleView: NSView {
 
     override func draw(_ dirtyRect: NSRect) {
         handleColor.setFill()
-        let handle = NSRect(x: bounds.midX - 16, y: bounds.midY - 1.5, width: 32, height: 3)
-        NSBezierPath(roundedRect: handle, xRadius: 1.5, yRadius: 1.5).fill()
+        let handle = NSRect(x: bounds.midX - handleSize.width / 2, y: bounds.midY - handleSize.height / 2,
+                            width: handleSize.width, height: handleSize.height)
+        NSBezierPath(roundedRect: handle, xRadius: handleSize.height / 2, yRadius: handleSize.height / 2).fill()
     }
 }

@@ -44,42 +44,21 @@ final class AppState {
     /// AppleScript commands should wait for this before executing
     var isInitialized = false
 
-    // MARK: - Donation Reminder
-    var firstLaunchDate: Date? {
-        didSet {
-            guard !isLoadingPreferences else { return }
-            UserDefaults.standard.set(firstLaunchDate, forKey: "firstLaunchDate")
-        }
-    }
-    var donationReminderCount: Int = 0 {
-        didSet {
-            guard !isLoadingPreferences else { return }
-            UserDefaults.standard.set(donationReminderCount, forKey: "donationReminderCount")
-        }
-    }
-    var donationDismissedPermanently: Bool = false {
-        didSet {
-            guard !isLoadingPreferences else { return }
-            UserDefaults.standard.set(donationDismissedPermanently, forKey: "donationDismissedPermanently")
-        }
-    }
-    var nextDonationReminderDate: Date? {
-        didSet {
-            guard !isLoadingPreferences else { return }
-            UserDefaults.standard.set(nextDonationReminderDate, forKey: "nextDonationReminderDate")
-        }
-    }
-
     // MARK: - STT State
-    var isRecording = false
+    var isRecording = false {
+        didSet { if oldValue, !isRecording { endSubtitleTranslationOfSameLanguage() } }
+    }
     var currentTranscription = ""
     var transcriptionState: TranscriptionState = .idle {
         didSet { if hasServiceToLeave { leaveServicesWithoutKey() } }
     }
     /// A key was removed while its service was in use.
     @ObservationIgnored private var hasServiceToLeave = false
-    /// Current session's transcription text (from STT service, for subtitle display only)
-    private var currentSessionTranscription: String = ""
+    /// What the current recording has heard, as spoken. The subtitles show it, the panel adds it to its text,
+    /// and the history keeps it.
+    private(set) var currentSessionTranscription: String = ""
+    /// The text replacements made in the transcription panel's text.
+    var panelReplacements: [TextReplacementMatch] = []
     /// Text to display in subtitle (only text from current recording session)
     var subtitleText: String {
         return currentSessionTranscription
@@ -111,6 +90,7 @@ final class AppState {
     var selectedRealtimeSTTModel: String = "" {  // Empty means use default
         didSet {
             guard !isLoadingPreferences else { return }
+            endSubtitleTranslationOfSameLanguage()
             savePreferences()
         }
     }
@@ -242,19 +222,33 @@ final class AppState {
             if case .error = subtitleTranslationState {
                 subtitleTranslationState = .idle
             }
-            // Disable subtitle translation if STT language matches translation target
-            if subtitleTranslationEnabled && isSTTLanguageSameAsTranslationTarget {
-                subtitleTranslationEnabled = false
-            }
+            endSubtitleTranslationOfSameLanguage(waitsForRecording: false)
             savePreferences()
         }
     }
 
     /// Whether the STT language is the same as the translation target language.
-    /// Returns false when STT language is Auto (unknown at config time).
+    /// Returns false when the language is detected from the speech (unknown at config time).
     var isSTTLanguageSameAsTranslationTarget: Bool {
-        guard !selectedSTTLanguage.isEmpty else { return false }  // Auto
+        guard !selectedSTTLanguage.isEmpty, !isSTTLanguageLeftToProvider else { return false }
         return selectedSTTLanguage == translationTargetLanguage.rawValue
+    }
+    /// A change of provider, model or language can make the spoken language the target; translation ends then.
+    /// A recording keeps the transcription settings it started with, so a change of those waits for its end.
+    private func endSubtitleTranslationOfSameLanguage(waitsForRecording: Bool = true) {
+        guard !(waitsForRecording && isRecording) else { return }
+        if subtitleTranslationEnabled, isSTTLanguageSameAsTranslationTarget { subtitleTranslationEnabled = false }
+    }
+
+    /// Whether the chosen transcription language is left to the provider to detect,
+    /// because the provider or model does not take it.
+    var isSTTLanguageLeftToProvider: Bool {
+        guard !selectedSTTLanguage.isEmpty else { return false }
+        switch selectedRealtimeProvider {
+        case .gemini: return !GeminiRealtimeSTT.sendsLanguage(model: selectedRealtimeSTTModel)
+        case .grok: return !GrokRealtimeSTT.sendsLanguage(selectedSTTLanguage)
+        default: return false
+        }
     }
     /// Original text before translation (for reverting)
     var originalTextBeforeTranslation: String = ""
@@ -272,10 +266,7 @@ final class AppState {
     var selectedSTTLanguage: String = "" {  // "" = Auto
         didSet {
             guard !isLoadingPreferences else { return }
-            // Disable subtitle translation if STT language now matches translation target
-            if subtitleTranslationEnabled && isSTTLanguageSameAsTranslationTarget {
-                subtitleTranslationEnabled = false
-            }
+            endSubtitleTranslationOfSameLanguage()
             savePreferences()
         }
     }
@@ -335,23 +326,6 @@ final class AppState {
 
     let audioInputManager = AudioInputManager.shared
     let systemAudioCaptureService = SystemAudioCaptureService.shared
-
-    // MARK: - VAD Auto-Stop Settings
-    /// Minimum recording duration before VAD auto-stop becomes active (seconds)
-    var vadMinimumRecordingTime: Double = 10.0 {
-        didSet {
-            guard !isLoadingPreferences else { return }
-            savePreferences()
-        }
-    }
-
-    /// Duration of silence required to trigger auto-stop (seconds)
-    var vadSilenceDuration: Double = 3.0 {
-        didSet {
-            guard !isLoadingPreferences else { return }
-            savePreferences()
-        }
-    }
 
     /// Whether to close STT panel after pasting text (default: false = keep panel open)
     var closePanelAfterPaste: Bool = false {
@@ -490,9 +464,18 @@ final class AppState {
     var subtitleHidePanelWhenActive: Bool = true {
         didSet {
             guard !isLoadingPreferences else { return }
+            if SubtitleOverlayManager.shared.isVisible {
+                if subtitleHidePanelWhenActive { hidePanelForSubtitles() } else { restorePanelHiddenForSubtitles() }
+            }
             savePreferences()
         }
     }
+
+    /// Whether the subtitles hid the transcription panel, which comes back when they go.
+    var panelHiddenForSubtitles = false
+
+    /// Whether the subtitles are on the screen. The setting alone also covers the time between recordings.
+    var areSubtitlesShown: Bool { subtitleModeEnabled && SubtitleOverlayManager.shared.isVisible }
 
     /// Whether to use custom position instead of preset top/bottom
     var subtitleUseCustomPosition: Bool = false {
@@ -526,8 +509,16 @@ final class AppState {
         }
     }
 
-    /// Custom Y position for subtitle overlay
+    /// Custom Y position for subtitle overlay: of its lower edge, or of its upper edge
     var subtitleCustomY: Double = 0 {
+        didSet {
+            guard !isLoadingPreferences else { return }
+            savePreferences()
+        }
+    }
+
+    /// Whether the custom Y position is that of the lower edge, which then stays as the height changes
+    var subtitleCustomKeepsLowerEdge = true {
         didSet {
             guard !isLoadingPreferences else { return }
             savePreferences()
@@ -586,7 +577,6 @@ final class AppState {
     }
 
     // MARK: - Common State
-    var isProcessing = false
     var showFloatingWindow = false
     var showFloatingMicButton = false
 
@@ -630,10 +620,7 @@ final class AppState {
         setupOCRCallbacks()
         guard startServices else { return }
         loadPreferences()
-        // Record first launch date if not already set
-        if firstLaunchDate == nil {
-            firstLaunchDate = Date()
-        }
+        endSubtitleTranslationOfSameLanguage()
         refreshVoiceCachesInBackground()
         prefetchAvailableAppsInBackground()
         updatePermissionStatus()
@@ -728,7 +715,7 @@ final class AppState {
     /// Whether a recording, an audio file or a final result is still being worked on.
     /// Nothing else may start a transcription or replace its text meanwhile.
     var isTranscriptionBusy: Bool {
-        guard !isRecording, !isProcessing else { return true }
+        guard !isRecording else { return true }
         switch transcriptionState {
         case .preparing, .recording, .transcribingFile, .processing: return true
         case .idle, .result, .error: return false
@@ -779,7 +766,7 @@ final class AppState {
     /// subtitles stays hidden, and the shortcut records.
     var bringsPanelBackFirst: Bool {
         floatingWindowManager.isCovered
-            && !(floatingWindowManager.isHidden && subtitleModeEnabled && subtitleHidePanelWhenActive)
+            && !(floatingWindowManager.isHidden && panelHiddenForSubtitles)
     }
 
     func toggleRecording() {
@@ -804,7 +791,12 @@ final class AppState {
 
     /// Toggle subtitle mode on/off
     func toggleSubtitleMode() {
-        subtitleModeEnabled.toggle()
+        // Subtitles that are on but went away with the last recording come back.
+        if subtitleModeEnabled, !SubtitleOverlayManager.shared.isVisible {
+            updateSubtitleOverlay()
+        } else {
+            subtitleModeEnabled.toggle()
+        }
     }
 
     /// Enable subtitle mode and start recording
@@ -839,7 +831,8 @@ final class AppState {
 
     func hideSubtitleMode() {
         guard subtitleModeEnabled else { return }
-        stopActiveRecording()
+        // Only a recording the subtitles show ends with them.
+        if SubtitleOverlayManager.shared.isVisible { stopActiveRecording() }
         subtitleModeEnabled = false
     }
 
@@ -875,23 +868,33 @@ final class AppState {
     private func updateSubtitleOverlay() {
         if subtitleModeEnabled {
             SubtitleOverlayManager.shared.show(appState: self)
-            // Optionally hide STT panel
-            if subtitleHidePanelWhenActive {
-                floatingWindowManager.temporarilyHideWindow()
-            }
+            hidePanelForSubtitles()
         } else {
             SubtitleOverlayManager.shared.hide()
-            // Show STT panel again if it was hidden
-            if subtitleHidePanelWhenActive && showFloatingWindow {
-                floatingWindowManager.bringToFront()
-            }
+            restorePanelHiddenForSubtitles()
         }
     }
+
+    /// Only the transcription panel is hidden; the speech panel shares its window and stays.
+    private func hidePanelForSubtitles() {
+        guard subtitleHidePanelWhenActive, showFloatingWindow, !floatingWindowManager.isHidden else { return }
+        floatingWindowManager.temporarilyHideWindow()
+        panelHiddenForSubtitles = true
+    }
+
+    private func restorePanelHiddenForSubtitles() {
+        guard panelHiddenForSubtitles else { return }
+        panelHiddenForSubtitles = false
+        if showFloatingWindow { floatingWindowManager.bringToFront() }
+    }
+
+    /// The floating mic's recording and a final result in progress keep the panel closed.
+    var canShowSTTPanel: Bool { !isQuickRecording && transcriptionState != .processing }
 
     /// Show STT panel without starting recording (user can then click record button)
     /// Public for AppleScript access
     func showSTTPanel(allowAutoStart: Bool = true) {
-        guard !isProcessing, !isQuickRecording, transcriptionState != .processing else { return }
+        guard canShowSTTPanel else { return }
         if showFloatingWindow {
             floatingWindowManager.bringToFront()
             return
@@ -996,13 +999,17 @@ final class AppState {
         guard !isTranscriptionBusy else { return }
         // A late result of the last recording must not replace the text opened here.
         resultSourceSTTService = nil
+        // The history holds the text as spoken; the panel shows it with the replacement rules applied.
+        let replaced = TextReplacementService.shared.replacing(in: entry.text)
+        let text = replaced.text
         let wasOpen = showFloatingWindow
         showSTTPanel(allowAutoStart: false)
         transcriptionPanelID = UUID()
         guard wasOpen, let textView = PanelTextViewHolder.shared.textView else {
             keepUnlessInHistory(wasOpen ? transcriptionPanelText : currentTranscription)
-            currentTranscription = entry.text
-            transcriptionState = .result(entry.text)
+            currentTranscription = text
+            transcriptionState = .result(text)
+            panelReplacements = replaced.marks
             return
         }
         if translationState.isTranslating { cancelTranslation() }
@@ -1014,7 +1021,8 @@ final class AppState {
             textView.string = original
         }
         transcriptionState = .idle
-        textView.replaceAllText(with: entry.text)
+        textView.replaceAllText(with: text)
+        panelReplacements = replaced.marks
     }
 
     /// Start recording (can be called from panel button or auto-start)
@@ -1043,7 +1051,6 @@ final class AppState {
         subtitleTranslatedText = ""
         subtitleTranslationState = .idle
         SubtitleTranslationService.shared.reset()
-
 
         // IMMEDIATELY show preparing state for instant user feedback
         transcriptionState = .preparing
@@ -1090,9 +1097,7 @@ final class AppState {
                 // Show subtitle overlay if enabled
                 if subtitleModeEnabled {
                     SubtitleOverlayManager.shared.show(appState: self)
-                    if subtitleHidePanelWhenActive {
-                        floatingWindowManager.temporarilyHideWindow()
-                    }
+                    hidePanelForSubtitles()
                 }
             }
             if stopsWhenStarted, isRecording, let service = realtimeSTTService {
@@ -1137,10 +1142,6 @@ final class AppState {
             systemAudioCaptureService.delegate = self
         }
 
-        // Apply VAD auto-stop settings
-        realtimeSTTService?.vadMinimumRecordingTime = vadMinimumRecordingTime
-        realtimeSTTService?.vadSilenceDuration = vadSilenceDuration
-
         guard let startingService = realtimeSTTService else { return }
         do {
             try await startingService.startListening()
@@ -1156,7 +1157,11 @@ final class AppState {
         } catch {
             startingService.stopListening()
             guard realtimeSTTService === startingService else { return }
-            if !Task.isCancelled { transcriptionState = .error(error.localizedDescription) }
+            if !Task.isCancelled {
+                transcriptionState = .error(error.localizedDescription)
+                // The error is shown in the panel, which the subtitles may have hidden.
+                restorePanelHiddenForSubtitles()
+            }
         }
     }
 
@@ -1188,10 +1193,6 @@ final class AppState {
         // Quick mode always uses microphone
         realtimeSTTService?.audioSource = .microphone
         realtimeSTTService?.audioInputDeviceUID = selectedAudioInputDeviceUID
-
-        // Apply VAD auto-stop settings
-        realtimeSTTService?.vadMinimumRecordingTime = vadMinimumRecordingTime
-        realtimeSTTService?.vadSilenceDuration = vadSilenceDuration
 
         guard let startingService = realtimeSTTService else { return false }
         do {
@@ -1248,8 +1249,8 @@ final class AppState {
         // If we have transcription, show result state and save to history
         if !currentTranscription.isEmpty {
             // Saved first: the state change may leave a service whose key was removed
-            if wasRecording {
-                saveToHistory(currentTranscription)
+            if wasRecording, !currentSessionTranscription.isEmpty {
+                saveToHistory(currentSessionTranscription)
             }
             transcriptionState = .result(currentTranscription)
         } else {
@@ -1293,6 +1294,7 @@ final class AppState {
         }
 
         // Hide subtitle overlay asynchronously
+        panelHiddenForSubtitles = false
         Task { @MainActor in
             SubtitleOverlayManager.shared.hide()
         }
@@ -1306,6 +1308,7 @@ final class AppState {
 
     private func showFloatingWindowWithState() {
         transcriptionPanelID = UUID()
+        panelReplacements = []
         floatingWindowManager.showFloatingWindow(
             appState: self,
             onConfirm: { [weak self] text in
@@ -1335,6 +1338,7 @@ final class AppState {
             stopDurationTimer()
 
             // Hide subtitle overlay asynchronously
+            panelHiddenForSubtitles = false
             Task { @MainActor in
                 SubtitleOverlayManager.shared.hide()
             }
@@ -1352,6 +1356,7 @@ final class AppState {
         transcriptionPanelText = ""
         floatingWindowManager.hideFloatingWindow()
         showFloatingWindow = false
+        panelHiddenForSubtitles = false
     }
 
     private static func paste(_ text: String, into target: NSRunningApplication?) async -> PasteResult {
@@ -1359,9 +1364,8 @@ final class AppState {
         return ClipboardService.shared.copyWithoutTarget(text)
     }
 
-    private func hideWindowAndPaste(_ text: String) {
-        // Apply text replacement rules
-        let processedText = TextReplacementService.shared.applyReplacements(to: text)
+    /// The panel has applied the text replacement rules to the text it hands over.
+    private func hideWindowAndPaste(_ processedText: String) {
 
         // Validate paste destination before proceeding
         let status = floatingWindowManager.validatePasteDestination()
@@ -1383,13 +1387,14 @@ final class AppState {
             // Close panel and paste (original behavior)
             floatingWindowManager.hideFloatingWindow(skipActivation: activated)
             showFloatingWindow = false
+            panelHiddenForSubtitles = false
             transcriptionState = .idle
 
             // Delay paste to allow window to close and focus to switch
             let delay = activated ? 0.4 : 0.3
             Task {
                 try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
-                if await Self.paste(processedText, into: target) == .notCopied { keepUnlessInHistory(text) }
+                if await Self.paste(processedText, into: target) == .notCopied { keepUnlessInHistory(processedText) }
             }
         } else {
             // Keep panel open: paste and return focus to panel
@@ -1502,7 +1507,6 @@ final class AppState {
     func speak(_ text: String) {
         guard !text.isEmpty else { return }
         dprint("TTS: speak, text length: \(text.count), provider: \(selectedTTSProvider.rawValue)")
-
 
         let cacheKey = synthesisKey(for: text)
         let kept = keptSpeech.flatMap { kept in
@@ -1630,7 +1634,6 @@ final class AppState {
         // This ensures audio is fully generated before playback starts,
         // allowing us to stop playback and get complete audio data
         saveService.useStreamingMode = false
-
 
         saveAudioTask = Task { @MainActor in
             defer {
@@ -1839,7 +1842,6 @@ final class AppState {
         dprint("Translation: Starting translation to \(targetLanguage.displayName)")
         dprint("Translation: Text length = \(text.count)")
 
-
         // Save original text and TTS language for reverting
         originalTextBeforeTranslation = text
         savedTTSLanguageBeforeTranslation = selectedTTSLanguage
@@ -1850,14 +1852,12 @@ final class AppState {
         let provider = selection.provider
         dprint("Translation: Using provider = \(provider.displayName)")
 
-
         translationState = .translating
         translationService = TranslationFactory.makeService(for: provider, model: selection.modelID)
 
         translationTask = Task { @MainActor in
             do {
                 dprint("Translation: Calling translate API...")
-
 
                 let result = try await translationService?.translate(
                     text: text,
@@ -1932,16 +1932,6 @@ final class AppState {
             selectedTTSLanguage = savedLanguage
         }
         savedTTSLanguageBeforeTranslation = nil
-    }
-
-    /// Check if translation is available for a given language
-    func isTranslationAvailable(to targetLanguage: LanguageCode) async -> Bool {
-        let provider = TranslationFactory.bestAvailableProvider(
-            for: targetLanguage,
-            preferredProvider: translationProvider
-        )
-        let service = TranslationFactory.makeService(for: provider)
-        return await service.isAvailable(from: nil, to: targetLanguage)
     }
 
     /// Check macOS Translation language availability and cache results
@@ -2076,9 +2066,15 @@ final class AppState {
                 )
 
                 if !Task.isCancelled {
-                    if let combined = FileTranscriptionText.appending(result.text, to: draft) {
+                    // Silence is judged by what was heard; rules that leave nothing of it leave the draft as it is
+                    if FileTranscriptionText.appending(result.text, to: "") != nil {
+                        let replaced = TextReplacementService.shared.replacing(in: result.text)
+                        let combined = FileTranscriptionText.appending(replaced.text, to: draft) ?? draft
+                        let draftLength = (draft as NSString).length
+                        panelReplacements = panelReplacements.filter { NSMaxRange($0.range) <= draftLength }
+                            + replaced.marks.moved(from: replaced.text, intoEndOf: combined).filter { $0.range.location >= draftLength }
                         currentTranscription = combined
-                        transcriptionState = .result(combined)
+                        transcriptionState = combined.isEmpty ? .idle : .result(combined)
                     } else {
                         transcriptionState = .error(NSLocalizedString("No speech could be recognized.", comment: "Empty file transcription"))
                     }
@@ -2098,7 +2094,6 @@ final class AppState {
         fileTranscriptionTask = nil
         transcriptionState = .idle
     }
-
 
     /// Open file picker for audio file transcription
     func openAudioFileForTranscription() {
@@ -2194,13 +2189,6 @@ final class AppState {
 
         // Note: selectedAudioAppBundleID is not loaded - it's session-only
 
-        // VAD auto-stop settings
-        if UserDefaults.standard.object(forKey: "vadMinimumRecordingTime") != nil {
-            vadMinimumRecordingTime = UserDefaults.standard.double(forKey: "vadMinimumRecordingTime")
-        }
-        if UserDefaults.standard.object(forKey: "vadSilenceDuration") != nil {
-            vadSilenceDuration = UserDefaults.standard.double(forKey: "vadSilenceDuration")
-        }
         if UserDefaults.standard.object(forKey: "closePanelAfterPaste") != nil {
             closePanelAfterPaste = UserDefaults.standard.bool(forKey: "closePanelAfterPaste")
         }
@@ -2252,6 +2240,9 @@ final class AppState {
         if UserDefaults.standard.object(forKey: "subtitleCustomX") != nil {
             subtitleCustomX = UserDefaults.standard.double(forKey: "subtitleCustomX")
         }
+        if UserDefaults.standard.object(forKey: "subtitleCustomKeepsLowerEdge") != nil {
+            subtitleCustomKeepsLowerEdge = UserDefaults.standard.bool(forKey: "subtitleCustomKeepsLowerEdge")
+        }
         if UserDefaults.standard.object(forKey: "subtitleCustomY") != nil {
             subtitleCustomY = UserDefaults.standard.double(forKey: "subtitleCustomY")
         }
@@ -2273,20 +2264,6 @@ final class AppState {
         if let translationTargetRaw = UserDefaults.standard.string(forKey: "translationTargetLanguage"),
            let language = LanguageCode(rawValue: translationTargetRaw) {
             translationTargetLanguage = language
-        }
-
-        // Donation reminder settings
-        if let savedDate = UserDefaults.standard.object(forKey: "firstLaunchDate") as? Date {
-            firstLaunchDate = savedDate
-        }
-        if UserDefaults.standard.object(forKey: "donationReminderCount") != nil {
-            donationReminderCount = UserDefaults.standard.integer(forKey: "donationReminderCount")
-        }
-        if UserDefaults.standard.object(forKey: "donationDismissedPermanently") != nil {
-            donationDismissedPermanently = UserDefaults.standard.bool(forKey: "donationDismissedPermanently")
-        }
-        if let savedNextDate = UserDefaults.standard.object(forKey: "nextDonationReminderDate") as? Date {
-            nextDonationReminderDate = savedNextDate
         }
 
         // Validate providers: fall back to macOS if selected provider requires API key but it's not available
@@ -2398,10 +2375,6 @@ final class AppState {
             : selectedAudioInputSourceType
         UserDefaults.standard.set(sourceTypeToSave.rawValue, forKey: "selectedAudioInputSourceType")
 
-        // VAD auto-stop settings
-        UserDefaults.standard.set(vadMinimumRecordingTime, forKey: "vadMinimumRecordingTime")
-        UserDefaults.standard.set(vadSilenceDuration, forKey: "vadSilenceDuration")
-
         // STT panel behavior
         UserDefaults.standard.set(closePanelAfterPaste, forKey: "closePanelAfterPaste")
 
@@ -2426,6 +2399,7 @@ final class AppState {
         UserDefaults.standard.set(subtitleUseCustomPosition, forKey: "subtitleUseCustomPosition")
         UserDefaults.standard.set(subtitleCustomX, forKey: "subtitleCustomX")
         UserDefaults.standard.set(subtitleCustomY, forKey: "subtitleCustomY")
+        UserDefaults.standard.set(subtitleCustomKeepsLowerEdge, forKey: "subtitleCustomKeepsLowerEdge")
 
         // Subtitle translation settings
         UserDefaults.standard.set(subtitleTranslationEnabled, forKey: "subtitleTranslationEnabled")
@@ -2439,62 +2413,6 @@ final class AppState {
         // Note: selectedAudioAppBundleID is not saved - it's session-only
     }
 
-    // MARK: - Donation Reminder
-
-    /// Check if the donation reminder should be shown
-    func shouldShowDonationReminder() -> Bool {
-        // Already dismissed permanently
-        guard !donationDismissedPermanently else { return false }
-
-        guard let firstLaunch = firstLaunchDate else { return false }
-
-        let now = Date()
-
-        if let nextDate = nextDonationReminderDate {
-            // Subsequent reminders: after nextDonationReminderDate
-            return now >= nextDate
-        } else {
-            // First reminder: 30 days after first launch
-            let daysSinceFirstLaunch = Calendar.current.dateComponents([.day], from: firstLaunch, to: now).day ?? 0
-            return daysSinceFirstLaunch >= 30
-        }
-    }
-
-    /// Show the donation reminder dialog
-    func showDonationReminder() {
-        let alert = NSAlert()
-        alert.messageText = NSLocalizedString("Thank you for using SpeechDock", comment: "Donation reminder title")
-        alert.informativeText = NSLocalizedString("This app is free and open source. Development and maintenance costs (Apple Developer Program, etc.) are covered by the developer. If SpeechDock has been helpful to you, please consider supporting its continued development.", comment: "Donation reminder message")
-        alert.alertStyle = .informational
-        alert.icon = NSApp.applicationIconImage
-
-        // Buttons are added in order: first = rightmost (default)
-        alert.addButton(withTitle: NSLocalizedString("Support", comment: "Donation reminder button"))
-        alert.addButton(withTitle: NSLocalizedString("Already Supported", comment: "Donation reminder button"))
-        alert.addButton(withTitle: NSLocalizedString("Later", comment: "Donation reminder button"))
-
-        // Presented as a sheet on the active window.
-
-        WindowPresentation.alert(alert) { [self] response in
-        switch response {
-        case .alertFirstButtonReturn:
-            // Support → Open GitHub Sponsors
-            if let url = URL(string: "https://github.com/sponsors/yohasebe") {
-                NSWorkspace.shared.open(url)
-            }
-            donationDismissedPermanently = true
-        case .alertSecondButtonReturn:
-            // Already Supported → Never show again
-            donationDismissedPermanently = true
-        case .alertThirdButtonReturn:
-            // Later → Show again in 30 days
-            donationReminderCount += 1
-            nextDonationReminderDate = Calendar.current.date(byAdding: .day, value: 30, to: Date())
-        default:
-            break
-        }
-        }
-    }
 }
 
 // MARK: - HotKeyServiceDelegate
@@ -2654,10 +2572,11 @@ extension AppState: RealtimeSTTDelegate {
         isRecording = false
         stopDurationTimer()
 
-        // Preserve accumulated text if any — save to history and keep in panel
+        // Preserve accumulated text if any — what this recording heard goes to the history, and the panel keeps its text
         let text = currentTranscription.trimmingCharacters(in: .whitespacesAndNewlines)
+        let heard = currentSessionTranscription.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !heard.isEmpty { saveToHistory(heard) }
         if !text.isEmpty {
-            saveToHistory(text)
             // Keep text visible in panel via .result state instead of .error
             transcriptionState = .result(text)
         } else {
@@ -2679,14 +2598,11 @@ extension AppState: RealtimeSTTDelegate {
         }
 
         // Hide subtitle overlay and restore panel (deferred to avoid blocking)
-        let shouldRestorePanel = subtitleHidePanelWhenActive && showFloatingWindow
         Task { @MainActor in
             SubtitleOverlayManager.shared.hide()
-            if shouldRestorePanel {
-                // Small delay to let UI settle before bringing panel back
-                try? await Task.sleep(nanoseconds: 50_000_000)  // 50ms
-                floatingWindowManager.bringToFront()
-            }
+            // Small delay to let UI settle before bringing panel back
+            try? await Task.sleep(nanoseconds: 50_000_000)  // 50ms
+            restorePanelHiddenForSubtitles()
         }
     }
 
@@ -2703,10 +2619,6 @@ extension AppState: RealtimeSTTDelegate {
 // MARK: - TTSDelegate
 
 extension AppState: TTSDelegate {
-    func tts(_ service: TTSService, willSpeakRange range: NSRange, of text: String) {
-        guard ttsService === service else { return }
-        // Word highlighting removed - streaming mode doesn't provide timing info
-    }
 
     func ttsDidStartSpeaking(_ service: TTSService) {
         guard ttsService === service else { return }

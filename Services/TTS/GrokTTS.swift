@@ -33,8 +33,6 @@ final class GrokTTS: NSObject, TTSService {
 
     var audioFileExtension: String { "mp3" }
 
-    var supportsSpeedControl: Bool { false }
-
     private static let ttsRestEndpoint = "https://api.x.ai/v1/tts"
 
     private let apiKeyManager = APIKeyManager.shared
@@ -49,10 +47,6 @@ final class GrokTTS: NSObject, TTSService {
         playbackController.onPlaybackStarted = { [weak self] in
             guard let self = self else { return }
             self.delegate?.ttsDidStartSpeaking(self)
-        }
-        playbackController.onWordHighlight = { [weak self] range, text in
-            guard let self = self else { return }
-            self.delegate?.tts(self, willSpeakRange: range, of: text)
         }
         playbackController.onFinishSpeaking = { [weak self] success in
             guard let self = self else { return }
@@ -121,7 +115,6 @@ final class GrokTTS: NSObject, TTSService {
 
             lastAudioData = data
 
-            playbackController.prepareText(text)
             playbackController.setPlaybackRate(Float(selectedSpeed))
             try playbackController.playAudio(data: data, fileExtension: "mp3")
         } catch {
@@ -198,8 +191,4 @@ final class GrokTTS: NSObject, TTSService {
         ]
     }
 
-    func speedRange() -> ClosedRange<Double> {
-        // Speed control not supported by the API
-        1.0...1.0
-    }
 }
