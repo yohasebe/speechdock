@@ -658,8 +658,9 @@ final class AppState {
             guard let self = self else { return }
             // Show recognized text in TTS panel without auto-speaking
             // OCR results often need correction, so we always wait for user action
-            // A transcription started meanwhile goes on; the text is shown when the speech panel opens next
-            guard !self.isTranscriptionBusy else { return self.keptSpeechTexts.keep(text, isDraft: false) }
+            // A transcription started meanwhile goes on, and a text being translated or saved stays;
+            // the text read is shown when the speech panel opens next
+            guard !self.isTranscriptionBusy, self.canSpeakPanelText else { return self.keptSpeechTexts.keep(text, isDraft: false) }
             self.showTTSPanelWithText(text)
         }
 
@@ -1491,9 +1492,10 @@ final class AppState {
         speak(ttsText)
     }
 
-    /// The panel's text is spoken or saved only while it is not about to change:
-    /// not during a translation, and speech does not start beside a file being prepared.
-    var canSpeakPanelText: Bool { !translationState.isTranslating && !isSavingAudio }
+    /// The speech panel's text is spoken or saved only while it is not about to change:
+    /// not while it is translated, and speech does not start beside a file being prepared.
+    /// A translation in the transcription panel ends when speech takes over.
+    var canSpeakPanelText: Bool { !(showTTSWindow && translationState.isTranslating) && !isSavingAudio }
 
     /// Speaks a text without changing the one in the speech panel.
     func speak(_ text: String) {

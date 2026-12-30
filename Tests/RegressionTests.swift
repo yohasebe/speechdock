@@ -372,6 +372,7 @@ final class RegressionTests: XCTestCase {
         var made = 0
         app.ttsServiceFactory = { _ in made += 1; return DelayedTTS() }
         app.ttsText = "hello world"
+        app.showTTSWindow = true
         app.translationState = .translating
         app.speakCurrentText()
         app.synthesizeAndSaveTTSAudio("hello world")
@@ -401,7 +402,17 @@ final class RegressionTests: XCTestCase {
         app.ttsState = .idle
         app.translateText("hello world", to: .japanese)
         XCTAssertFalse(app.translationState.isTranslating)
+        // Text read from the screen meanwhile waits as well
+        app.ocrCoordinator.onTextRecognized?("from the screen")
+        XCTAssertEqual(app.ttsText, "hello world")
         app.isSavingAudio = false
+
+        // A translation in the transcription panel does not hold speech back
+        app.showTTSWindow = false
+        app.translationState = .translating
+        XCTAssertTrue(app.canSpeakPanelText)
+        XCTAssertTrue(AppCommand.speech(app).isEnabled)
+        app.translationState = .idle
     }
 
     @MainActor

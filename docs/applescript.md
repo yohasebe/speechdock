@@ -445,7 +445,7 @@ All errors include a human-readable message explaining the issue and how to fix 
 | 1021 | Audio file not found |
 | 1022 | Unsupported audio format |
 | 1023 | File too large for provider |
-| 1024 | A recording or transcription is already running |
+| 1024 | A recording or transcription is already running, or the text to resume is being translated or saved |
 | 1025 | Transcription failed |
 | 1026 | Not currently recording (cannot stop) |
 
