@@ -85,6 +85,13 @@ class FocusableTextView: NSTextView {
         breakUndoCoalescing()
     }
 
+    /// The text selected here, or nil when nothing is selected or another window is the one in use.
+    func selectionInUse(mainWindow: NSWindow? = NSApp.mainWindow) -> String? {
+        guard let window, window === mainWindow else { return nil }
+        let text = (string as NSString).substring(with: selectedRange())
+        return text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : text
+    }
+
     /// Replaces everything as one edit, so Undo brings the previous text back.
     func replaceAllText(with text: String) {
         isEditable = true

@@ -10,12 +10,16 @@ protocol APIKeyStore {
 
 extension KeychainService: APIKeyStore {}
 
-/// Bumped when 1Password reference results change, so views that check key
-/// availability are drawn again.
+/// Bumped when a key is saved or removed, or a 1Password reference has been read,
+/// so views that check key availability are drawn again.
 @MainActor @Observable
 final class APIKeyChangeSignal {
     static let shared = APIKeyChangeSignal()
     var revision = 0
+
+    nonisolated static func send() {
+        Task { @MainActor in shared.revision += 1 }
+    }
 }
 
 /// Whether a provider's key can be used.
@@ -61,9 +65,7 @@ final class APIKeyManager {
         self.keychain = keychain
         self.environment = environment
         self.testModeNoAPIKeys = testModeNoAPIKeys
-        self.referenceResolver = referenceResolver ?? SecretReferenceResolver(onChange: {
-            Task { @MainActor in APIKeyChangeSignal.shared.revision += 1 }
-        })
+        self.referenceResolver = referenceResolver ?? SecretReferenceResolver(onChange: { APIKeyChangeSignal.send() })
     }
 
     // MARK: - Lookup
@@ -120,8 +122,13 @@ final class APIKeyManager {
     }
 
     func keyStatus(for name: String) -> APIKeyStatus {
+        keyStatus(of: keyOrigin(for: name))
+    }
+
+    /// The status of a key already looked up.
+    func keyStatus(of origin: KeyOrigin?) -> APIKeyStatus {
         trackChanges()
-        guard let origin = keyOrigin(for: name) else { return .notSet }
+        guard let origin else { return .notSet }
         guard origin.isReference else { return .ready }
         switch referenceResolver.state(for: origin.storedValue) {
         case .resolved?: return .ready
@@ -211,7 +218,12 @@ final class APIKeyManager {
 
     /// Reads one reference with `op read`, for checking it before it is saved.
     func readReference(_ reference: String) async -> Result<String, SecretReferenceFailure> {
-        await referenceResolver.readSingle(reference)
+        await referenceResolver.readSingle(reference, sharing: false)
+    }
+
+    /// Keeps the value read for a reference that was just saved.
+    func adoptReference(_ reference: String, value: String) {
+        referenceResolver.adopt(reference, value: value)
     }
 
     /// The provider rejected the key (HTTP 401/403). A key read from a
@@ -287,6 +299,7 @@ final class APIKeyManager {
     /// Nothing is moved on its own: this runs only when the user saves.
     func setAPIKey(_ key: String, for provider: STTProvider) throws {
         let canonical = Self.canonicalName(provider.envKeyName)
+        defer { APIKeyChangeSignal.send() }
         try keychain.save(key: canonical, value: key)
         for legacy in Self.candidateNames(canonical) where legacy != canonical {
             try? keychain.delete(key: legacy)
@@ -296,6 +309,7 @@ final class APIKeyManager {
     /// Removes the key under every accepted name; a save still being checked is dropped.
     func deleteAPIKey(for provider: STTProvider) throws {
         _ = beginKeyChange(for: provider)
+        defer { APIKeyChangeSignal.send() }
         for candidate in Self.candidateNames(provider.envKeyName) {
             try keychain.delete(key: candidate)
         }

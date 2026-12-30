@@ -151,7 +151,6 @@
 /* ===== Settings - API Keys ===== */
 "API Key" = "APIキー";
 "Not Set" = "未設定";
-"Could not verify (saved anyway)" = "検証できませんでした（保存済み）";
 
 /* ===== About View ===== */
 "Documentation" = "ドキュメント";
@@ -513,3 +512,24 @@
 /* ===== Recording status ===== */
 "Speak now" = "話してください";
 "Preparing the microphone..." = "マイクを準備中...";
+
+/* ===== API keys: waiting for 1Password ===== */
+"Waiting for 1Password..." = "1Passwordを待っています...";
+"Approve the request if 1Password asks. The first read can take a while." = "1Passwordの確認が出たら承認してください。初回は時間がかかることがあります。";
+
+/* ===== API key check ===== */
+"The key works." = "このキーは使えます。";
+"The key could not be checked. You can still save it." = "キーを確認できませんでした。このまま保存できます。";
+
+/* ===== API key check ===== */
+"Check" = "確認";
+"Check Again" = "もう一度確認";
+
+/* ===== API keys and failures ===== */
+"Read from 1Password. The key has not been checked yet." = "1Passwordから読めました。キーが使えるかは、まだ確認していません。";
+"Check and Save send the key to %@ to verify it." = "「確認」と「保存」は、キーを%@に送って確かめます。";
+"The environment variable %@ is set and is used instead of a key saved here." = "環境変数 %@ が設定されているため、ここに保存したキーではなく、そちらが使われます。";
+"Could Not Read the Screen" = "画面の文字を読めませんでした";
+"No text was found in the selected area." = "選択した範囲に文字が見つかりませんでした。";
+"The text in the selected area could not be read." = "選択した範囲の文字を読み取れませんでした。";
+"The voices could not be fetched. Click to try again." = "声の一覧を取得できませんでした。クリックするともう一度試します。";

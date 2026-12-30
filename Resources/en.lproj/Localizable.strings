@@ -151,7 +151,6 @@
 /* ===== Settings - API Keys ===== */
 "API Key" = "API Key";
 "Not Set" = "Not Set";
-"Could not verify (saved anyway)" = "Could not verify (saved anyway)";
 
 /* ===== About View ===== */
 "Documentation" = "Documentation";
@@ -513,3 +512,24 @@
 /* ===== Recording status ===== */
 "Speak now" = "Speak now";
 "Preparing the microphone..." = "Preparing the microphone...";
+
+/* ===== API keys: waiting for 1Password ===== */
+"Waiting for 1Password..." = "Waiting for 1Password...";
+"Approve the request if 1Password asks. The first read can take a while." = "Approve the request if 1Password asks. The first read can take a while.";
+
+/* ===== API key check ===== */
+"The key works." = "The key works.";
+"The key could not be checked. You can still save it." = "The key could not be checked. You can still save it.";
+
+/* ===== API key check ===== */
+"Check" = "Check";
+"Check Again" = "Check Again";
+
+/* ===== API keys and failures ===== */
+"Read from 1Password. The key has not been checked yet." = "Read from 1Password. The key has not been checked yet.";
+"Check and Save send the key to %@ to verify it." = "Check and Save send the key to %@ to verify it.";
+"The environment variable %@ is set and is used instead of a key saved here." = "The environment variable %@ is set and is used instead of a key saved here.";
+"Could Not Read the Screen" = "Could Not Read the Screen";
+"No text was found in the selected area." = "No text was found in the selected area.";
+"The text in the selected area could not be read." = "The text in the selected area could not be read.";
+"The voices could not be fetched. Click to try again." = "The voices could not be fetched. Click to try again.";

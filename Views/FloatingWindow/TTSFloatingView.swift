@@ -69,6 +69,7 @@ struct TTSFloatingView: View {
             editableText = appState.ttsText
             loadOutputDevices()
         }
+        .onReceive(NotificationCenter.default.publisher(for: AudioOutputManager.devicesDidChangeNotification)) { _ in loadOutputDevices() }
         .onChange(of: appState.ttsText) { _, newValue in showText(newValue) }
         .onChange(of: appState.speechTextRevision) { _, _ in showText(appState.ttsText) }
         .onChange(of: textToTranslate, initial: true) { _, newValue in appState.speechPanelText = newValue }

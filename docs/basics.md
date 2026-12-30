@@ -106,7 +106,7 @@ Open the speech panel with the global hotkey (default: `Ctrl + Option + T`), or 
 
 **Input methods**:
 - Type text directly in the panel
-- Select text in another app, then press the TTS hotkey (auto-captures selected text)
+- Select text in another app or in the transcription panel, then press the TTS hotkey (auto-captures selected text)
 - Use OCR to capture text from the screen
 
 **Text files**: Drop a `.txt`, `.md`, `.text`, or `.rtf` file (up to 1 MB) onto the editor or panel margin. Its contents are inserted at the drop position, preserving existing text. Press `Cmd + Z` to undo. Plain text must be UTF-8; unreadable or unsupported files show an error and do not insert a path.

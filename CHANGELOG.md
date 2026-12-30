@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.3.0] - 2026-12-29
+## [0.3.0] - 2026-12-30
 
 ### Added
 - A command palette (Control-Option-/) runs the main features from the keyboard with one key each, without leaving the app in use.
@@ -15,9 +15,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The command palette replaces the shortcut list; press ? in the palette to see all shortcuts.
 - Speaking the selection or text on screen cannot be started during a transcription, which it used to end.
 - The transcription panel pastes into the front window of the app you were using unless you choose another.
+- Settings > API Keys reads a pasted 1Password reference right away, says when it is waiting for 1Password, and can be cancelled meanwhile; a key is sent to its provider only when you click Check or Save.
+- Settings > API Keys says when an environment variable is used instead of a saved key, and the saved key can be removed.
+- Removing the key of the service in use switches transcription or speech to macOS.
+- AppleScript's `is recording` is true while a recording is getting ready.
 
 ### Fixed
 - Words spoken right after starting a transcription are no longer lost while speech recognition gets ready or connects.
+- Speak Selected Text also speaks text selected in SpeechDock's own panels.
+- Text read from the screen no longer ends a recording started while it was being read; it appears when the speech panel opens next.
+- Hiding the transcription panel from AppleScript stops a recording that is still getting ready.
+- Saving or removing an API key shows in Settings and in the panels at once.
+- ElevenLabs voices are fetched again after the ElevenLabs key changes, and a failed refresh is marked.
+- Speak Text on Screen says when no text was found.
+- Output devices connected while a speech panel or the speech settings are open appear in the list.
+- Settings > Shortcuts drops the warning about a macOS shortcut once it is turned off in System Settings.
+- Cancelling a 1Password check ends the request to 1Password.
+- Reading a large audio file no longer holds up the window.
 
 ## [0.2.0] - 2026-12-29
 

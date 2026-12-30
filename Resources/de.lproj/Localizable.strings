@@ -151,7 +151,6 @@
 /* ===== Settings - API Keys ===== */
 "API Key" = "API-Schlüssel";
 "Not Set" = "Nicht festgelegt";
-"Could not verify (saved anyway)" = "Konnte nicht verifiziert werden (trotzdem gesichert)";
 
 /* ===== About View ===== */
 "Documentation" = "Dokumentation";
@@ -503,3 +502,24 @@
 /* ===== Recording status ===== */
 "Speak now" = "Jetzt sprechen";
 "Preparing the microphone..." = "Mikrofon wird vorbereitet...";
+
+/* ===== API keys: waiting for 1Password ===== */
+"Waiting for 1Password..." = "Warten auf 1Password ...";
+"Approve the request if 1Password asks. The first read can take a while." = "Bestätige die Anfrage, falls 1Password nachfragt. Das erste Lesen kann etwas dauern.";
+
+/* ===== API key check ===== */
+"The key works." = "Der Schlüssel funktioniert.";
+"The key could not be checked. You can still save it." = "Der Schlüssel konnte nicht geprüft werden. Du kannst ihn trotzdem sichern.";
+
+/* ===== API key check ===== */
+"Check" = "Prüfen";
+"Check Again" = "Erneut prüfen";
+
+/* ===== API keys and failures ===== */
+"Read from 1Password. The key has not been checked yet." = "Aus 1Password gelesen. Der Schlüssel wurde noch nicht geprüft.";
+"Check and Save send the key to %@ to verify it." = "„Prüfen“ und „Sichern“ senden den Schlüssel zur Überprüfung an %@.";
+"The environment variable %@ is set and is used instead of a key saved here." = "Die Umgebungsvariable %@ ist gesetzt und wird anstelle eines hier gesicherten Schlüssels verwendet.";
+"Could Not Read the Screen" = "Bildschirm konnte nicht gelesen werden";
+"No text was found in the selected area." = "Im ausgewählten Bereich wurde kein Text gefunden.";
+"The text in the selected area could not be read." = "Der Text im ausgewählten Bereich konnte nicht gelesen werden.";
+"The voices could not be fetched. Click to try again." = "Die Stimmen konnten nicht geladen werden. Klicke, um es erneut zu versuchen.";

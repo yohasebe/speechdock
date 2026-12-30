@@ -13,6 +13,8 @@ struct AudioOutputDevice: Identifiable, Equatable, Hashable {
 /// Manages audio output device selection
 final class AudioOutputManager {
     static let shared = AudioOutputManager()
+    /// Posted on the main thread after an output device was added or removed.
+    static let devicesDidChangeNotification = Notification.Name("audioOutputDevicesDidChange")
 
     // Cache state protected by `cacheLock` — methods may be called from audio
     // setup threads (TTSAudioPlaybackController / StreamingAudioPlayer) as well
@@ -80,6 +82,7 @@ final class AudioOutputManager {
             // A device was added/removed — invalidate our cache so the next
             // availableOutputDevices() call re-enumerates.
             self?.clearCache()
+            DispatchQueue.main.async { NotificationCenter.default.post(name: AudioOutputManager.devicesDidChangeNotification, object: nil) }
         }
         let status = AudioObjectAddPropertyListenerBlock(
             AudioObjectID(kAudioObjectSystemObject),

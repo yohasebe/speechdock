@@ -108,12 +108,21 @@ protocol OpRunning: Sendable {
 /// terminal. The disclaim call is private API; when it cannot be found, op
 /// is spawned without it and may report not signed in.
 struct ProcessOpRunner: OpRunning {
+    /// How long op gets to end by itself once it is asked to.
+    static let endGrace: TimeInterval = 2
+
+    /// A cancelled task ends op, so that 1Password stops asking.
     func run(executable: URL, arguments: [String], input: Data, timeout: TimeInterval) async -> OpRunResult {
-        await withCheckedContinuation { continuation in
-            DispatchQueue.global(qos: .userInitiated).async {
-                continuation.resume(returning: Self.runBlocking(executable: executable, arguments: arguments,
-                                                                input: input, timeout: timeout))
+        let box = Box()
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                DispatchQueue.global(qos: .userInitiated).async {
+                    continuation.resume(returning: Self.runBlocking(executable: executable, arguments: arguments,
+                                                                    input: input, timeout: timeout, box: box))
+                }
             }
+        } onCancel: {
+            box.end()
         }
     }
 
@@ -132,13 +141,28 @@ struct ProcessOpRunner: OpRunning {
         var stdout = Data()
         var stderr = Data()
         var timedOut = false
+        /// The running op, or 0 before it starts and after it has been waited for.
+        var pid: pid_t = 0
+        var isEnded = false
+
+        /// Asks op to end, and ends it if it has not a moment later.
+        func end() {
+            lock.lock(); defer { lock.unlock() }
+            isEnded = true
+            guard pid > 0 else { return }
+            kill(pid, SIGTERM)
+            DispatchQueue.global().asyncAfter(deadline: .now() + ProcessOpRunner.endGrace) { [self] in
+                lock.lock(); defer { lock.unlock() }
+                if pid > 0 { kill(pid, SIGKILL) }
+            }
+        }
     }
 
     private static func failure() -> OpRunResult {
         OpRunResult(status: -1, stdout: Data(), stderr: Data(), timedOut: false)
     }
 
-    private static func runBlocking(executable: URL, arguments: [String], input: Data, timeout: TimeInterval) -> OpRunResult {
+    private static func runBlocking(executable: URL, arguments: [String], input: Data, timeout: TimeInterval, box: Box) -> OpRunResult {
         var stdinPipe: [Int32] = [-1, -1], stdoutPipe: [Int32] = [-1, -1], stderrPipe: [Int32] = [-1, -1]
         guard pipe(&stdinPipe) == 0 else { return failure() }
         guard pipe(&stdoutPipe) == 0 else {
@@ -169,7 +193,13 @@ struct ProcessOpRunner: OpRunning {
         posix_spawnattr_init(&attributes)
         defer { posix_spawnattr_destroy(&attributes) }
         // Only the three descriptors above reach op.
-        posix_spawnattr_setflags(&attributes, Int16(POSIX_SPAWN_CLOEXEC_DEFAULT))
+        // The thread that spawns blocks signals, and op would inherit that: it could not be ended.
+        var noSignals = sigset_t(), allSignals = sigset_t()
+        sigemptyset(&noSignals)
+        sigfillset(&allSignals)
+        posix_spawnattr_setsigmask(&attributes, &noSignals)
+        posix_spawnattr_setsigdefault(&attributes, &allSignals)
+        posix_spawnattr_setflags(&attributes, Int16(POSIX_SPAWN_CLOEXEC_DEFAULT | POSIX_SPAWN_SETSIGMASK | POSIX_SPAWN_SETSIGDEF))
         if let disclaim {
             _ = disclaim(&attributes, 1)
         }
@@ -186,16 +216,28 @@ struct ProcessOpRunner: OpRunning {
             return failure()
         }
 
-        let box = Box()
+        box.lock.lock()
+        box.pid = pid
+        let isEnded = box.isEnded
+        box.lock.unlock()
+        if isEnded { box.end() }
+        // The time limit also covers op not taking its input
+        let timer = DispatchWorkItem {
+            box.lock.lock(); box.timedOut = true; box.lock.unlock()
+            box.end()
+        }
+        DispatchQueue.global().asyncAfter(deadline: .now() + timeout, execute: timer)
         let readers = DispatchGroup()
         for (fd, isStdout) in [(stdoutPipe[0], true), (stderrPipe[0], false)] {
             readers.enter()
             DispatchQueue.global(qos: .userInitiated).async {
                 let handle = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
-                let data = handle.readDataToEndOfFile()
-                box.lock.lock()
-                if isStdout { box.stdout = data } else { box.stderr = data }
-                box.lock.unlock()
+                // Kept as it arrives, so it is there even if the pipe never closes
+                while case let data = handle.availableData, !data.isEmpty {
+                    box.lock.lock()
+                    if isStdout { box.stdout.append(data) } else { box.stderr.append(data) }
+                    box.lock.unlock()
+                }
                 readers.leave()
             }
         }
@@ -204,15 +246,12 @@ struct ProcessOpRunner: OpRunning {
         try? writer.write(contentsOf: input)
         try? writer.close()
 
-        let timer = DispatchWorkItem {
-            box.lock.lock(); box.timedOut = true; box.lock.unlock()
-            kill(pid, SIGTERM)
-        }
-        DispatchQueue.global().asyncAfter(deadline: .now() + timeout, execute: timer)
         var status: Int32 = 0
         while waitpid(pid, &status, 0) == -1 && errno == EINTR {}
+        box.lock.lock(); box.pid = 0; let wasEnded = box.isEnded; box.lock.unlock()
         timer.cancel()
-        readers.wait()
+        // Something op started may still hold the pipes; what op wrote is there once it has ended
+        _ = readers.wait(timeout: .now() + (wasEnded ? 1 : 3))
 
         // WIFEXITED / WEXITSTATUS (macros are not available in Swift).
         let exitCode: Int32 = (status & 0x7f) == 0 ? (status >> 8) & 0xff : -1
@@ -294,6 +333,9 @@ final class SecretReferenceResolver: @unchecked Sendable {
     /// References already read again after the provider rejected their value.
     private var rereadAfterRejection: Set<String> = []
     private var inFlight: Task<Void, Never>?
+    /// Counts what was stored, so that a read does not replace what was stored after it began.
+    private var ticks = 0
+    private var storedAt: [String: Int] = [:]
 
     init(runner: OpRunning = ProcessOpRunner(),
          locateOp: @escaping () -> Result<URL, SecretReferenceFailure> = { OpLocator.trustedOp() },
@@ -337,12 +379,14 @@ final class SecretReferenceResolver: @unchecked Sendable {
         await read(Set(references.map(Self.key)), force: force)
     }
 
-    /// Reads one reference on its own with `op read` (saving in Settings).
-    /// The value is cached on success, so using it does not ask again.
-    func readSingle(_ reference: String) async -> Result<String, SecretReferenceFailure> {
+    /// Reads one reference on its own with `op read`.
+    /// - Parameter sharing: whether the result is kept for later uses. A reference that is only
+    ///   being entered is read without, so that nothing else starts using it.
+    func readSingle(_ reference: String, sharing: Bool = true) async -> Result<String, SecretReferenceFailure> {
         let key = Self.key(reference)
+        let started = tick()
         guard SecretReference.isWellFormed(key) else {
-            store([key: .failed(.malformed)])
+            if sharing { store([key: .failed(.malformed)], since: started) }
             return .failure(.malformed)
         }
         let op: URL
@@ -351,8 +395,15 @@ final class SecretReferenceResolver: @unchecked Sendable {
         case .failure(let failure): return .failure(failure)
         }
         let state = await readOne(key, op: op)
-        store([key: state])
+        // What a given-up read returns says nothing about the reference
+        guard !Task.isCancelled else { return .failure(.cancelled) }
+        if sharing { store([key: state], since: started) }
         return Self.result(of: state)
+    }
+
+    /// Keeps a value already read for `reference` (it was just saved), so using it does not ask again.
+    func adopt(_ reference: String, value: String) {
+        store([Self.key(reference): .resolved(value)], since: nil)
     }
 
     /// The provider rejected the value read from `reference` (HTTP 401/403).
@@ -448,8 +499,9 @@ final class SecretReferenceResolver: @unchecked Sendable {
         if missing.isEmpty { return .done }
         // The task clears inFlight itself; it cannot get the lock before
         // this function has stored it.
+        let started = ticks
         let task = Task {
-            await self.readBatch(missing.sorted())
+            await self.readBatch(missing.sorted(), started: started)
             self.clearInFlight()
         }
         inFlight = task
@@ -461,14 +513,14 @@ final class SecretReferenceResolver: @unchecked Sendable {
         inFlight = nil
     }
 
-    private func readBatch(_ candidates: [String]) async {
+    private func readBatch(_ candidates: [String], started: Int) async {
         // Only well-formed references reach op. A newline or braces in a
         // reference from the environment or the keychain would otherwise add
         // lines to the inject template (reading another reference, or
         // shifting the K<n> mapping).
         let malformed = candidates.filter { !SecretReference.isWellFormed($0) }
         if !malformed.isEmpty {
-            store(Dictionary(uniqueKeysWithValues: malformed.map { ($0, State.failed(.malformed)) }))
+            store(Dictionary(uniqueKeysWithValues: malformed.map { ($0, State.failed(.malformed)) }), since: started)
         }
         let keys = candidates.filter { SecretReference.isWellFormed($0) }
         guard !keys.isEmpty else { return }
@@ -476,7 +528,7 @@ final class SecretReferenceResolver: @unchecked Sendable {
         switch locateOp() {
         case .success(let url): op = url
         case .failure(let failure):
-            store(Dictionary(uniqueKeysWithValues: keys.map { ($0, State.failed(failure)) }))
+            store(Dictionary(uniqueKeysWithValues: keys.map { ($0, State.failed(failure)) }), since: started)
             return
         }
 
@@ -495,11 +547,11 @@ final class SecretReferenceResolver: @unchecked Sendable {
                 if !value.isEmpty { found[keys[index]] = .resolved(value) }
             }
             for key in keys where found[key] == nil { found[key] = .failed(.failed) }
-            store(found)
+            store(found, since: started)
             return
         }
         if all.timedOut {
-            store(Dictionary(uniqueKeysWithValues: keys.map { ($0, State.failed(.timeout)) }))
+            store(Dictionary(uniqueKeysWithValues: keys.map { ($0, State.failed(.timeout)) }), since: started)
             return
         }
         // inject fails as a whole when any reference fails; read each on its
@@ -507,14 +559,14 @@ final class SecretReferenceResolver: @unchecked Sendable {
         // rather than asking once per key.
         let batchFailure = SecretReferenceFailure.classify(stderr: all.stderr)
         if batchFailure == .cancelled || batchFailure == .notSignedIn {
-            store(Dictionary(uniqueKeysWithValues: keys.map { ($0, State.failed(batchFailure)) }))
+            store(Dictionary(uniqueKeysWithValues: keys.map { ($0, State.failed(batchFailure)) }), since: started)
             return
         }
         var results: [String: State] = [:]
         for key in keys {
             results[key] = await readOne(key, op: op)
         }
-        store(results)
+        store(results, since: started)
     }
 
     private func readOne(_ key: String, op: URL) async -> State {
@@ -527,10 +579,19 @@ final class SecretReferenceResolver: @unchecked Sendable {
         return .failed(SecretReferenceFailure.classify(stderr: one.stderr))
     }
 
-    private func store(_ results: [String: State]) {
+    private func tick() -> Int {
+        lock.lock(); defer { lock.unlock() }
+        return ticks
+    }
+
+    /// - Parameter since: when the read began; nil for a value that did not come from a read here.
+    private func store(_ results: [String: State], since: Int?) {
         lock.lock()
         let stamp = now()
+        ticks += 1
         for (key, state) in results {
+            if let since, let stored = storedAt[key], stored > since { continue }
+            storedAt[key] = ticks
             states[key] = state
             if case .failed = state { failedAt[key] = stamp } else { failedAt[key] = nil }
         }

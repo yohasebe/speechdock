@@ -380,17 +380,28 @@ final class ElevenLabsTTS: NSObject, TTSService {
     /// - Parameter readingReference: read a 1Password reference if needed.
     ///   False for the background refresh at launch, so starting the app
     ///   never asks for 1Password approval.
-    static func fetchAndCacheVoices(readingReference: Bool = false) async {
+    /// Drops the voices of the key used so far, and those still on their way.
+    static func forgetVoices() {
+        voiceFetches.invalidate()
+        TTSVoiceCache.shared.clearCache(for: .elevenLabs)
+    }
+
+    /// - Returns: whether the voices were fetched.
+    @discardableResult
+    static func fetchAndCacheVoices(readingReference: Bool = false) async -> Bool {
         // Each caller gets the key its own way; requests for the same key are shared.
+        // The key may be changed or removed while 1Password is asked for it
+        let generation = voiceFetches.generation
         let key = readingReference
             ? await APIKeyManager.shared.apiKey(for: .elevenLabs)
             : APIKeyManager.shared.getAPIKey(for: .elevenLabs)
+        guard voiceFetches.generation == generation else { return false }
         guard let apiKey = key else {
             dprint("ElevenLabs: No API key for voice fetching")
 
-            return
+            return false
         }
-        await voiceFetches.fetch(apiKey: apiKey)
+        return await voiceFetches.fetch(apiKey: apiKey)
     }
 
     /// The account's voices, or nil when the request fails.
@@ -487,25 +498,36 @@ final class ElevenLabsTTS: NSObject, TTSService {
 final class VoiceFetchCoordinator {
     private let request: (String) async -> [TTSVoice]?
     private let store: ([TTSVoice]) -> Void
-    private var inFlight: [String: Task<Void, Never>] = [:]
+    private var inFlight: [String: Task<Bool, Never>] = [:]
     private var latestKey: String?
+    /// Counts the times the key was changed or removed.
+    private(set) var generation = 0
 
     init(request: @escaping (String) async -> [TTSVoice]?, store: @escaping ([TTSVoice]) -> Void) {
         self.request = request
         self.store = store
     }
 
-    func fetch(apiKey: String) async {
+    /// Results still on their way are not stored.
+    func invalidate() {
+        latestKey = nil
+        generation += 1
+    }
+
+    /// - Returns: whether the request succeeded.
+    @discardableResult
+    func fetch(apiKey: String) async -> Bool {
         latestKey = apiKey
-        if let current = inFlight[apiKey] {
-            await current.value
-            return
-        }
-        let task = Task {
-            if let voices = await request(apiKey), latestKey == apiKey { store(voices) }
+        if let current = inFlight[apiKey] { return await current.value }
+        let generation = generation
+        let task = Task { () -> Bool in
+            guard let voices = await request(apiKey) else { return false }
+            if latestKey == apiKey, self.generation == generation { store(voices) }
+            return true
         }
         inFlight[apiKey] = task
-        await task.value
+        let isFetched = await task.value
         if inFlight[apiKey] == task { inFlight[apiKey] = nil }
+        return isFetched
     }
 }

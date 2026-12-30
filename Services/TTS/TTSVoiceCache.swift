@@ -121,6 +121,7 @@ final class TTSVoiceCache {
         let timestampKey = cacheTimestampPrefix + provider.rawValue
         defaults.removeObject(forKey: key)
         defaults.removeObject(forKey: timestampKey)
+        NotificationCenter.default.post(name: Self.didUpdateNotification, object: provider)
     }
 }
 

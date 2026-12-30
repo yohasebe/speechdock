@@ -44,6 +44,129 @@ final class RegressionTests: XCTestCase {
     }
 
     @MainActor
+    func testTheSelectionInAPanelIsSpoken() async throws {
+        let state = AppState(startServices: false)
+        let service = DelayedTTS()
+        state.ttsServiceFactory = { _ in service }
+        state.ttsAutoSpeak = false
+        defer { state.leavePanels() }
+        state.showSTTPanel(allowAutoStart: false)
+        try await Task.sleep(for: .milliseconds(300))
+        try XCTUnwrap(PanelTextViewHolder.shared.textView).replaceAllText(with: "First sentence. Second sentence.")
+        func select(_ part: String) async throws {
+            try await Task.sleep(for: .milliseconds(300))
+            let editor = try XCTUnwrap(PanelTextViewHolder.shared.textView)
+            let range = (editor.string as NSString).range(of: part)
+            XCTAssertNotEqual(range.location, NSNotFound)
+            editor.setSelectedRange(range)
+            state.panelSelection = { editor.selectionInUse(mainWindow: editor.window) }
+        }
+        try await select("Second sentence.")
+        state.speakSelection(from: .current)
+        XCTAssertFalse(state.showFloatingWindow)
+        XCTAssertTrue(state.showTTSWindow)
+        XCTAssertEqual(state.ttsText, "Second sentence.")
+
+        // In the speech panel only the selected part is spoken, and the text stays
+        let started = expectation(description: "speech started")
+        service.started = { started.fulfill() }
+        try await select("Second")
+        state.speakSelection(from: .current)
+        await fulfillment(of: [started], timeout: 1)
+        XCTAssertEqual(state.ttsText, "Second sentence.")
+        state.stopTTS()
+        service.complete()
+    }
+
+    @MainActor
+    func testASelectionBehindAnotherWindowIsNotSpoken() async throws {
+        let state = AppState(startServices: false)
+        defer { state.leavePanels() }
+        state.showSTTPanel(allowAutoStart: false)
+        try await Task.sleep(for: .milliseconds(300))
+        let editor = try XCTUnwrap(PanelTextViewHolder.shared.textView)
+        editor.replaceAllText(with: "Text in the panel")
+        editor.selectAll(nil)
+        XCTAssertEqual(editor.selectionInUse(mainWindow: editor.window), "Text in the panel")
+        let settings = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 200, height: 100), styleMask: .titled, backing: .buffered, defer: false)
+        settings.isReleasedWhenClosed = false
+        XCTAssertNil(editor.selectionInUse(mainWindow: settings))
+        XCTAssertNil(editor.selectionInUse(mainWindow: nil))
+    }
+
+    @MainActor
+    func testScreenTextArrivingDuringARecordingWaits() {
+        let state = AppState(startServices: false)
+        defer { state.leavePanels() }
+        state.isRecording = true
+        state.ocrCoordinator.onTextRecognized?("Read from the screen")
+        XCTAssertTrue(state.isRecording)
+        XCTAssertFalse(state.showTTSWindow)
+        state.isRecording = false
+        state.showTTSPanel()
+        XCTAssertEqual(state.ttsText, "Read from the screen")
+    }
+
+    @MainActor
+    func testHidingThePanelStopsARecordingThatIsGettingReady() {
+        let state = AppState(startServices: false)
+        let service = FinishingSTT()
+        service.isListening = true
+        state.showSTTPanel(allowAutoStart: false)
+        state.realtimeSTTService = service
+        state.transcriptionState = .preparing
+        state.hideSTTPanel()
+        XCTAssertFalse(service.isListening)
+        XCTAssertNil(state.realtimeSTTService)
+        XCTAssertFalse(state.showFloatingWindow)
+    }
+
+    @MainActor
+    func testAServiceWhoseKeyWasRemovedGivesWayToMacOS() {
+        let state = AppState(startServices: false)
+        state.selectedRealtimeProvider = .openAI
+        state.selectedTTSProvider = .openAI
+        state.isRecording = true
+        state.ttsState = .speaking
+        state.leaveServicesWithoutKey()
+        XCTAssertEqual(state.selectedRealtimeProvider, .openAI, "not while it records")
+        XCTAssertEqual(state.selectedTTSProvider, .openAI, "not while it speaks")
+        state.isRecording = false
+        state.transcriptionState = .idle
+        state.ttsState = .idle
+        XCTAssertEqual(state.selectedRealtimeProvider, .macOS)
+        XCTAssertEqual(state.selectedTTSProvider, .macOS)
+    }
+
+    @MainActor
+    func testFetchingVoicesTellsWhetherItWorked() async {
+        var stored: [[TTSVoice]] = []
+        var answer: [TTSVoice]? = nil
+        let fetches = VoiceFetchCoordinator(request: { _ in answer }, store: { stored.append($0) })
+        let failed = await fetches.fetch(apiKey: "synthetic")
+        XCTAssertFalse(failed)
+        answer = []
+        let fetched = await fetches.fetch(apiKey: "synthetic")
+        XCTAssertTrue(fetched)
+        XCTAssertEqual(stored.count, 1)
+    }
+
+    @MainActor
+    func testVoicesOnTheirWayAreDroppedWhenTheKeyChanges() async {
+        var stored = 0
+        var answer: CheckedContinuation<[TTSVoice]?, Never>?
+        let asked = expectation(description: "voices requested")
+        let fetches = VoiceFetchCoordinator(request: { _ in await withCheckedContinuation { answer = $0; asked.fulfill() } },
+                                            store: { _ in stored += 1 })
+        let fetch = Task { await fetches.fetch(apiKey: "synthetic") }
+        await fulfillment(of: [asked], timeout: 1)
+        fetches.invalidate()
+        answer?.resume(returning: [])
+        _ = await fetch.value
+        XCTAssertEqual(stored, 0)
+    }
+
+    @MainActor
     func testSpeakingAnotherTextLeavesThePanel() async {
         let state = AppState(startServices: false)
         let service = DelayedTTS()

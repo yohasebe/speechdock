@@ -86,6 +86,7 @@ struct TTSVoicePicker: View {
     @Bindable var appState: AppState
     @State private var availableVoices: [TTSVoice] = []
     @State private var isRefreshing = false
+    @State private var refreshFailed = false
 
     var body: some View {
         HStack {
@@ -116,18 +117,23 @@ struct TTSVoicePicker: View {
                         ProgressView()
                             .scaleEffect(0.6)
                             .frame(width: 16, height: 16)
+                    } else if refreshFailed {
+                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Palette.recording)
                     } else {
                         Image(systemName: "arrow.clockwise")
                     }
                 }
                 .buttonStyle(.borderless)
                 .disabled(isRefreshing)
-                .help("Refresh voice list from API")
+                .help(refreshFailed ? "The voices could not be fetched. Click to try again." : "Refresh voice list from API")
             }
         }
         .onAppear {
             loadVoices()
             refreshVoicesInBackgroundIfNeeded()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: TTSVoiceCache.didUpdateNotification)) { notification in
+            if notification.object as? TTSProvider == appState.selectedTTSProvider { loadVoices() }
         }
         .onChange(of: appState.selectedTTSProvider) { _, _ in
             loadVoices()
@@ -210,7 +216,7 @@ struct TTSVoicePicker: View {
 
         isRefreshing = true
         Task {
-            await ElevenLabsTTS.fetchAndCacheVoices(readingReference: true)
+            refreshFailed = !(await ElevenLabsTTS.fetchAndCacheVoices(readingReference: true))
             loadVoices()
             isRefreshing = false
         }
@@ -241,6 +247,7 @@ struct AudioOutputDevicePicker: View {
         .onAppear {
             loadDevices()
         }
+        .onReceive(NotificationCenter.default.publisher(for: AudioOutputManager.devicesDidChangeNotification)) { _ in loadDevices() }
     }
 
     private func loadDevices() {

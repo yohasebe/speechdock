@@ -44,8 +44,8 @@ struct PasteVerification {
 }
 
 @MainActor
-final class ClipboardNotice {
-    static let shared = ClipboardNotice()
+final class BriefNotice {
+    static let shared = BriefNotice()
     private var panel: NSPanel?
     private var dismissTask: Task<Void, Never>?
 
@@ -70,16 +70,21 @@ final class ClipboardNotice {
     }
 
     func show(_ reason: Reason = .unverified) {
+        show(title: reason == .notCopied
+                ? NSLocalizedString("Could Not Copy", comment: "Copy failure status")
+                : NSLocalizedString("Copied to Clipboard", comment: "Unverified paste status"),
+             message: reason.message)
+    }
+
+    func show(title: String, message: String) {
         dismissTask?.cancel()
         panel?.orderOut(nil)
         let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 400, height: 70),
                             styleMask: [.nonactivatingPanel, .titled], backing: .buffered, defer: false)
-        panel.title = reason == .notCopied
-            ? NSLocalizedString("Could Not Copy", comment: "Copy failure status")
-            : NSLocalizedString("Copied to Clipboard", comment: "Unverified paste status")
+        panel.title = title
         panel.level = .floating
         panel.isReleasedWhenClosed = false
-        let label = NSTextField(wrappingLabelWithString: reason.message)
+        let label = NSTextField(wrappingLabelWithString: message)
         label.frame = NSRect(x: 16, y: 12, width: 368, height: 46)
         panel.contentView?.addSubview(label)
         panel.center()

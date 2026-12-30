@@ -151,7 +151,6 @@
 /* ===== Settings - API Keys ===== */
 "API Key" = "API 密钥";
 "Not Set" = "未设置";
-"Could not verify (saved anyway)" = "无法验证（已保存）";
 
 /* ===== About View ===== */
 "Documentation" = "文档";
@@ -503,3 +502,24 @@
 /* ===== Recording status ===== */
 "Speak now" = "请开始讲话";
 "Preparing the microphone..." = "正在准备麦克风...";
+
+/* ===== API keys: waiting for 1Password ===== */
+"Waiting for 1Password..." = "正在等待 1Password...";
+"Approve the request if 1Password asks. The first read can take a while." = "如果 1Password 弹出请求，请批准。首次读取可能需要一些时间。";
+
+/* ===== API key check ===== */
+"The key works." = "该密钥可用。";
+"The key could not be checked. You can still save it." = "无法验证该密钥。仍可保存。";
+
+/* ===== API key check ===== */
+"Check" = "检查";
+"Check Again" = "再次检查";
+
+/* ===== API keys and failures ===== */
+"Read from 1Password. The key has not been checked yet." = "已从 1Password 读取。尚未检查该密钥。";
+"Check and Save send the key to %@ to verify it." = "“检查”和“保存”会将密钥发送给 %@ 进行验证。";
+"The environment variable %@ is set and is used instead of a key saved here." = "已设置环境变量 %@，将使用它而不是此处保存的密钥。";
+"Could Not Read the Screen" = "无法读取屏幕";
+"No text was found in the selected area." = "所选区域中未找到文字。";
+"The text in the selected area could not be read." = "无法读取所选区域中的文字。";
+"The voices could not be fetched. Click to try again." = "无法获取语音列表。点击重试。";

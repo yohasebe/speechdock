@@ -127,7 +127,7 @@ extension NSApplication {
 
     @objc var scriptIsRecording: Bool {
         onMainSync {
-            AppState.shared.isRecording
+            AppState.shared.isRecordingActive
         }
     }
 

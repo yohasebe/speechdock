@@ -73,7 +73,11 @@ final class AppState {
     // MARK: - STT State
     var isRecording = false
     var currentTranscription = ""
-    var transcriptionState: TranscriptionState = .idle
+    var transcriptionState: TranscriptionState = .idle {
+        didSet { if hasServiceToLeave { leaveServicesWithoutKey() } }
+    }
+    /// A key was removed while its service was in use.
+    @ObservationIgnored private var hasServiceToLeave = false
     /// Current session's transcription text (from STT service, for subtitle display only)
     private var currentSessionTranscription: String = ""
     /// Text to display in subtitle (only text from current recording session)
@@ -112,7 +116,9 @@ final class AppState {
     }
 
     // MARK: - TTS State
-    var ttsState: TTSState = .idle
+    var ttsState: TTSState = .idle {
+        didSet { if hasServiceToLeave { leaveServicesWithoutKey() } }
+    }
     var ttsText = ""
     /// The text in the speech panel as the user sees it, before any translation.
     @ObservationIgnored var speechPanelText = ""
@@ -601,10 +607,13 @@ final class AppState {
     private let persistsPreferences: Bool
     var sttServiceFactory: (RealtimeSTTProvider) -> RealtimeSTTService = { RealtimeSTTFactory.makeService(for: $0) }
     var ttsServiceFactory: (TTSProvider) -> TTSService = { TTSFactory.makeService(for: $0) }
+    /// The text selected in the panel in use; replaced in tests.
+    var panelSelection: () -> String? = { PanelTextViewHolder.shared.textView?.selectionInUse() }
 
     init(startServices: Bool = true) {
         persistsPreferences = startServices
         audioInputObserver = AudioLevelMonitor.shared.$hasInput.removeDuplicates().sink { [weak self] in self?.hasAudioInput = $0 }
+        setupOCRCallbacks()
         guard startServices else { return }
         loadPreferences()
         // Record first launch date if not already set
@@ -614,7 +623,6 @@ final class AppState {
         refreshVoiceCachesInBackground()
         prefetchAvailableAppsInBackground()
         updatePermissionStatus()
-        setupOCRCallbacks()
         // Pre-cache macOS Translation language availability
         checkMacOSTranslationLanguageAvailability()
 
@@ -636,6 +644,8 @@ final class AppState {
             guard let self = self else { return }
             // Show recognized text in TTS panel without auto-speaking
             // OCR results often need correction, so we always wait for user action
+            // A transcription started meanwhile goes on; the text is shown when the speech panel opens next
+            guard !self.isTranscriptionBusy else { return self.keptSpeechTexts.keep(text, isDraft: false) }
             self.showTTSPanelWithText(text)
         }
 
@@ -645,6 +655,12 @@ final class AppState {
             }
             if let error = error {
                 dprint("OCR Error: \(error.localizedDescription)")
+                let isEmpty = if case OCRService.OCRError.noTextFound = error { true } else { false }
+                BriefNotice.shared.show(
+                    title: NSLocalizedString("Could Not Read the Screen", comment: "Screen text failure"),
+                    message: isEmpty
+                        ? NSLocalizedString("No text was found in the selected area.", comment: "Screen text failure")
+                        : NSLocalizedString("The text in the selected area could not be read.", comment: "Screen text failure"))
             }
         }
     }
@@ -797,7 +813,6 @@ final class AppState {
 
     func hideSTTPanel() {
         guard showFloatingWindow else { return }
-        cancelFileTranscription()
         cancelRecording()
     }
 
@@ -1216,10 +1231,11 @@ final class AppState {
 
         // If we have transcription, show result state and save to history
         if !currentTranscription.isEmpty {
-            transcriptionState = .result(currentTranscription)
+            // Saved first: the state change may leave a service whose key was removed
             if wasRecording {
                 saveToHistory(currentTranscription)
             }
+            transcriptionState = .result(currentTranscription)
         } else {
             transcriptionState = .idle
         }
@@ -2265,6 +2281,16 @@ final class AppState {
         }
     }
 
+    /// After a key was removed: a service left without one gives way to macOS, once it is not in use.
+    func leaveServicesWithoutKey() {
+        func isRemoved(_ name: String?) -> Bool { name.map { apiKeyManager.keyStatus(for: $0) == .notSet } ?? false }
+        let leavesTranscription = isRemoved(selectedRealtimeProvider.envKeyName)
+        let leavesSpeech = isRemoved(selectedTTSProvider.envKeyName)
+        hasServiceToLeave = (leavesTranscription && isTranscriptionBusy) || (leavesSpeech && isSpeechActive)
+        if leavesTranscription, !isTranscriptionBusy { selectedRealtimeProvider = .macOS }
+        if leavesSpeech, !isSpeechActive { selectedTTSProvider = .macOS }
+    }
+
     private func hasAPIKeyForSTT(_ provider: RealtimeSTTProvider) -> Bool {
         switch provider {
         case .openAI:
@@ -2461,10 +2487,13 @@ extension AppState: HotKeyServiceDelegate {
         // Copying now would mix with the clipboard the floating mic pastes from.
         // Starting speech would drop a transcription.
         guard !isFloatingMicBusy, !isTranscriptionBusy else { return NSSound.beep() }
-        // Nothing can be read from SpeechDock itself, or from an app the user has not allowed
-        guard let app, app.processIdentifier != getpid(), AppControlAccess.allows(app) else {
+        if let app, app.processIdentifier == getpid() {
+            return speakPanelSelection(panelSelection())
+        }
+        // Nothing can be read from an app the user has not allowed
+        guard let app, AppControlAccess.allows(app) else {
             startTTS(with: nil)
-            if let app, app.processIdentifier != getpid() { AppControlAccess.request(for: app) }
+            if let app { AppControlAccess.request(for: app) }
             return
         }
 
@@ -2481,6 +2510,11 @@ extension AppState: HotKeyServiceDelegate {
             case .otherAppInFront: NSSound.beep()
             }
         }
+    }
+
+    /// Speaks text selected in one of SpeechDock's own panels. The speech panel keeps its whole text.
+    private func speakPanelSelection(_ text: String?) {
+        if showTTSWindow, let text { speak(text) } else { startTTS(with: text) }
     }
 
     /// Gives up a selection still being copied, for a transcription that starts now.

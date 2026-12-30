@@ -85,6 +85,16 @@ final class HotKeyService {
         loadShortcuts()
     }
 
+    /// Looks again at what stands in each shortcut's way; macOS shortcuts change in System Settings.
+    func refreshProblems() {
+        let hotKeys = ["Transcription": sttHotKey, "Speak Selected Text": ttsHotKey, "Speak Text on Screen": ocrHotKey,
+                       "Subtitles": subtitleHotKey, "Command Palette": commandPaletteHotKey,
+                       "Record with Floating Mic": quickTranscriptionHotKey]
+        for (name, hotKey) in hotKeys where registrationErrors[name] != hotKey?.problem {
+            registrationErrors[name] = hotKey?.problem
+        }
+    }
+
     func registerHotKey() {
         // Remove existing hotkey
         sttHotKey = nil

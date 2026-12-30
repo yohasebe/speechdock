@@ -65,10 +65,11 @@ final class FileTranscriptionService {
         // Read file data
         let audioData: Data
         do {
-            audioData = try Data(contentsOf: fileURL)
+            audioData = try await Task.detached { try Data(contentsOf: fileURL) }.value
         } catch {
             throw FileTranscriptionError.readError(error)
         }
+        try Task.checkCancellation()
 
         // Get the appropriate STT model for the provider
         let model = defaultModel(for: provider)

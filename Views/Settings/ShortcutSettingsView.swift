@@ -98,7 +98,11 @@ struct ShortcutSettingsView: View {
                 }
             }
         }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            appState.hotKeyService?.refreshProblems()
+        }
         .onAppear {
+            appState.hotKeyService?.refreshProblems()
             if let service = appState.hotKeyService {
                 sttKeyCombo = service.sttKeyCombo
                 ttsKeyCombo = service.ttsKeyCombo

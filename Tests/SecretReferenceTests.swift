@@ -304,6 +304,17 @@ final class SecretReferenceTests: XCTestCase {
         XCTAssertTrue(store.items.isEmpty)
     }
 
+    @MainActor
+    func testSavingAndRemovingAKeyUpdatesTheViews() async throws {
+        let manager = APIKeyManager(keychain: MemoryKeyStore(), environment: { [:] }, testModeNoAPIKeys: false)
+        for change in [{ try manager.setAPIKey("synthetic", for: .openAI) }, { try manager.deleteAPIKey(for: .openAI) }] {
+            let updated = expectation(description: "views updated")
+            withObservationTracking { _ = manager.keyStatus(for: .openAI) } onChange: { updated.fulfill() }
+            try change()
+            await fulfillment(of: [updated], timeout: 1)
+        }
+    }
+
     func testOnlyTheLatestKeyChangeIsSaved() throws {
         let store = MemoryKeyStore()
         let keys = manager(store: store)
@@ -435,6 +446,84 @@ final class SecretReferenceTests: XCTestCase {
         XCTAssertEqual(missing, .failure(.notFound))
     }
     #endif
+
+    func testCancellingEndsOpAndKeepsNoResult() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("speechdock-op-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let script = dir.appendingPathComponent("op")
+        try "#!/bin/sh\nexec sleep 30\n".write(to: script, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: script.path)
+        let resolver = SecretReferenceResolver(runner: ProcessOpRunner(), locateOp: { .success(script) })
+
+        let started = ContinuousClock.now
+        let read = Task { await resolver.readSingle(refA) }
+        try await Task.sleep(for: .milliseconds(300))
+        read.cancel()
+        let result = await read.value
+        XCTAssertEqual(result, .failure(.cancelled))
+        XCTAssertLessThan(ContinuousClock.now - started, .seconds(5))
+        XCTAssertNil(resolver.state(for: refA), "a later read is not answered with the given-up one")
+    }
+
+    func testOpThatIgnoresTheRequestIsEnded() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("speechdock-op-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let script = dir.appendingPathComponent("op")
+        try "#!/bin/sh\ntrap '' TERM\nwhile :; do :; done\n".write(to: script, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: script.path)
+        let started = ContinuousClock.now
+        let result = await ProcessOpRunner().run(executable: script, arguments: [], input: Data(), timeout: 0.3)
+        XCTAssertTrue(result.timedOut)
+        XCTAssertLessThan(ContinuousClock.now - started, .seconds(10))
+    }
+
+    func testPipesHeldAfterOpEndedAreNotWaitedFor() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("speechdock-op-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let script = dir.appendingPathComponent("op")
+        try "#!/bin/sh\nprintf fake-value\nsleep 20 &\nexit 0\n".write(to: script, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: script.path)
+        let started = ContinuousClock.now
+        let result = await ProcessOpRunner().run(executable: script, arguments: [], input: Data(), timeout: 30)
+        XCTAssertEqual(result.status, 0)
+        XCTAssertEqual(String(decoding: result.stdout, as: UTF8.self), "fake-value")
+        XCTAssertLessThan(ContinuousClock.now - started, .seconds(10))
+    }
+
+    func testReadingWithoutSharingKeepsNothing() async {
+        let runner = FakeOpRunner(handler: syntheticOp([refA: "fake-a"]))
+        let resolver = SecretReferenceResolver(runner: runner, locateOp: { .success(URL(fileURLWithPath: "/op")) })
+        let read = await resolver.readSingle(refA, sharing: false)
+        XCTAssertEqual(try? read.get(), "fake-a")
+        XCTAssertNil(resolver.state(for: refA))
+    }
+
+    func testAnOlderReadDoesNotReplaceASavedValue() async {
+        let runner = FakeOpRunner { _, _ in FakeOpRunner.fail("[ERROR] not signed in") }
+        runner.delay = 300_000_000
+        let resolver = SecretReferenceResolver(runner: runner, locateOp: { .success(URL(fileURLWithPath: "/op")) })
+        let older = Task { await resolver.prepare([refA]) }
+        try? await Task.sleep(nanoseconds: 100_000_000)
+        resolver.adopt(refA, value: "fake-a")
+        await older.value
+        XCTAssertEqual(resolver.state(for: refA), .resolved("fake-a"))
+    }
+
+    func testOpThatDoesNotAnswerIsEndedAtTheTimeLimit() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("speechdock-op-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let script = dir.appendingPathComponent("op")
+        try "#!/bin/sh\nexec sleep 30\n".write(to: script, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: script.path)
+        let started = ContinuousClock.now
+        let result = await ProcessOpRunner().run(executable: script, arguments: [], input: Data(), timeout: 0.3)
+        XCTAssertTrue(result.timedOut)
+        XCTAssertLessThan(ContinuousClock.now - started, .seconds(5))
+    }
 
     func testUntrustedOpIsNotRun() async {
         let runner = FakeOpRunner(handler: syntheticOp([refA: "fake-a"]))

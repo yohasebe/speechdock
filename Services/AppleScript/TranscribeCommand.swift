@@ -52,7 +52,7 @@ class TranscribeFileCommand: NSScriptCommand {
                 }
             }
 
-            guard !appState.isRecording else {
+            guard !appState.isRecordingActive else {
                 self.setAppleScriptError(.sttAlreadyRecording,
                     message: "Cannot transcribe file while recording is in progress. Stop recording first.")
                 self.resumeExecution(withResult: nil)
