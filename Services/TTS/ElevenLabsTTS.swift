@@ -511,6 +511,7 @@ final class VoiceFetchCoordinator {
     /// Results still on their way are not stored.
     func invalidate() {
         latestKey = nil
+        inFlight = [:]
         generation += 1
     }
 
@@ -521,7 +522,8 @@ final class VoiceFetchCoordinator {
         if let current = inFlight[apiKey] { return await current.value }
         let generation = generation
         let task = Task { () -> Bool in
-            guard let voices = await request(apiKey) else { return false }
+            // The key may have been changed or removed before this ran
+            guard self.generation == generation, let voices = await request(apiKey) else { return false }
             if latestKey == apiKey, self.generation == generation { store(voices) }
             return true
         }

@@ -152,6 +152,22 @@ final class RegressionTests: XCTestCase {
     }
 
     @MainActor
+    func testTheSameKeyEnteredAgainIsFetchedAnew() async {
+        var stored = 0
+        var answers: [CheckedContinuation<[TTSVoice]?, Never>] = []
+        let fetches = VoiceFetchCoordinator(request: { _ in await withCheckedContinuation { answers.append($0) } },
+                                            store: { _ in stored += 1 })
+        let first = Task { await fetches.fetch(apiKey: "synthetic") }
+        while answers.count < 1 { await Task.yield() }
+        fetches.invalidate()
+        let second = Task { await fetches.fetch(apiKey: "synthetic") }
+        while answers.count < 2 { await Task.yield() }
+        answers.forEach { $0.resume(returning: []) }
+        _ = await (first.value, second.value)
+        XCTAssertEqual(stored, 1)
+    }
+
+    @MainActor
     func testVoicesOnTheirWayAreDroppedWhenTheKeyChanges() async {
         var stored = 0
         var answer: CheckedContinuation<[TTSVoice]?, Never>?
