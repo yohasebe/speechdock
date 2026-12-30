@@ -112,13 +112,27 @@ final class ReplacedTextTests: XCTestCase {
 
     func testNoMoreThanAHundredStatesAreKeptInEitherDirection() {
         var states = ReplacedTextStates()
-        states.set(ReplacedText(text: "0", marks: [mark(0, "zero", "0")]))
-        for number in 1...150 { states.edit(to: ReplacedText(text: String(number))) }
-        for number in (0..<150).reversed() { _ = states.undo(to: String(number)) }
-        XCTAssertEqual(states.current, ReplacedText(text: "0"))
-        for number in 1...150 { _ = states.redo(to: String(number)) }
-        XCTAssertEqual(states.undo(to: "149"), [])
+        let first = ReplacedText(text: "0", marks: [mark(0, "zero", "0")])
+        let last = ReplacedText(text: "150", marks: [mark(0, "many", "150")])
+        states.set(first)
+        for number in 1..<150 { states.edit(to: ReplacedText(text: String(number))) }
+        states.edit(to: last)
+
+        // The first state is past the hundred that edits keep, the last one past the hundred that undoing keeps
+        for number in (1..<150).reversed() { _ = states.undo(to: String(number)) }
         XCTAssertEqual(states.undo(to: "0"), [])
+        for number in 1..<150 { _ = states.redo(to: String(number)) }
+        XCTAssertEqual(states.redo(to: "150"), [])
+    }
+
+    func testAStateWithinTheHundredComesBack() {
+        var states = ReplacedTextStates()
+        let last = ReplacedText(text: "100", marks: [mark(0, "many", "100")])
+        for number in 1..<100 { states.edit(to: ReplacedText(text: String(number))) }
+        states.edit(to: last)
+        for number in (1..<100).reversed() { _ = states.undo(to: String(number)) }
+        for number in 2..<100 { _ = states.redo(to: String(number)) }
+        XCTAssertEqual(states.redo(to: "100"), last.marks)
     }
 
     func testMarksSetAfterTheTextBelongToItsState() {
