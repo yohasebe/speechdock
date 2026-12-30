@@ -267,7 +267,7 @@ final class ElevenLabsTTS: NSObject, TTSService {
         // Store audio data for saving
         lastAudioData = data
 
-        // The audio already has part of the speed; playback makes up for the rest
+        // The speed is applied in playback
         playbackController.setPlaybackRate(Float(selectedSpeed))
 
         // Play the audio

@@ -257,7 +257,15 @@ struct APIKeyEditor: View {
             }
 
             VStack(alignment: .leading, spacing: 6) {
-                Text("Enter the key, or a 1Password reference such as op://vault/item/field. It is stored in the keychain.")
+                // While 1Password is waited for, what to do takes the place of the first note, so the sheet keeps its size.
+                ZStack(alignment: .topLeading) {
+                    Text("Enter the key, or a 1Password reference such as op://vault/item/field. It is stored in the keychain.")
+                        .opacity(isWaitingFor1Password ? 0 : 1)
+                        .accessibilityHidden(isWaitingFor1Password)
+                    Text("Approve the request if 1Password asks. The first read can take a while.")
+                        .opacity(isWaitingFor1Password ? 1 : 0)
+                        .accessibilityHidden(!isWaitingFor1Password)
+                }
                 Text(String(format: NSLocalizedString("Check and Save send the key to %@ to verify it.", comment: "API key editor: provider name"), provider.rawValue))
                 if let environmentName {
                     Text(String(format: NSLocalizedString("The environment variable %@ is set and is used instead of a key saved here.", comment: "API key editor: variable name"), environmentName))
@@ -266,16 +274,6 @@ struct APIKeyEditor: View {
             .font(.callout)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
-            // While 1Password is waited for, what to do takes the place of the notes, so the sheet keeps its size.
-            .opacity(isWaitingFor1Password ? 0 : 1)
-            .overlay(alignment: .topLeading) {
-                if isWaitingFor1Password {
-                    Text("Approve the request if 1Password asks. The first read can take a while.")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
 
             HStack {
                 if !savedValue.isEmpty {

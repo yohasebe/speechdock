@@ -659,8 +659,9 @@ final class AppState {
             // Show recognized text in TTS panel without auto-speaking
             // OCR results often need correction, so we always wait for user action
             // A transcription started meanwhile goes on, and a text being translated or saved stays;
-            // the text read is shown when the speech panel opens next
-            guard !self.isTranscriptionBusy, self.canSpeakPanelText else { return self.keptSpeechTexts.keep(text, isDraft: false) }
+            // the text read is shown when the speech panel opens next. It cannot be read again,
+            // so it is kept like the user's own text and no selection takes its place.
+            guard !self.isTranscriptionBusy, self.canSpeakPanelText else { return self.keptSpeechTexts.keep(text) }
             self.showTTSPanelWithText(text)
         }
 

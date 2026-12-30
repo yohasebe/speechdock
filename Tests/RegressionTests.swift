@@ -405,6 +405,10 @@ final class RegressionTests: XCTestCase {
         // Text read from the screen meanwhile waits as well
         app.ocrCoordinator.onTextRecognized?("from the screen")
         XCTAssertEqual(app.ttsText, "hello world")
+        var kept = KeptTexts()
+        kept.keep("from the screen")
+        kept.keep("a selection", isDraft: false)
+        XCTAssertEqual((0..<2).map { _ in kept.takeLast().text }, ["a selection", "from the screen"])
         app.isSavingAudio = false
 
         // A translation in the transcription panel does not hold speech back

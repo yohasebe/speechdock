@@ -196,11 +196,13 @@ When saving audio to a file, speed is controlled differently from real-time play
 
 | Provider | Parameter | Range | Notes |
 |----------|-----------|-------|-------|
-| OpenAI | — | 0.25–4.0 (playback) | GPT Audio 1.5 uses local playback rate only; saved audio retains its original pace |
+| OpenAI | — | 0.5–2.0 (playback) | GPT Audio 1.5 uses local playback rate only; saved audio retains its original pace |
 | ElevenLabs | — | 0.5–2.0 (playback) | Local playback rate only; saved audio retains its original pace |
 | Gemini | — | 0.5–2.0 (playback) | Gemini 3.8 TTS uses local playback rate only; saved audio retains its original pace. No pace instructions are added to the text |
 | macOS | Words per minute | 50–500 | Based on 175 wpm baseline |
 | Grok | — | — | No speed parameter; wrap text with `<slow>...</slow>` or `<fast>...</fast>` for pacing |
+
+The playback ranges are those of the slider in Settings; the AppleScript `tts speed` property accepts 0.25 to 4.0 for every provider.
 
 For real-time playback, speed is controlled locally via audio processing for providers that support it, allowing dynamic adjustment during playback.
 
