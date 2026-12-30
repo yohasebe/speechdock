@@ -407,13 +407,13 @@ final class FloatingMicButtonManager {
             let isCopied = ClipboardService.shared.copyToClipboard(text)
             FloatingMicTextHUD.shared.hideUnlessShowingError()
             if isCopied { showTargetAppClosedAlert(appName: targetApp.localizedName) }
-            else { AppState.shared.keepUnlessInHistory(spoken) }
+            else { AppState.shared.keepUnlessInHistory(text, spokenAs: spoken) }
             return
         }
 
         // Without a known app the text could reach any app opened meanwhile.
         guard let targetApp = targetAppToActivate else {
-            if ClipboardService.shared.copyWithoutTarget(text) == .notCopied { AppState.shared.keepUnlessInHistory(spoken) }
+            if ClipboardService.shared.copyWithoutTarget(text) == .notCopied { AppState.shared.keepUnlessInHistory(text, spokenAs: spoken) }
             FloatingMicTextHUD.shared.hideUnlessShowingError()
             return
         }
@@ -429,7 +429,7 @@ final class FloatingMicButtonManager {
             let isCopied = ClipboardService.shared.copyToClipboard(text)
             FloatingMicTextHUD.shared.hideUnlessShowingError()
             if isCopied { showTargetAppClosedAlert(appName: targetApp.localizedName) }
-            else { AppState.shared.keepUnlessInHistory(spoken) }
+            else { AppState.shared.keepUnlessInHistory(text, spokenAs: spoken) }
             return
         }
 
@@ -442,7 +442,7 @@ final class FloatingMicButtonManager {
         switch result {
         case .pasted: ClipboardService.shared.restoreClipboardState(savedClipboardState)
         case .copied: break
-        case .notCopied: AppState.shared.keepUnlessInHistory(spoken)
+        case .notCopied: AppState.shared.keepUnlessInHistory(text, spokenAs: spoken)
         }
         logger.debug("Text insertion finished: \(String(describing: result), privacy: .public)")
         FloatingMicTextHUD.shared.hideUnlessShowingError()

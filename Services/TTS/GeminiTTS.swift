@@ -69,8 +69,6 @@ final class GeminiTTS: NSObject, TTSService {
     private func speakNonStreaming(text: String, apiKey: String) async throws {
         let generation = synthesis.generation
         try synthesis.check(generation)
-        // Prepare text for highlighting
-
         // Build API request
         // Pass the API key via the x-goog-api-key header instead of a URL query
         // parameter, so the key can't leak into error logs through the request URL

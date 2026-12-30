@@ -69,6 +69,21 @@ final class ReplacedTextTests: XCTestCase {
         XCTAssertEqual(part.marks.moved(from: part.text, intoEndOf: "nothing of it"), [])
     }
 
+    func testManyReplacementsOfTwoRulesKeepTheirPlaces() {
+        let result = replaced(String(repeating: "ab", count: 2000), [("a", "AA"), ("b", "B")])
+        XCTAssertEqual(result.text, String(repeating: "AAB", count: 2000))
+        XCTAssertEqual(result.marks.count, 4000)
+        XCTAssertEqual(result.marks.valid(in: result.text).count, 4000)
+        XCTAssertEqual(result.marks[3998], mark(5997, "a", "AA"))
+        XCTAssertEqual(result.marks[3999], mark(5999, "b", "B"))
+    }
+
+    func testMarksOfATextKeepTheirPlaceWhenItLosesTheSpacesAroundIt() {
+        let opened = replaced("http://example.com", [("http://example.com", " URL ")])
+        XCTAssertEqual(opened.marks.moved(from: opened.text, intoEndOf: "URL"),
+                       [TextReplacementMatch(range: NSRange(location: 0, length: 3), originalText: "http://example.com", replacementText: "URL")])
+    }
+
     func testAMarkKeepsWhatIsLeftOfItWhenWhiteSpaceIsLost() {
         let part = replaced("see http://example.com", [("http://example.com", " URL ")])
         XCTAssertEqual(part.text, "see  URL ")

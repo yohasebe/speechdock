@@ -16,7 +16,6 @@ final class SubtitleOverlayManager {
     /// Flag to prevent updatePosition() calls during drag
     private(set) var isDragging = false
 
-    /// Height for the most lines the subtitles show; saved positions refer to a window of this height.
     /// Whether the window keeps its lower edge when its height changes; otherwise its upper edge.
     private var keepsLowerEdge = true
     private var isFitting = false

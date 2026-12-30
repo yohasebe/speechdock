@@ -57,6 +57,8 @@ final class AppState {
     /// What the current recording has heard, as spoken. The subtitles show it, the panel adds it to its text,
     /// and the history keeps it.
     private(set) var currentSessionTranscription: String = ""
+    /// The provider that the current recording started with, which the history names.
+    @ObservationIgnored private var recordingProvider: RealtimeSTTProvider?
     /// The text replacements made in the transcription panel's text.
     var panelReplacements: [TextReplacementMatch] = []
     /// Text to display in subtitle (only text from current recording session)
@@ -941,9 +943,11 @@ final class AppState {
         keepUnlessInHistory(text)
     }
 
-    func keepUnlessInHistory(_ text: String) {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, !TranscriptionHistoryService.shared.allEntries.contains(where: { $0.text == trimmed }) else { return }
+    /// The history holds a recording as it was spoken, which the text replacement rules may have changed since.
+    func keepUnlessInHistory(_ text: String, spokenAs spoken: String? = nil) {
+        let trimmed = (spoken ?? text).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              !TranscriptionHistoryService.shared.allEntries.contains(where: { $0.text == trimmed }) else { return }
         keptTranscriptionTexts.keep(text)
     }
 
@@ -1046,6 +1050,7 @@ final class AppState {
 
         // Reset session transcription for subtitle display
         currentSessionTranscription = ""
+        recordingProvider = selectedRealtimeProvider
 
         // Reset subtitle translation state
         subtitleTranslatedText = ""
@@ -1271,7 +1276,7 @@ final class AppState {
     private func saveToHistory(_ text: String) {
         guard persistsPreferences else { return }
         HistoryAlert.reportingFailure(NSLocalizedString("Could Not Save to the History", comment: "History failure title")) {
-            try TranscriptionHistoryService.shared.addEntry(text: text, provider: selectedRealtimeProvider.rawValue)
+            try TranscriptionHistoryService.shared.addEntry(text: text, provider: (recordingProvider ?? selectedRealtimeProvider).rawValue)
         }
     }
 

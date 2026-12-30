@@ -217,8 +217,6 @@ final class ElevenLabsTTS: NSObject, TTSService {
     private func speakNonStreaming(text: String, apiKey: String) async throws {
         let generation = synthesis.generation
         try synthesis.check(generation)
-        // Prepare text for highlighting
-
         // Build API request
         let voiceId = selectedVoice.isEmpty ? "21m00Tcm4TlvDq8ikWAM" : selectedVoice
         let urlString = "\(endpoint)/\(voiceId)?output_format=mp3_44100_128"

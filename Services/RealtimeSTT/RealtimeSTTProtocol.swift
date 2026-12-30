@@ -17,8 +17,6 @@ protocol RealtimeSTTService: AnyObject {
     var audioInputDeviceUID: String { get set }  // "" = System Default
     var audioSource: STTAudioSource { get set }  // Audio input source
 
-    // VAD auto-stop settings (only used by providers that support it)
-
     func startListening() async throws
     func stopListening()
     /// Stop input and await trailing recognition results before returning.

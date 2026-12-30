@@ -446,8 +446,13 @@ struct ScrollableTextView: NSViewRepresentable {
 
         /// A text view does not report changes made by undoing a replacement.
         @objc private func undoDidChangeText(_ notification: Notification) {
-            guard let textView, notification.object as? UndoManager === textView.undoManager,
-                  parent.text != textView.string else { return }
+            guard let textView, notification.object as? UndoManager === textView.undoManager else { return }
+            if let binding = parent.appliedReplacements {
+                // A text that is not remembered has no replacements that are known to be its own
+                binding.wrappedValue = rememberedReplacements.last { $0.text == textView.string }?.marks ?? []
+                underlineReplacements()
+            }
+            guard parent.text != textView.string else { return }
             parent.text = textView.string
         }
 
@@ -455,22 +460,31 @@ struct ScrollableTextView: NSViewRepresentable {
             guard let textView = notification.object as? NSTextView else { return }
             parent.text = textView.string
             // Not while text is being composed, which has its own underline
-            if parent.appliedReplacements != nil, !textView.hasMarkedText() { underlineReplacements() }
+            if parent.appliedReplacements != nil, !textView.hasMarkedText() {
+                rememberReplacements(of: textView)
+                underlineReplacements()
+            }
         }
 
         func textView(_ textView: NSTextView, shouldChangeTextIn range: NSRange, replacementString: String?) -> Bool {
-            if let marks = parent.appliedReplacements?.wrappedValue, !marks.isEmpty, let replacementString {
-                setReplacements(marks.afterEdit(of: range, newLength: (replacementString as NSString).length))
+            if let binding = parent.appliedReplacements, let replacementString {
+                rememberReplacements(of: textView)
+                guard !binding.wrappedValue.isEmpty else { return true }
+                binding.wrappedValue = binding.wrappedValue.afterEdit(of: range, newLength: (replacementString as NSString).length)
             }
             return true
         }
 
-        /// Undoing the edit brings back the replacements it moved or removed.
-        private func setReplacements(_ marks: [TextReplacementMatch]) {
-            guard let binding = parent.appliedReplacements, binding.wrappedValue != marks else { return }
-            let before = binding.wrappedValue
-            textView?.undoManager?.registerUndo(withTarget: self) { $0.setReplacements(before) }
-            binding.wrappedValue = marks
+        /// The replacements that recent texts had, so that undoing and redoing bring them back with the text.
+        private var rememberedReplacements: [(text: String, marks: [TextReplacementMatch])] = []
+
+        private func rememberReplacements(of textView: NSTextView) {
+            guard let marks = parent.appliedReplacements?.wrappedValue,
+                  textView.undoManager?.isUndoing != true, textView.undoManager?.isRedoing != true else { return }
+            let text = textView.string
+            rememberedReplacements.removeAll { $0.text == text }
+            rememberedReplacements.append((text, marks))
+            if rememberedReplacements.count > 50 { rememberedReplacements.removeFirst() }
         }
 
         /// Underlines the replacements that are in the text now, and nothing else.

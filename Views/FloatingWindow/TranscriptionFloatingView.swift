@@ -9,15 +9,13 @@ struct TranscriptionFloatingView: View {
     @State private var editedText: String = ""
     @State private var forceTextUpdate: Bool = false  // Force text view update (for external text changes)
     @State private var baseText: String = ""  // Text to preserve when resuming recording
-    /// How many spaces the text lost at its start when it became the base of a recording.
-    @State private var baseLead = 0
+    /// The panel's text when the recording started, before it lost the spaces around it.
+    @State private var textBeforeRecording = ""
     @State private var isPreviewShown = false
     @State private var showCopiedFeedback: Bool = false
     @State private var isDragOver: Bool = false  // Track drag over state for file drop
     @ObservedObject private var shortcuts = ShortcutSettingsManager.shared
 
-    /// A recording of this panel. The floating mic's recording is not: the panel is closed then,
-    /// and its text must not be joined to what the mic hears.
     /// The panel's text with the replacement rules applied to what the recording has heard.
     /// Text from before the recording already has them, and is left as it is.
     private var textWithRulesApplied: String {
@@ -25,6 +23,8 @@ struct TranscriptionFloatingView: View {
         return baseText.followed(by: TextReplacementService.shared.applyReplacements(to: appState.currentSessionTranscription))
     }
 
+    /// A recording of this panel. The floating mic's recording is not: the panel is closed then,
+    /// and its text must not be joined to what the mic hears.
     private var isRecording: Bool {
         (appState.transcriptionState == .recording || appState.transcriptionState == .preparing)
             && !appState.startedByFloatingMic
@@ -179,7 +179,7 @@ struct TranscriptionFloatingView: View {
                 // Subtitle uses currentSessionTranscription (reset in startRecording), not currentTranscription.
                 // Save current text as base for append mode
                 baseText = editedText.trimmingCharacters(in: .whitespaces)
-                baseLead = baseText.isEmpty ? 0 : (editedText as NSString).range(of: baseText).location
+                textBeforeRecording = editedText
             } else {
                 // Recording stopped: the rules apply to what it heard, and the panel shows the result
                 let replaced = TextReplacementService.shared.replacing(in: appState.currentSessionTranscription)
@@ -187,9 +187,7 @@ struct TranscriptionFloatingView: View {
                     let text = baseText.followed(by: replaced.text)
                     let baseLength = (baseText as NSString).length
                     // The text from before lost the spaces at its start when the recording was added to it
-                    appState.panelReplacements = appState.panelReplacements
-                        .map { $0.moved(by: -baseLead) }
-                        .filter { $0.range.location >= 0 && NSMaxRange($0.range) <= baseLength }
+                    appState.panelReplacements = appState.panelReplacements.moved(from: textBeforeRecording, intoEndOf: baseText)
                         + replaced.marks.moved(from: replaced.text, intoEndOf: text).filter { $0.range.location >= baseLength }
                     if text != editedText {
                         forceTextUpdate = true

@@ -126,10 +126,15 @@ struct ReplacedText: Equatable {
         }
         result.append(source.substring(from: end))
 
-        // An earlier replacement stays marked unless this one changed part of it
+        // An earlier replacement stays marked unless this one changed part of it. Both lists are in order.
+        var next = 0
+        var shift = 0
         let kept = marks.compactMap { mark -> TextReplacementMatch? in
-            guard !ranges.contains(where: { NSIntersectionRange($0, mark.range).length > 0 }) else { return nil }
-            let shift = ranges.filter { NSMaxRange($0) <= mark.range.location }.reduce(0) { $0 + length - $1.length }
+            while next < ranges.count, NSMaxRange(ranges[next]) <= mark.range.location {
+                shift += length - ranges[next].length
+                next += 1
+            }
+            if next < ranges.count, ranges[next].location < NSMaxRange(mark.range) { return nil }
             return mark.moved(by: shift)
         }
         text = result as String
