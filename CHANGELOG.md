@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Status and error messages in the transcription and speech panels appear over the text instead of moving it, and errors can be closed.
 - The speech panel's buttons stay in place, dimmed, while it speaks.
 - Settings > Speech offers the language for Grok as well as ElevenLabs.
+- ElevenLabs audio is saved at its original speed, like OpenAI, Gemini and Grok; the chosen speed applies to playback.
 
 ### Fixed
 - Words spoken right after starting a transcription are no longer lost while speech recognition gets ready or connects.
@@ -41,7 +42,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The speech panel shows that macOS speech is being generated instead of standing still until it starts.
 - A speed changed in Settings or by AppleScript applies to the speech being played.
 - Resuming paused speech after translating the text or changing the voice speaks the text and voice shown, from the start.
-- ElevenLabs audio saved after it was played has the same speed as audio saved without playing.
 - The speech panel does not speak or save a text while it is being translated, and a failed save leaves speech under way as it is.
 
 ## [0.2.0] - 2026-12-29

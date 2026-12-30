@@ -343,7 +343,7 @@ end tell
 
 ### 複数の速度で音声を保存
 
-macOSの音声合成では速度が保存音声にも反映されます。GeminiとOpenAIの現在のモデルでは、速度変更は再生時のみです。
+macOSの音声合成では速度が保存音声にも反映されます。クラウドのプロバイダでは、速度変更は再生時のみです。
 
 ```applescript
 tell application "SpeechDock"

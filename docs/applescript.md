@@ -339,7 +339,7 @@ end tell
 
 ### Save audio in multiple speeds
 
-macOS synthesis applies speed to exported audio. Gemini and the current OpenAI model apply speed only during playback.
+macOS synthesis applies speed to exported audio. The cloud providers apply speed only during playback.
 
 ```applescript
 tell application "SpeechDock"

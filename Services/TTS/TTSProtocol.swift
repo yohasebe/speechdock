@@ -175,8 +175,7 @@ enum TTSProvider: String, CaseIterable, Identifiable, Codable {
     func savedAudioSpeed(for speed: Double) -> Double {
         switch self {
         case .macOS: return MacOSTTS.audioSpeed(for: speed)
-        case .elevenLabs: return ElevenLabsTTS.audioSpeed(for: speed)
-        case .openAI, .gemini, .grok: return 1.0
+        case .openAI, .gemini, .elevenLabs, .grok: return 1.0
         }
     }
 

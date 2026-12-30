@@ -376,7 +376,6 @@
 "Start recording when the panel opens" = "Enregistrer dès l’ouverture";
 "Close the panel after pasting" = "Fermer après le collage";
 "Saved audio keeps its original speed." = "L’audio enregistré conserve sa vitesse d’origine.";
-"ElevenLabs speaks at 0.7× to 1.2×." = "ElevenLabs lit de 0,7× à 1,2×.";
 "Start speaking when the panel opens with text" = "Lire dès l’ouverture avec du texte";
 "Languages appear here once downloaded in System Settings > General > Language & Region > Translation Languages." = "Les langues apparaissent ici après leur téléchargement dans Réglages Système > Général > Langue et région > Langues de traduction.";
 "Translate subtitles" = "Traduire les sous-titres";

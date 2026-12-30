@@ -420,8 +420,7 @@ final class RegressionTests: XCTestCase {
         XCTAssertEqual(TTSProvider.openAI.savedAudioSpeed(for: 2.0), 1.0)
         XCTAssertEqual(TTSProvider.macOS.savedAudioSpeed(for: 2.0), 2.0)
         XCTAssertEqual(TTSProvider.macOS.savedAudioSpeed(for: 0.25), 50.0 / 175.0, accuracy: 0.001)
-        XCTAssertEqual(TTSProvider.elevenLabs.savedAudioSpeed(for: 2.0), 1.2, accuracy: 0.001)
-        XCTAssertEqual(TTSProvider.elevenLabs.savedAudioSpeed(for: 1.0), 1.0)
+        XCTAssertEqual(TTSProvider.elevenLabs.savedAudioSpeed(for: 2.0), 1.0)
     }
 
     @MainActor
@@ -493,7 +492,6 @@ final class RegressionTests: XCTestCase {
         XCTAssertEqual(MacOSTTS.wordsPerMinute(for: 1.5), 262)
         XCTAssertEqual(MacOSTTS.wordsPerMinute(for: 4.0), 500)
         XCTAssertEqual(MacOSTTS.playbackRate(for: 1.5, audioSpeed: 1.5), 1.0, accuracy: 0.001)
-        XCTAssertEqual(MacOSTTS.playbackRate(for: 2.0, audioSpeed: 1.2), 1.667, accuracy: 0.001)
         XCTAssertEqual(MacOSTTS.playbackRate(for: 1.5, audioSpeed: 1.0), 1.5, accuracy: 0.001)
     }
 

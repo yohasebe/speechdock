@@ -29,8 +29,7 @@ struct TTSSettingsView: View {
                 }
             } footer: {
                 switch appState.selectedTTSProvider {
-                case .openAI, .gemini, .grok: SettingsNote("Saved audio keeps its original speed.")
-                case .elevenLabs: SettingsNote("ElevenLabs speaks at 0.7× to 1.2×.")
+                case .openAI, .gemini, .elevenLabs, .grok: SettingsNote("Saved audio keeps its original speed.")
                 case .macOS: EmptyView()
                 }
             }

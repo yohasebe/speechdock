@@ -16,7 +16,7 @@ final class ElevenLabsTTS: NSObject, TTSService {
 
     var selectedVoice: String = "21m00Tcm4TlvDq8ikWAM"  // Default: Rachel
     var selectedModel: String = "eleven_v3"
-    var selectedSpeed: Double = 1.0  // Speed multiplier (ElevenLabs range: 0.5-2.0)
+    var selectedSpeed: Double = 1.0  // Playback speed; saved audio stays at 1.0x
     var selectedLanguage: String = ""  // "" = Auto (ElevenLabs uses language_code for Turbo/Flash v2.5)
     var audioOutputDeviceUID: String = "" {
         didSet {
@@ -29,7 +29,6 @@ final class ElevenLabsTTS: NSObject, TTSService {
     var useStreamingMode: Bool = true
 
     private(set) var lastAudioData: Data?
-    private(set) var lastAudioSpeed: Double = 1.0
     var audioFileExtension: String { useStreamingMode ? "m4a" : "mp3" }
 
     var supportsSpeedControl: Bool { true }
@@ -109,7 +108,6 @@ final class ElevenLabsTTS: NSObject, TTSService {
         let generation = synthesis.generation
         try synthesis.check(generation)
         accumulatedPCMData = Data()
-        lastAudioSpeed = 1.0
 
         // Build API request for PCM streaming
         let voiceId = selectedVoice.isEmpty ? "21m00Tcm4TlvDq8ikWAM" : selectedVoice
@@ -244,16 +242,11 @@ final class ElevenLabsTTS: NSObject, TTSService {
 
         let modelId = selectedModel.isEmpty ? defaultModelId : selectedModel
 
-        // Build voice_settings - add speed only when != 1.0 for Save Audio
-        // ElevenLabs speed range is 0.7-1.2 (limited)
-        var voiceSettings: [String: Any] = [
+        // The speed is applied in playback, as in streaming; the audio itself keeps its pace
+        let voiceSettings: [String: Any] = [
             "stability": 0.5,
             "similarity_boost": 0.75
         ]
-
-        // Add speed for non-streaming (Save Audio) when speed != 1.0
-        let audioSpeed = Self.audioSpeed(for: selectedSpeed)
-        if audioSpeed != 1.0 { voiceSettings["speed"] = audioSpeed }
 
         var body: [String: Any] = [
             "text": text,
@@ -273,10 +266,9 @@ final class ElevenLabsTTS: NSObject, TTSService {
 
         // Store audio data for saving
         lastAudioData = data
-        lastAudioSpeed = audioSpeed
 
         // The audio already has part of the speed; playback makes up for the rest
-        playbackController.setPlaybackRate(Self.playbackRate(for: selectedSpeed, audioSpeed: audioSpeed))
+        playbackController.setPlaybackRate(Float(selectedSpeed))
 
         // Play the audio
         try playbackController.playAudio(data: data, fileExtension: "mp3")
@@ -309,33 +301,13 @@ final class ElevenLabsTTS: NSObject, TTSService {
         if useStreamingMode {
             streamingPlayer.setPlaybackRate(rate)
         } else {
-            playbackController.setPlaybackRate(Self.playbackRate(for: Double(rate), audioSpeed: lastAudioSpeed))
+            playbackController.setPlaybackRate(rate)
         }
     }
 
     func clearAudioCache() {
         lastAudioData = nil
         accumulatedPCMData = Data()
-    }
-
-    /// Convert normalized speed (0.5-2.0) to ElevenLabs range (0.7-1.2)
-    /// Used only for Save Audio (non-streaming) when speed != 1.0
-    /// The speed asked of ElevenLabs when the whole audio is made at once (0.7 to 1.2).
-    nonisolated static func audioSpeed(for speed: Double) -> Double {
-        abs(speed - 1.0) > 0.01 ? convertSpeedToElevenLabsRange(speed) : 1.0
-    }
-
-    private nonisolated static func convertSpeedToElevenLabsRange(_ speed: Double) -> Double {
-        // 0.5 -> 0.7, 1.0 -> 1.0, 2.0 -> 1.2
-        let normalizedSpeed: Double
-        if speed <= 1.0 {
-            // Map 0.5-1.0 to 0.7-1.0
-            normalizedSpeed = 0.7 + (speed - 0.5) * (0.3 / 0.5)
-        } else {
-            // Map 1.0-2.0 to 1.0-1.2
-            normalizedSpeed = 1.0 + (speed - 1.0) * (0.2 / 1.0)
-        }
-        return max(0.7, min(1.2, normalizedSpeed))
     }
 
     func availableVoices() -> [TTSVoice] {

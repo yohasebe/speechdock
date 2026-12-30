@@ -376,7 +376,6 @@
 "Start recording when the panel opens" = "打开面板时开始录音";
 "Close the panel after pasting" = "粘贴后关闭面板";
 "Saved audio keeps its original speed." = "存储的音频保持原速。";
-"ElevenLabs speaks at 0.7× to 1.2×." = "ElevenLabs 的语速范围为 0.7× 至 1.2×。";
 "Start speaking when the panel opens with text" = "打开含有文字的面板时开始朗读";
 "Languages appear here once downloaded in System Settings > General > Language & Region > Translation Languages." = "在“系统设置 > 通用 > 语言与地区 > 翻译语言”中下载的语言会显示在此处。";
 "Translate subtitles" = "翻译字幕";

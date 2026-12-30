@@ -266,6 +266,16 @@ struct APIKeyEditor: View {
             .font(.callout)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
+            // While 1Password is waited for, what to do takes the place of the notes, so the sheet keeps its size.
+            .opacity(isWaitingFor1Password ? 0 : 1)
+            .overlay(alignment: .topLeading) {
+                if isWaitingFor1Password {
+                    Text("Approve the request if 1Password asks. The first read can take a while.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
 
             HStack {
                 if !savedValue.isEmpty {
@@ -287,6 +297,11 @@ struct APIKeyEditor: View {
         .onDisappear { check.cancel() }
     }
 
+    private var isWaitingFor1Password: Bool {
+        if case .waitingFor1Password = check.phase { return true }
+        return false
+    }
+
     /// The result of the check, below the field.
     @ViewBuilder
     private var status: some View {
@@ -298,10 +313,6 @@ struct APIKeyEditor: View {
                 if canSave { checkButton("Check") }
             case .waitingFor1Password:
                 progress("Waiting for 1Password...")
-                Text("Approve the request if 1Password asks. The first read can take a while.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
             case .read:
                 row(NSLocalizedString("Read from 1Password. The key has not been checked yet.", comment: "API key check"),
                     symbol: "checkmark.circle", color: .secondary, button: "Check")

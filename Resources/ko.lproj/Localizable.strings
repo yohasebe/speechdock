@@ -376,7 +376,6 @@
 "Start recording when the panel opens" = "패널을 열면 녹음 시작";
 "Close the panel after pasting" = "붙여넣은 후 패널 닫기";
 "Saved audio keeps its original speed." = "저장한 오디오의 속도는 바뀌지 않습니다.";
-"ElevenLabs speaks at 0.7× to 1.2×." = "ElevenLabs의 속도는 0.7×~1.2×입니다.";
 "Start speaking when the panel opens with text" = "텍스트가 있는 패널을 열면 읽기 시작";
 "Languages appear here once downloaded in System Settings > General > Language & Region > Translation Languages." = "시스템 설정 > 일반 > 언어 및 지역 > 번역 언어에서 다운로드한 언어가 표시됩니다.";
 "Translate subtitles" = "자막 번역";

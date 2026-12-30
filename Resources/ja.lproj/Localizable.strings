@@ -386,7 +386,6 @@
 "Start recording when the panel opens" = "パネルを開いたら録音を始める";
 "Close the panel after pasting" = "ペーストしたらパネルを閉じる";
 "Saved audio keeps its original speed." = "保存する音声の速さは変わりません。";
-"ElevenLabs speaks at 0.7× to 1.2×." = "ElevenLabsの速さは0.7×から1.2×までです。";
 "Start speaking when the panel opens with text" = "文章のあるパネルを開いたら読み上げを始める";
 "Languages appear here once downloaded in System Settings > General > Language & Region > Translation Languages." = "システム設定 > 一般 > 言語と地域 > 翻訳言語 でダウンロードした言語が表示されます。";
 "Translate subtitles" = "字幕を翻訳する";
