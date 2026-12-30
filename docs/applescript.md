@@ -66,12 +66,12 @@ Synthesize text to an audio file. Returns the saved file path on success.
 
 ```applescript
 tell application "SpeechDock"
-    set savedPath to save audio "This is a test sentence for audio synthesis." to file "/tmp/output.mp3"
+    set savedPath to save audio "This is a test sentence for audio synthesis." to file "/tmp/output.m4a"
 end tell
 ```
 
 - The parent directory must exist
-- The file extension sets the format: `.m4a`, `.wav`, `.aiff` and `.caf` work with every provider, and `.mp3` only with providers that produce MP3 (OpenAI, ElevenLabs and Grok)
+- The file extension sets the format: `.m4a`, `.wav`, `.aiff`, `.aif` and `.caf` work with every provider, and `.mp3` only with providers that produce MP3 (OpenAI, ElevenLabs and Grok). Another extension, or `.mp3` with macOS or Gemini, returns error 1015
 - This command blocks until synthesis is complete
 
 ### translate
@@ -127,7 +127,8 @@ end tell
 ```
 
 - This command blocks until the paste operation completes
-- Requires the System & App Protection Override permission (Accessibility before macOS 27.3)
+- Pasting needs the System & App Protection Override permission (Accessibility before macOS 27.3). Without it the text is copied and `"copied to clipboard"` is returned
+- After `"copied to clipboard"`, look at the target field before pasting again, so that the text is not entered twice
 
 ### show shortcuts
 
@@ -164,7 +165,9 @@ tell application "SpeechDock"
 end tell
 ```
 
-Waits for final recognition (up to 1.5 seconds for cloud and older system recognition), then returns the latest text. Returns an empty string if there is no text, or error 1026 if not recording.
+Waits for final recognition (up to 1.5 seconds for cloud and older system recognition), then returns the latest text. Returns an empty string if there is no text, or error 1026 if quick transcription is not recording.
+
+When recording stops, SpeechDock also tries to paste the transcript into the app you were using when recording started. `stop quick transcription` waits for that attempt and returns the transcript. The return value does not indicate whether the paste succeeded.
 
 ### toggle quick transcription
 
@@ -176,7 +179,7 @@ tell application "SpeechDock"
 end tell
 ```
 
-If not recording, starts recording. If recording, stops and pastes the transcribed text. Returns error 1024 while another recording or transcription is running.
+If not recording, starts recording. If recording, stops and tries to paste the transcribed text into the app you were using when recording started. Returns error 1024 while another recording or transcription is running.
 
 ### Panels, subtitles, and OCR
 
@@ -218,10 +221,11 @@ Setting an invalid value is silently ignored.
 
 ### tts voice (read/write)
 
-The current TTS voice name.
+The current TTS voice, as an identifier of its provider, which can differ from the name shown in Settings: for example `Kyoko` for macOS, `nova` for OpenAI, `eve` for Grok, and a voice ID for ElevenLabs. To find the value, choose the voice in Settings and read `tts voice` with the same provider.
 
 ```applescript
 tell application "SpeechDock"
+    set tts provider to "OpenAI"
     set tts voice to "alloy"
     get tts voice
 end tell
@@ -261,7 +265,7 @@ end tell
 
 ### is speaking (read-only)
 
-Whether TTS is currently speaking or paused.
+Whether TTS is currently speaking or paused. It is false while the audio is still being generated, so false right after `speak text` does not mean that the speech has ended.
 
 ```applescript
 tell application "SpeechDock"
@@ -394,6 +398,8 @@ end tell
 
 ### Quick transcription workflow
 
+Stopping also tries to paste the transcript into the app you were using when recording started, so the original text may appear there besides what the script does with the result.
+
 ```applescript
 tell application "SpeechDock"
     -- Show the floating mic button
@@ -433,7 +439,7 @@ All errors include a human-readable message explaining the issue and how to fix 
 | 1010 | Empty text provided |
 | 1011 | Not currently speaking (cannot pause) |
 | 1012 | Not currently paused (cannot resume) |
-| 1015 | Save path is invalid |
+| 1015 | Save path is invalid, the extension is not supported, or `.mp3` was asked of a provider that does not produce MP3 |
 | 1016 | Save directory does not exist |
 | 1017 | Save operation failed |
 
@@ -447,7 +453,7 @@ All errors include a human-readable message explaining the issue and how to fix 
 | 1023 | File too large for provider |
 | 1024 | A recording or transcription is already running, or the text to resume is being translated or saved |
 | 1025 | Transcription failed |
-| 1026 | Not currently recording (cannot stop) |
+| 1026 | Quick transcription is not recording (cannot stop) |
 
 ### Translation (1030–1039)
 
@@ -468,11 +474,12 @@ All errors include a human-readable message explaining the issue and how to fix 
 | Code | Description |
 |------|-------------|
 | 1050 | Empty text provided |
+| -10000 | The text could not be written to the clipboard |
 
 ## Notes
 
 - **Headless operation**: Commands like `speak text` and `save audio` work without opening any panel.
-- **Blocking commands**: `save audio`, `translate`, `transcribe file`, and `paste text` block the AppleScript caller until completion.
+- **Blocking commands**: `save audio`, `translate`, `transcribe file`, `paste text`, and `stop quick transcription` block the AppleScript caller until completion.
 - **Provider persistence**: Setting a provider via AppleScript persists across sessions (same as changing in Settings).
 - **API keys**: Ensure API keys are configured before using cloud provider commands. Error 1043 will indicate which environment variable to set.
 

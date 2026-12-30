@@ -8,9 +8,9 @@ nav_order: 2
 
 # SpeechDock — Basic Features
 
-SpeechDock makes macOS TTS/STT more flexible and accessible. While macOS includes powerful speech recognition and synthesis engines, there's no convenient way to use them. SpeechDock fills this gap — a menu bar application that makes TTS and STT accessible from anywhere on your Mac.
+SpeechDock is a menu bar app for transcription and speech on macOS. It uses the speech recognition and synthesis that macOS already has and makes them available in any app, from the menu bar and with shortcuts.
 
-It works immediately after installation with no API keys required; a language model may need to download on first use.
+It works without API keys. The first time a language is used, macOS may download its model.
 
 ## Installation
 
@@ -46,8 +46,10 @@ SpeechDock stays in the Dock while a transcription or speech panel, Settings, or
 
 Convert speech to text using the built-in macOS speech recognition engine. No API keys required.
 
-- On macOS 14–15: Uses Apple's SFSpeechRecognizer (auto-restarts at 60-second intervals)
-- On macOS 26+: Uses SpeechAnalyzer framework (no time limits, improved accuracy)
+- On macOS 14–15: Uses Apple's SFSpeechRecognizer, restarting recognition automatically
+- On macOS 26+: Uses the SpeechAnalyzer framework, which has no time limit
+
+If SpeechDock opens its permission setup when you start recording from a microphone, click **Allow...** next to Microphone; if you denied access before, click **Open System Settings...** and allow it there. Then start recording again. On macOS 14 and 15, the macOS provider also needs the Speech Recognition permission. Start speaking when the panel shows **Speak now**. On macOS 26 or later, the microphone is already on while the macOS provider prepares its language model.
 
 ### Audio Sources
 
@@ -120,7 +122,7 @@ Choose the speed at the top of the speech panel, or set any speed from 0.5x to 2
 
 ### Save Audio
 
-Save synthesized audio to a file by pressing `Cmd + S` or clicking **Save**.
+Save synthesized audio to a file by pressing `Cmd + S` or clicking **Save**. The file has the format the audio was generated in; to choose a format, use the AppleScript [`save audio`](applescript.md#save-audio) command.
 
 ## OCR to Speech
 
@@ -174,7 +176,7 @@ The subtitles and the panels share the provider and the target language.
   <figcaption>Quick Transcription — Clicking the button stops recording and pastes the transcribed text at the cursor</figcaption>
 </figure>
 
-A floating microphone button for instant voice input without opening the transcription panel. Perfect for quick dictation into any application.
+A floating microphone button for dictating into another app without opening the transcription panel.
 
 ### How to Use
 
@@ -182,14 +184,14 @@ A floating microphone button for instant voice input without opening the transcr
 2. Click the button or press `Ctrl + Option + M` to start recording
 3. Speak — real-time transcription appears in a floating HUD next to the button
 4. Click again or press `Ctrl + Option + M` to stop
-5. Transcribed text is automatically pasted into the app you were using
+5. SpeechDock tries to paste the text into the app you were using, which needs permission to control that app. If it says the text was copied instead, look at the field and paste it yourself only if the text is not there
 
 ### Features
 
 - **Floating button** — 48px round button, always visible on screen
 - **Draggable** — Drag to any position; position is saved between sessions
 - **Real-time HUD** — Shows transcription text as you speak
-- **Auto-paste** — Transcribed text is pasted when recording stops
+- **Paste** — When recording stops, SpeechDock tries to paste the text into the app you were using; if it shows that the text was copied instead, the text is on the clipboard
 - **Context menu** — Right-click to switch STT provider or hide the button
 
 ### Button States
@@ -222,7 +224,7 @@ The text needs 3 or more characters. Choosing a language does not translate by i
 
 **TTS Language Sync**: When you translate text, the TTS language automatically switches to match the translation target. Reverting to the original restores the previous TTS language.
 
-For more translation options (100+ languages, higher quality), see [Advanced Features](advanced.md#translation-with-external-providers).
+To translate with a cloud provider, see [Advanced Features](advanced.md#translation-with-external-providers).
 
 ## Text Replacement
 
@@ -309,7 +311,7 @@ Only one panel can be open at a time. Opening one closes the other and keeps its
 
 <figure>
   <img src="images/menu-bar.svg" alt="Menu Bar" style="max-width: 350px;">
-  <figcaption>Menu Bar — Quick access to all features</figcaption>
+  <figcaption>The menu bar menu</figcaption>
 </figure>
 
 Click the SpeechDock icon in the menu bar for:
@@ -327,7 +329,7 @@ The text of recordings made in the transcription panel is saved on your Mac when
 
 ## Settings
 
-Open Settings with `Cmd + ,` or from the menu bar. The unified settings window uses a sidebar with the following categories:
+Open Settings with `Cmd + ,` or from the menu bar. It has these pages:
 
 <figure>
   <img src="images/settings-general.svg" alt="General Settings" style="max-width: 720px;">
@@ -368,7 +370,7 @@ For API key settings, see [Advanced Features](advanced.html).
 
 ## Privacy & Security
 
-- **macOS Native**: All audio processed on-device. No data sent externally.
+- **macOS**: Speech and translation run on the Mac. Speech recognition runs on the Mac on macOS 26 or later; on macOS 14 and 15, and when file transcription falls back to the system recognizer, macOS may send audio to Apple's servers.
 - **API Keys**: Stored in macOS Keychain, never transmitted except to the respective provider.
 - **No Telemetry**: SpeechDock does not collect or transmit usage data.
 
@@ -376,7 +378,7 @@ For API key settings, see [Advanced Features](advanced.html).
 
 ### STT not working
 
-1. Check Microphone permission is granted
+1. Check that the microphone is allowed. On macOS 14 and 15, the macOS provider also needs **System Settings** > **Privacy & Security** > **Speech Recognition**
 2. For System/App Audio, check Screen Recording permission
 3. Try restarting the app
 
@@ -388,14 +390,15 @@ For API key settings, see [Advanced Features](advanced.html).
 
 ### Shortcuts not responding
 
-1. Check that System & App Protection Override (Accessibility before macOS 27.3) is allowed
-2. Look for conflicts with other applications
-3. Reset shortcuts to defaults in Settings
+1. If nothing opens, look in **Settings** > **Shortcuts** for a shortcut that could not be registered or is used twice
+2. Choose another shortcut if another app uses the same one, or restore the defaults there
+3. If the panel opens but the selected text is not read or the text is not pasted, allow System & App Protection Override (Accessibility before macOS 27.3)
 
 ### OCR not working
 
 1. Check Screen Recording permission is granted
 2. Try selecting a larger region with clearer text
+3. If it still fails after you allow Screen Recording, quit and reopen SpeechDock
 
 ---
 

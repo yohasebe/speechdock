@@ -8,7 +8,7 @@ nav_order: 3
 
 # SpeechDock — Advanced Features
 
-This page covers features that require API keys from cloud providers. These are optional enhancements — SpeechDock works fully with macOS native STT/TTS without any API keys.
+This page covers the features that use cloud providers and their API keys. They are optional: SpeechDock works with macOS speech recognition and synthesis without any key.
 
 ## API Key Setup
 
@@ -26,10 +26,10 @@ To use cloud providers, open **Settings** > **API Keys** and click **Add Key...*
 | **ElevenLabs** | [ElevenLabs Settings](https://elevenlabs.io/app/settings/api-keys) | `ELEVENLABS_API_KEY` |
 | **Grok (xAI)** | [xAI Console](https://console.x.ai/) | `XAI_API_KEY` (`GROK_API_KEY` also accepted) |
 
-API keys are securely stored in macOS Keychain. Alternatively, you can set environment variables for development. Grok also accepts the older name `GROK_API_KEY`; `XAI_API_KEY` is used when both are set, and saving a Grok key in Settings stores it as `XAI_API_KEY` and removes the item saved under the older name.
+API keys are stored in the macOS Keychain. Environment variables can be used instead. Grok also accepts the older name `GROK_API_KEY`; `XAI_API_KEY` is used when both are set, and saving a Grok key in Settings stores it as `XAI_API_KEY` and removes the item saved under the older name.
 
 ### 1Password References
-{: #1password-references }
+{: #op-references }
 
 Instead of the key itself, a field (or an environment variable) can hold a 1Password secret reference such as `op://Private/OpenAI/credential`. SpeechDock reads it with the [1Password CLI](https://developer.1password.com/docs/cli/) (`op`), found on your `PATH`, in `/opt/homebrew/bin` or in `/usr/local/bin`.
 
@@ -49,31 +49,31 @@ Setup, on each Mac that runs SpeechDock (the CLI is not synced with your 1Passwo
 
 ## Cloud STT Providers
 
-Cloud providers offer higher accuracy, more language support, and specialized features compared to macOS native STT.
+Each cloud provider has its own models for real-time transcription.
 
-| Provider | Models | Features |
+| Provider | Models | Notes |
 |----------|--------|----------|
-| **OpenAI** | GPT Realtime Whisper, GPT Live Transcribe, GPT Transcribe | Streaming deltas (Whisper), high accuracy, 100+ languages |
-| **Google Gemini** | Gemini 3.5 Transcribe Live, Gemini 3.8 Live | Streaming speech-to-text; file transcription uses Gemini 3.8 Flash |
-| **ElevenLabs** | Scribe v3 Live | Low latency, natural punctuation |
-| **Grok** | Grok STT | xAI's dedicated streaming speech-to-text |
+| **OpenAI** | GPT Realtime Whisper, GPT Live Transcribe, GPT Transcribe | File transcription uses GPT Transcribe |
+| **Google Gemini** | Gemini 3.5 Transcribe Live, Gemini 3.8 Live | File transcription uses Gemini 3.8 Flash |
+| **ElevenLabs** | Scribe v3 Live | File transcription uses Scribe v3 |
+| **Grok** | Grok STT | File transcription uses the xAI Speech to Text API |
 
 Select the provider in **Settings** > **Transcription**.
 
 ## Cloud TTS Providers
 
-Cloud TTS provides natural-sounding voices with various styles and languages.
+Each cloud provider has its own voices.
 
 | Provider | Models | Voices |
 |----------|--------|--------|
 | **OpenAI** | GPT Audio 1.5 | alloy, ash, ballad, cedar, coral, echo, fable, marin, nova, onyx, sage, shimmer, verse |
 | **Google Gemini** | Gemini 3.8 Flash TTS (default), Gemini 3.8 Flash-Lite TTS | 30 multilingual voices (Zephyr, Kore, Puck, etc.) |
-| **ElevenLabs** | Eleven v3, Eleven Flash v2.5 | Large voice library |
+| **ElevenLabs** | Eleven v3, Eleven Flash v2.5 | The voices of your ElevenLabs account |
 | **Grok** | Grok TTS | 26 voices including eve, ara, rex, sal and leo (25+ languages, auto-detected) |
 
 OpenAI reads the text in parts, and playback starts when the first part is ready. Each part is checked against your text; a part that was not read as written is left out, and the panel says so when playback ends. Saving audio requires every part to be read as written. The check uses the text the model reports, so a small mispronunciation can go unnoticed.
 
-Gemini TTS playback speed can be adjusted from 0.5–2.0x. Saved audio retains its original pace.
+For the speed of playback and of saved audio, see [TTS Speed Control](#tts-speed-control-save-audio).
 
 ### Voice Tags (Expressive Markup)
 
@@ -106,15 +106,15 @@ Route TTS playback to any audio output device (speakers, headphones, virtual dev
 
 Transcribe pre-recorded audio files. Available with cloud STT providers and macOS native (macOS 26+).
 
-| Provider | Formats | Max Size | Max Duration | API |
+| Provider | Formats accepted | Max Size | Max Duration | API |
 |----------|---------|----------|--------------|-----|
-| **macOS** (26+) | MP3, WAV, M4A, AAC, AIFF, FLAC, MP4 | 100 MB | No limit | SpeechAnalyzer; system recognition fallback |
-| **OpenAI** | MP3, WAV, M4A, FLAC, WebM, OGG, MP4 | 25 MB | Unlimited | GPT Transcribe |
-| **Gemini** | MP3, WAV, AAC, OGG, FLAC | 14 MB | ~10 min | generateContent |
-| **ElevenLabs** | MP3, WAV, M4A, OGG, FLAC | 25 MB | ~2 hours | Scribe v3 |
-| **Grok** | MP3, WAV, M4A, AAC, OGG, FLAC, WebM, MP4 | 100 MB | No limit | xAI Speech to Text |
+| **macOS** (26+) | MP3, WAV, M4A, AAC, AIFF, WebM, OGG, FLAC, MP4 | 100 MB | No limit | SpeechAnalyzer; system recognition fallback |
+| **OpenAI** | MP3, WAV, M4A, WebM, OGG, FLAC, MP4 | 25 MB | No limit | GPT Transcribe |
+| **Gemini** | MP3, WAV, M4A, AAC, AIFF, WebM, OGG, FLAC, MP4 | 14 MB | ~10 min | generateContent |
+| **ElevenLabs** | MP3, WAV, M4A, AAC, AIFF, WebM, OGG, FLAC, MP4 | 25 MB | ~2 hours | Scribe v3 |
+| **Grok** | MP3, WAV, M4A, AAC, WebM, OGG, FLAC, MP4 | 100 MB | No limit | xAI Speech to Text |
 
-**Note**: macOS file transcription requires macOS 26 or later and no API key. SpeechAnalyzer processes supported languages on-device; fallback recognition may use Apple’s servers and require an internet connection.
+These are the formats the chooser and the drop areas accept; whether a file can be decoded also depends on the provider. macOS file transcription requires macOS 26 or later and no API key. SpeechAnalyzer processes supported languages on-device; fallback recognition may use Apple’s servers and require an internet connection.
 
 ### How to Transcribe
 
@@ -126,19 +126,16 @@ Point at **Transcribe Audio File...** to see the formats and limits of the curre
 
 ## Translation with External Providers
 
-While macOS on-device translation supports ~18 languages, cloud providers offer:
-- 25+ languages (all languages in the language list)
-- Higher translation quality using LLMs
-- Works on macOS 14+ (no macOS 26 requirement)
+macOS translates on the Mac, into about 18 languages, and needs macOS 26. Cloud providers translate into any of the 25 languages listed under [Language Selection](#language-selection), and work on macOS 14 or later.
 
 ### Translation Providers and Models
 
 | Provider | Models | Notes |
 |----------|--------|-------|
 | **macOS** (default) | System | On-device, no API key, macOS 26+ |
-| **OpenAI** | GPT-5.4 Mini (default), GPT-6 Luna | Fast, high quality |
-| **Gemini** | Gemini 3.5 Flash Lite (default), Gemini 3.1 Pro (Preview) | Fast, multilingual |
-| **Grok** | Grok 4.20 Fast (default), Grok 4.7 | Fast translation |
+| **OpenAI** | GPT-5.4 Mini (default), GPT-6 Luna | API key |
+| **Gemini** | Gemini 3.5 Flash Lite (default), Gemini 3.1 Pro (Preview) | API key |
+| **Grok** | Grok 4.20 Fast (default), Grok 4.7 | API key |
 
 ### Switching Translation Provider
 
@@ -164,20 +161,20 @@ Subtitles can be translated as you speak. This works with all audio sources (mic
 
 ### Translation Providers for Subtitles
 
-| Provider | Debounce | Best For |
-|----------|----------|----------|
-| **macOS** | 200ms | Fast, local, privacy-focused |
-| **OpenAI** | 400ms | High quality, many languages |
-| **Gemini** | 350ms | Good balance of speed and quality |
-| **Grok** | 350ms | Fast translation |
+| Provider | Wait after the last change to the text |
+|----------|----------|
+| **macOS** | 200 ms |
+| **OpenAI** | 400 ms |
+| **Gemini** | 350 ms |
+| **Grok** | 350 ms |
 
-**Note**: Subtitle translation uses the provider's default model for optimal performance. This is independent of the model selected in the panel translation settings.
+Subtitle translation uses each provider's default model, whatever model is chosen for the panels.
 
 ### Features
 
-- **Caching** — Repeated phrases are translated instantly from cache (up to 200 entries)
-- **Context-aware** — LLM providers use recent sentences as context for better translations
-- **Pause detection** — Automatically triggers translation after 1.5 seconds of silence
+- **Cache** — A phrase translated before is taken from a cache (up to 200 entries)
+- **Context** — Cloud providers receive the recent sentences as context
+- **Finished sentences** — The wait in the table does not apply to a sentence the recognizer has finished
 - **Shared settings** — The subtitles and the panels share the provider and the target language
 
 ### Limitations
@@ -190,28 +187,26 @@ Subtitles can be translated as you speak. This works with all audio sources (mic
 
 Cloud STT detects the language or uses the one you choose. macOS STT needs a chosen language and starts with the language of your Mac. Cloud TTS generally detects the language from the text; the manual TTS language picker is available for ElevenLabs and Grok.
 
+The languages to choose from, also as translation targets: English, Japanese, Chinese, Korean, Spanish, French, German, Italian, Portuguese, Russian, Arabic, Hindi, Dutch, Polish, Turkish, Indonesian, Vietnamese, Thai, Bengali, Gujarati, Kannada, Malayalam, Marathi, Tamil and Telugu. Which of them work depends on the provider.
+
 ## TTS Speed Control (Save Audio)
 
-When saving audio to a file, speed is controlled differently from real-time playback:
+The speed is set from 0.5x to 2.0x in Settings and in the speech panel, and from 0.25 to 4.0 with the AppleScript `tts speed` property. It can be changed during playback.
 
-| Provider | Parameter | Range | Notes |
-|----------|-----------|-------|-------|
-| OpenAI | — | 0.5–2.0 (playback) | GPT Audio 1.5 uses local playback rate only; saved audio retains its original pace |
-| ElevenLabs | — | 0.5–2.0 (playback) | Local playback rate only; saved audio retains its original pace |
-| Gemini | — | 0.5–2.0 (playback) | Gemini 3.8 TTS uses local playback rate only; saved audio retains its original pace. No pace instructions are added to the text |
-| macOS | Words per minute | 50–500 | Based on 175 wpm baseline |
-| Grok | — | — | No speed parameter; wrap text with `<slow>...</slow>` or `<fast>...</fast>` for pacing |
+| Provider | Playback | Saved audio |
+|----------|----------|-------------|
+| macOS | Chosen speed | Chosen speed |
+| OpenAI, Gemini, ElevenLabs, Grok | Chosen speed | Original speed |
 
-The playback ranges are those of the slider in Settings; the AppleScript `tts speed` property accepts 0.25 to 4.0 for every provider.
+With Grok, text can also be wrapped in `<slow>...</slow>` or `<fast>...</fast>`.
 
-For real-time playback, speed is controlled locally via audio processing for providers that support it, allowing dynamic adjustment during playback.
 
 ## Privacy Considerations
 
 When using cloud providers:
 - Audio to transcribe and text to read aloud or translate are sent to the respective provider's API for processing
 - Each provider has its own privacy policy and data retention rules
-- For maximum privacy, use macOS native providers (all processing on-device)
+- macOS speech and translation run on the Mac. macOS speech recognition runs on the Mac on macOS 26 or later; on macOS 14 and 15, and when file transcription falls back to the system recognizer, macOS may send audio to Apple's servers
 - API keys are stored in macOS Keychain and never shared between providers
 
 
@@ -219,7 +214,7 @@ When using cloud providers:
 
 The floating mic supports accessibility activation and shows a one-time hint; Reduce Motion disables its pulse. Panels have opaque backgrounds.
 
-File transcription appends to the text already in the panel. An empty recognition result leaves it unchanged. The chooser and drop areas accept MP3, WAV, M4A, AAC, AIFF/AIF, WebM, OGG, FLAC, and MP4, except AAC and AIFF/AIF with OpenAI; decoding still depends on the chosen provider. Local macOS transcription allows up to 100 MB with no duration limit. Cloud providers retain their displayed size limits. Speech recognition downloads its initial language model before opening the microphone, shows progress separately, and can be cancelled.
+File transcription appends to the text already in the panel. An empty recognition result leaves it unchanged. The chooser and drop areas accept MP3, WAV, M4A, AAC, AIFF/AIF, WebM, OGG, FLAC, and MP4, except AAC and AIFF/AIF with OpenAI, and AIFF/AIF with Grok; decoding still depends on the chosen provider. Local macOS transcription allows up to 100 MB with no duration limit. Cloud providers retain their displayed size limits. While speech recognition downloads a language model for the first time, it shows progress separately and can be cancelled.
 
 Stopping subtitles keeps the overlay and its text visible. Use Close to remove it. Alerts and save dialogs attach to the active window. Window positions are fitted to connected displays after a display change. If an automatic paste cannot be confirmed, SpeechDock leaves the text on the clipboard and says so. Shortcut registration failures and duplicate panel shortcuts appear in Settings.
 

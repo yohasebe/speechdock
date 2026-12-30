@@ -12,13 +12,13 @@
 
 ## What is SpeechDock?
 
-**Transcribe any audio on your Mac** — Not just your voice through the microphone, but also system-wide audio or sound from a specific app. If your Mac can hear it, SpeechDock can turn it into text in real time.
+**Transcription** — SpeechDock turns speech into text as it is spoken. The audio can come from a microphone, from everything your Mac plays, or from one app.
 
-**Hear any text on your screen** — Selected text, typed text, pasted content, or text captured via OCR from any screen region. If you can see it, SpeechDock can read it aloud.
+**Speech** — SpeechDock reads text aloud: text you select in another app, type or paste into its panel, or pick from a region of the screen.
 
-**Live subtitles and translation** — Display real-time transcription as on-screen subtitles, with optional translation into 100+ languages using on-device or cloud providers.
+**Subtitles and translation** — The transcription can be shown as subtitles on the screen and translated into up to 25 languages, on the Mac or with a cloud provider.
 
-**Always accessible from your menu bar** — Global hotkeys let you use STT and TTS from anywhere, without switching apps. Works immediately after installation with no API keys required. Cloud providers are optional enhancements.
+**In the menu bar** — SpeechDock runs from the menu bar and from shortcuts that work in any app. It works without API keys; cloud providers are optional.
 
 <p align="center">
   <img src="docs/images/stt-panel.svg" alt="Transcription panel" width="720">
@@ -56,7 +56,7 @@ Convert speech to text using:
 | **ElevenLabs** | Scribe v3 Live | Required |
 | **Grok** | Grok STT | Required |
 
-**Note**: On macOS 26+, the native STT uses Apple's new SpeechAnalyzer framework, providing real-time transcription without time limits and improved performance.
+On macOS 26 or later, the macOS provider uses SpeechAnalyzer for real-time transcription, which has no time limit.
 
 ### Text-to-Speech (TTS)
 
@@ -66,13 +66,13 @@ Convert text to speech using:
 |----------|--------|---------|
 | **macOS Native** | System Default | Not required |
 | **OpenAI** | GPT Audio 1.5 | Required |
-| **Google Gemini** | Gemini 3.8 Flash TTS (default), Gemini 3.8 Flash-Lite TTS — expressive, multilingual | Required |
+| **Google Gemini** | Gemini 3.8 Flash TTS (default), Gemini 3.8 Flash-Lite TTS | Required |
 | **ElevenLabs** | Eleven v3, Flash v2.5 | Required |
 | **Grok** | Grok TTS — 26 voices, 25+ languages | Required |
 
-Gemini TTS playback speed can be adjusted from 0.5–2.0x. Saved audio retains its original pace.
+The speed is set from 0.5x to 2.0x. With cloud providers it applies to playback, and saved audio keeps its original speed; with macOS it is also in the saved audio.
 
-**Voice tags**: Gemini 3.8, Grok TTS, and ElevenLabs v3 support expressive inline tags like `[whispers]`, `[laughs]`, `[excited]`, and (for Grok) wrapping tags like `<whisper>...</whisper>`, `<slow>...</slow>`. Paste or type tags directly into the speech panel; **Voice Tags for Expression** in the panel's "…" menu opens each provider's tag documentation.
+**Voice tags**: Gemini 3.8, Grok TTS, and ElevenLabs v3 accept inline tags like `[whispers]`, `[laughs]`, `[excited]`, and (for Grok) wrapping tags like `<whisper>...</whisper>`, `<slow>...</slow>`. Paste or type tags directly into the speech panel; **Voice Tags for Expression** in the panel's "…" menu opens each provider's list of tags.
 
 ### OCR to Speech
 
@@ -106,13 +106,13 @@ Turn them on with `Ctrl + Option + S`, in the menu bar menu, or in the transcrip
 
 ### Quick Transcription
 
-A floating microphone button for instant voice input without opening the transcription panel:
+A floating microphone button for dictating into another app without opening the transcription panel:
 
 1. Choose **Show Floating Mic** in the menu bar menu
 2. Click the button or press `Ctrl + Option + M` to start recording
 3. Speak — real-time transcription appears in a floating HUD
 4. Click again or press `Ctrl + Option + M` to stop
-5. Transcribed text is automatically pasted into the app you were using
+5. SpeechDock tries to paste the text into the app you were using, which needs permission to control that app. If it says the text was copied instead, look at the field and paste it yourself only if the text is not there
 
 The button can be dragged anywhere on screen, and its position is saved.
 
@@ -122,10 +122,10 @@ The button can be dragged anywhere on screen, and its position is saved.
 - Global keyboard shortcuts for STT and TTS
 - Customizable panel shortcuts with modifier key support
 - Panel windows for real-time transcription with paste target selection
-- Panel windows for TTS with text editing and word highlighting
+- Panel windows for TTS with text editing
 - Panels stay in front of other apps while in use, always, or never
 - Audio output device selection for TTS
-- Save synthesized audio to file (M4A/MP3 format)
+- Save synthesized audio to a file in the format it was generated in; the AppleScript `save audio` command can choose another format
 - Language selection for STT and TTS
 - Speed control for TTS playback
 - Voice and model selection per provider
@@ -137,8 +137,8 @@ The button can be dragged anywhere on screen, and its position is saved.
 - Real-time character and word count display
 - Automatic WebSocket reconnection with exponential backoff
 - [AppleScript support](docs/applescript.md) for automation
-- File transcription appends to the text already in the panel, and Settings show shortcut conflicts
-- AppleScript panel toggles only change visibility. Explicit hide commands stop and close panels; subtitle Stop leaves the overlay visible.
+- File transcription appends to the text already in the panel
+- Settings show shortcuts that could not be registered or are used twice
 - Automatic updates via Sparkle
 - Launch at login option
 
@@ -183,7 +183,7 @@ To use cloud providers, you need to configure API keys:
    - **ElevenLabs**: [ElevenLabs Settings](https://elevenlabs.io/app/settings/api-keys)
    - **Grok (xAI)**: [xAI Console](https://console.x.ai/)
 
-API keys are securely stored in macOS Keychain. **Check** and **Save** send the key to its provider to verify it. The field also accepts a 1Password reference (`op://vault/item/field`), read with the 1Password CLI; see [Advanced Features](https://yohasebe.github.io/speechdock/advanced.html#1password-references). Environment variables work too (`OPENAI_API_KEY`, `GEMINI_API_KEY`, `ELEVENLABS_API_KEY`, `XAI_API_KEY`; the older `GROK_API_KEY` is still accepted); a variable that is set is used instead of a key saved in Settings.
+API keys are stored in the macOS Keychain. **Check** and **Save** send the key to its provider to verify it. The field also accepts a 1Password reference (`op://vault/item/field`), read with the 1Password CLI; see [Advanced Features](https://yohasebe.github.io/speechdock/advanced.html#op-references). Environment variables work too (`OPENAI_API_KEY`, `GEMINI_API_KEY`, `ELEVENLABS_API_KEY`, `XAI_API_KEY`; the older `GROK_API_KEY` is still accepted); a variable that is set is used instead of a key saved in Settings.
 
 When the saved translation provider cannot be used, the panel and subtitles use another available provider. The translate button names it, and its menu gives the reason, such as “API key not set.” Your saved preference is retained.
 
@@ -250,7 +250,7 @@ While SpeechDock is recording, the item that started the recording stops it. **S
 
 ### Settings
 
-Open Settings with `Cmd + ,` or from the menu bar. The unified settings window uses a sidebar with the following categories:
+Open Settings with `Cmd + ,` or from the menu bar. It has these pages:
 
 - **General**: Launch at login, when panels stay in front, text size, permissions
 - **Transcription**: Provider, model, language, audio input, automatic stop, panel behavior, history
@@ -278,7 +278,7 @@ Only one panel can be open at a time. Opening one closes the other and keeps its
 
 ### STT not working
 
-1. Check microphone permission is granted
+1. Check that the microphone is allowed. On macOS 14 and 15, the macOS provider also needs **System Settings** > **Privacy & Security** > **Speech Recognition**
 2. Verify API key is configured (for cloud providers)
 3. Try macOS native provider to test basic functionality
 4. For System/App Audio, check Screen Recording permission
@@ -292,9 +292,9 @@ Only one panel can be open at a time. Opening one closes the other and keeps its
 
 ### Shortcuts not responding
 
-1. Check that System & App Protection Override (Accessibility before macOS 27.3) is allowed
-2. Look for conflicts with other applications
-3. Reset shortcuts to defaults in Settings
+1. If nothing opens, look in **Settings** > **Shortcuts** for a shortcut that could not be registered or is used twice
+2. Choose another shortcut if another app uses the same one, or restore the defaults there
+3. If the panel opens but the selected text is not read or the text is not pasted, allow System & App Protection Override (Accessibility before macOS 27.3)
 
 ### System Audio / App Audio not working
 
@@ -310,8 +310,8 @@ Only one panel can be open at a time. Opening one closes the other and keeps its
 
 ## Privacy & Security
 
-- **API Keys**: Stored securely in macOS Keychain, never transmitted except to the respective provider
-- **macOS Native**: Audio processed entirely on-device, no data sent externally
+- **API Keys**: Stored in the macOS Keychain and sent only to their own provider
+- **macOS**: Speech and translation run on the Mac. Speech recognition runs on the Mac on macOS 26 or later; on macOS 14 and 15, and when file transcription falls back to the system recognizer, macOS may send audio to Apple's servers
 - **Cloud Providers**: Audio to transcribe and text to read aloud or translate are sent to provider APIs (OpenAI, Google, ElevenLabs, Grok) for processing according to their privacy policies
 - **No Telemetry**: SpeechDock does not collect or transmit usage data
 
@@ -333,4 +333,4 @@ SpeechDock is free and open source. If you find it useful, please consider suppo
 
 ## Contributing
 
-Contributions are welcome! Please open an issue or pull request on GitHub.
+Contributions are welcome. Open an issue or a pull request on GitHub; see [CONTRIBUTING.md](CONTRIBUTING.md).

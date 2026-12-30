@@ -24,11 +24,11 @@ nav_order: 1
 
 ## What is SpeechDock?
 
-**Hear any text on your screen** — Selected text, typed text, pasted content, or text captured via OCR from any screen region. If you can see it, SpeechDock can read it aloud.
+**Speech** — SpeechDock reads text aloud: text you select in another app, type or paste into its panel, or pick from a region of the screen.
 
-**Transcribe any audio on your Mac** — Your voice through the microphone, system-wide audio, or sound from a specific app. If your Mac can hear it, SpeechDock can turn it into text in real time.
+**Transcription** — SpeechDock turns speech into text as it is spoken. The audio can come from a microphone, from everything your Mac plays, or from one app.
 
-A menu bar app that makes STT and TTS accessible from anywhere on your Mac with global hotkeys. Works immediately after installation — no API keys required; a language model may need to download on first use.
+SpeechDock runs from the menu bar and from shortcuts that work in any app. It works without API keys; the first time a language is used, macOS may download its model.
 
 ---
 
@@ -43,21 +43,21 @@ A menu bar app that makes STT and TTS accessible from anywhere on your Mac with 
 ## Key Features
 
 ### Speech-to-Text (STT)
-- **Any audio source** — Microphone, System Audio, or specific App Audio
+- **Audio sources** — Microphone, system audio, or the audio of one app
 - **Real-time transcription** — See text as you speak
 - **Subtitles** — Floating overlay for presentations and meetings
 - **Floating mic** — Dictate into any app without opening a panel
 
 ### Text-to-Speech (TTS)
-- **Any text source** — Type, paste, select in other apps, or OCR from screen
-- **Natural voices** — Use macOS built-in or cloud provider voices
+- **Text sources** — Typed or pasted text, a selection in another app, or text on the screen
+- **Voices** — The voices of macOS or of a cloud provider
 - **Speed control** — Adjust playback speed in real-time (0.5x to 2.0x)
 - **Save audio** — Export speech to audio files
 
 ### Translation
 - **On-device translation** — No API keys required (macOS 26+)
-- **18+ languages** — Translate between major languages
-- **TTS integration** — Automatically read translated text
+- **Languages** — About 18 on the Mac, up to 25 with a cloud provider
+- **With speech** — A translated text can be read aloud in the speech panel
 
 ### Cloud Providers (Optional)
 - **OpenAI** — GPT Realtime Whisper / GPT Live Transcribe / GPT Transcribe (STT), GPT Audio 1.5 (TTS)
