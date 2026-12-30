@@ -26,11 +26,45 @@ lang: ja
 
 ## SpeechDockとは？
 
-**読み上げ** — テキストを読み上げます。ほかのアプリで選択した文章、パネルに入力またはペーストした文章、画面の一部から読み取った文字が対象です。
+**読み上げ**: テキストを読み上げます。ほかのアプリで選択した文章、パネルに入力またはペーストした文章、画面の一部から読み取った文字が対象です。
 
-**文字起こし** — 話された言葉を、その場でテキストにします。音声は、マイク、Macが再生するすべての音、または1つのアプリの音から選べます。
+**文字起こし**: 話された言葉を、その場でテキストにします。音声は、マイク、Macが再生するすべての音、または1つのアプリの音から選べます。
 
 メニューバーと、どのアプリでも使えるショートカットから操作します。APIキーなしで使えます。ある言語を初めて使うときは、macOSがその言語のモデルをダウンロードすることがあります。
+
+---
+
+## 最初に
+
+1. Homebrewまたは `.dmg` で、[SpeechDockをインストール](basics_ja.md#installation)します。
+2. [最初の録音と読み上げ](basics_ja.md#first-steps)を試します。APIキーは要りません。
+3. どのアプリでも `Ctrl + Option + /` を押すと、主なコマンドが並びます。
+
+---
+
+## 目的から探す
+
+| したいこと | 操作 | ガイド |
+|:---|:----|:------|
+| マイク、Macが再生するすべての音、または1つのアプリの音を文字起こしする | `Ctrl + Option + R` | [文字起こし](basics_ja.md#transcription) |
+| フローティングマイクで、ほかのアプリに音声で入力する | `Ctrl + Option + M` | [フローティングマイク](basics_ja.md#floating-mic) |
+| 文字起こしを字幕として表示し、翻訳する | `Ctrl + Option + S` で字幕を表示し、字幕の上のボタンで録音と翻訳をする | [字幕](basics_ja.md#subtitles) |
+| 音声ファイルを文字起こしする | メニューの **音声ファイルを文字起こし...** | [音声ファイルの文字起こし](advanced_ja.md#audio-file-transcription) |
+| 選択、入力、ペーストしたテキストを読み上げる | `Ctrl + Option + T` | [読み上げ](basics_ja.md#speech) |
+| 画面の文字を読み上げる | `Ctrl + Option + Shift + O` を押し、文字の上をドラッグして、**読み上げ** を押す | [画面の文字を読み上げ](basics_ja.md#speak-text-on-screen) |
+| パネルのテキストを翻訳する | パネルの翻訳のボタン | [翻訳](basics_ja.md#translation) |
+| クラウドプロバイダを使う | **設定** > **APIキー** | [APIキーの設定](advanced_ja.md#api-key-setup) |
+| スクリプトからSpeechDockを動かす | AppleScript | [AppleScript](applescript_ja.md) |
+
+---
+
+## ガイド
+
+| ページ | 内容 |
+|:-----|:---------|
+| [基本機能](basics_ja.md) | 文字起こし、読み上げ、字幕、フローティングマイク、翻訳、ショートカット、設定、トラブルシューティング |
+| [高度な機能](advanced_ja.md) | クラウドプロバイダ、APIキー、1Passwordの参照、ファイルの文字起こし、字幕の翻訳 |
+| [AppleScript](applescript_ja.md) | コマンド、プロパティ、例、エラーコード |
 
 ---
 
@@ -39,50 +73,6 @@ lang: ja
 <p align="center">
   <img src="images/architecture.png" alt="SpeechDock アーキテクチャ" style="max-width: 720px;">
 </p>
-
----
-
-## 主な機能
-
-### 文字起こし (STT)
-- **音声ソース** — マイク、システム音声、1つのアプリの音声
-- **リアルタイム文字起こし** — 話しながらテキストを確認
-- **字幕** — プレゼンや会議用のフローティングオーバーレイ
-- **フローティングマイク** — パネルを開かずに、どのアプリにも音声入力
-
-### 音声合成 (TTS)
-- **テキストソース** — 入力またはペーストした文章、ほかのアプリでの選択、画面上の文字
-- **音声** — macOSの声、またはクラウドプロバイダの声
-- **速度調整** — リアルタイムで再生速度を調整（0.5x〜2.0x）
-- **音声保存** — 音声をファイルにエクスポート
-
-### 翻訳
-- **オンデバイス翻訳** — APIキー不要（macOS 26以降）
-- **言語** — Mac上では約18言語、クラウドプロバイダでは最大25言語
-- **読み上げとの連携** — 翻訳した文章を読み上げパネルで読み上げられます
-
-### クラウドプロバイダ（オプション）
-- **OpenAI** — GPT Realtime Whisper / GPT Live Transcribe / GPT Transcribe（STT）、GPT Audio 1.5（TTS）
-- **Google Gemini** — Gemini 3.5 Transcribe Live / 3.8 Live、ファイルは Gemini 3.8 Flash（STT）、Gemini 3.8 Flash / Flash-Lite TTS（TTS）
-- **ElevenLabs** — Scribe v3（STT）、Eleven v3（TTS）
-- **Grok (xAI)** — Grok STT（STT）、Grok TTS（TTS）
-
----
-
-## 動作環境
-
-- macOS 14.0 (Sonoma) 以降
-- Apple Silicon Mac (M1/M2/M3/M4)
-
----
-
-## ドキュメント
-
-| ページ | 説明 |
-|:-------|:-----|
-| [基本機能](basics_ja.html) | インストール、STT、TTS、OCR、字幕、ショートカット |
-| [高度な機能](advanced_ja.html) | クラウドプロバイダ、APIキー、ファイル文字起こし |
-| [AppleScript](applescript_ja.html) | 自動化とスクリプティング |
 
 ---
 
@@ -99,13 +89,13 @@ lang: ja
 </figure>
 
 <figure>
-  <img src="images/ja/quick-transcription.svg" alt="Quick Transcription" style="max-width: 720px;">
-  <figcaption>クイック入力 — ボタンをクリックすると録音が停止し、文字起こしテキストがカーソル位置にペーストされます</figcaption>
+  <img src="images/ja/quick-transcription.svg" alt="Floating Mic" style="max-width: 720px;">
+  <figcaption>フローティングマイク。もう一度クリックすると録音が止まります</figcaption>
 </figure>
 
 <figure>
   <img src="images/ja/subtitle-overlay.svg" alt="Subtitles" style="max-width: 100%;">
-  <figcaption>字幕 — リアルタイム文字起こしをフローティング字幕として表示</figcaption>
+  <figcaption>字幕</figcaption>
 </figure>
 
 ---

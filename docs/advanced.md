@@ -14,7 +14,7 @@ This page covers the features that use cloud providers and their API keys. They 
 
 <figure>
   <img src="images/settings-apikeys.svg" alt="API Keys Settings" style="max-width: 720px;">
-  <figcaption>API Keys — One row for each cloud provider</figcaption>
+  <figcaption>API Keys: one row for each cloud provider</figcaption>
 </figure>
 
 To use cloud providers, open **Settings** > **API Keys** and click **Add Key...** beside the provider:
@@ -47,7 +47,7 @@ Setup, on each Mac that runs SpeechDock (the CLI is not synced with your 1Passwo
 - SpeechDock runs `op` only if it is signed by 1Password; otherwise the reference fails with "1Password CLI (op) could not be verified".
 - `op` is started as its own process for macOS privacy purposes, as when you run it in a terminal, so it can reach the 1Password app. On a macOS version where this is not possible, references may fail with "not signed in".
 
-## Cloud STT Providers
+## Cloud Providers for Transcription
 
 Each cloud provider has its own models for real-time transcription.
 
@@ -60,7 +60,7 @@ Each cloud provider has its own models for real-time transcription.
 
 Select the provider in **Settings** > **Transcription**.
 
-## Cloud TTS Providers
+## Cloud Providers for Speech
 
 Each cloud provider has its own voices.
 
@@ -73,7 +73,7 @@ Each cloud provider has its own voices.
 
 OpenAI reads the text in parts, and playback starts when the first part is ready. Each part is checked against your text; a part that was not read as written is left out, and the panel says so when playback ends. Saving audio requires every part to be read as written. The check uses the text the model reports, so a small mispronunciation can go unnoticed.
 
-For the speed of playback and of saved audio, see [TTS Speed Control](#tts-speed-control-save-audio).
+For the speed of playback and of saved audio, see [Speed of Playback and Saved Audio](#speed-of-playback-and-saved-audio).
 
 ### Voice Tags (Expressive Markup)
 
@@ -95,16 +95,16 @@ Each provider offers different voices and models. Select them in:
 
 ### Audio Output Device
 
-Route TTS playback to any audio output device (speakers, headphones, virtual devices). Select in **Settings** > **Speech** or in the speech panel's "…" menu.
+Speech can be played on any audio output device (speakers, headphones, virtual devices). Choose it in **Settings** > **Speech** or in the speech panel's "…" menu.
 
 ## Audio File Transcription
 
 <figure>
   <img src="images/file-transcription.svg" alt="File Transcription" style="max-width: 720px;">
-  <figcaption>File Transcription — Drag and drop audio files to transcribe</figcaption>
+  <figcaption>Drop an audio file on the transcription panel</figcaption>
 </figure>
 
-Transcribe pre-recorded audio files. Available with cloud STT providers and macOS native (macOS 26+).
+Audio files can be transcribed with a cloud provider, or with macOS on macOS 26 or later.
 
 | Provider | Formats accepted | Max Size | Max Duration | API |
 |----------|---------|----------|--------------|-----|
@@ -134,7 +134,7 @@ macOS translates on the Mac, into about 18 languages, and needs macOS 26. Cloud 
 |----------|--------|-------|
 | **macOS** (default) | System | On-device, no API key, macOS 26+ |
 | **OpenAI** | GPT-5.4 Mini (default), GPT-6 Luna | API key |
-| **Gemini** | Gemini 3.5 Flash Lite (default), Gemini 3.1 Pro (Preview) | API key |
+| **Gemini** | Gemini 3.5 Flash Lite (default), Gemini 3.1 Pro | API key |
 | **Grok** | Grok 4.20 Fast (default), Grok 4.7 | API key |
 
 ### Switching Translation Provider
@@ -144,20 +144,20 @@ macOS translates on the Mac, into about 18 languages, and needs macOS 26. Cloud 
 
 ### Translation Provider Selection
 
-The translation provider is independent of STT and TTS. Changing a speech provider does not change the translation provider. Choose it in Settings or beside the translate button.
+The translation provider is set separately from the transcription and speech providers; changing one of those does not change it. Choose it in Settings or beside the translate button.
 
 When the saved translation provider cannot be used, the panel and subtitles use another available provider. The translate button names it, and its menu gives the reason, such as “API key not set.” Your saved preference is retained.
 
-## Subtitle Real-time Translation
+## Subtitle Translation
 
 Subtitles can be translated as you speak. This works with all audio sources (microphone, system audio, app audio).
 
 ### How It Works
 
 1. Turn on subtitles (`Ctrl + Option + S`)
-2. Click the translate icon at the top of the subtitles
-3. Choose the provider and the target language beside it
-4. Start recording — translations appear in real-time
+2. Click the translate icon at the top of the subtitles to turn translation on. If the icon cannot be clicked, first choose a target language different from the transcription language beside it, then click the icon
+3. Once translation is on, you can change the provider and the target language beside the icon
+4. Start recording. The translation replaces the original text as you speak; to see both, turn on **Settings** > **Translation** > **Show the original above the translation**
 
 ### Translation Providers for Subtitles
 
@@ -172,10 +172,10 @@ Subtitle translation uses each provider's default model, whatever model is chose
 
 ### Features
 
-- **Cache** — A phrase translated before is taken from a cache (up to 200 entries)
-- **Context** — Cloud providers receive the recent sentences as context
-- **Finished sentences** — The wait in the table does not apply to a sentence the recognizer has finished
-- **Shared settings** — The subtitles and the panels share the provider and the target language
+- **Cache**: A phrase translated before is taken from a cache (up to 200 entries)
+- **Context**: Cloud providers receive the recent sentences as context
+- **Finished sentences**: The wait in the table does not apply to a sentence the recognizer has finished
+- **Shared settings**: The subtitles and the panels share the provider and the target language
 
 ### Limitations
 
@@ -185,11 +185,11 @@ Subtitle translation uses each provider's default model, whatever model is chose
 
 ## Language Selection
 
-Cloud STT detects the language or uses the one you choose. macOS STT needs a chosen language and starts with the language of your Mac. Cloud TTS generally detects the language from the text; the manual TTS language picker is available for ElevenLabs and Grok.
+Cloud transcription detects the language or uses the one you choose. macOS transcription needs a chosen language and starts with the language of your Mac. Cloud speech generally detects the language from the text; with ElevenLabs and Grok you can also choose it.
 
 The languages to choose from, also as translation targets: English, Japanese, Chinese, Korean, Spanish, French, German, Italian, Portuguese, Russian, Arabic, Hindi, Dutch, Polish, Turkish, Indonesian, Vietnamese, Thai, Bengali, Gujarati, Kannada, Malayalam, Marathi, Tamil and Telugu. Which of them work depends on the provider.
 
-## TTS Speed Control (Save Audio)
+## Speed of Playback and Saved Audio
 
 The speed is set from 0.5x to 2.0x in Settings and in the speech panel, and from 0.25 to 4.0 with the AppleScript `tts speed` property. It can be changed during playback.
 
@@ -220,7 +220,7 @@ Stopping subtitles keeps the overlay and its text visible. Use Close to remove i
 
 ### Spaces and full screen
 
-Subtitles, the floating mic, its HUD, the command palette, and the menu open on the current Space and can accompany another app in full screen. They do not appear on every Space. Open or invoke a tool again to bring it to the active Space. Editable STT/speech panels activate SpeechDock and show its Dock icon; opening them from another app’s full screen moves to a normal desktop Space. Settings follows normal macOS window behavior. OCR captures the selected display region using ScreenCaptureKit.
+Subtitles, the floating mic and its text, the command palette, and the menu open on the current Space and can accompany another app in full screen. They do not appear on every Space. Open or invoke a tool again to bring it to the active Space. Editable STT/speech panels activate SpeechDock and show its Dock icon; opening them from another app’s full screen moves to a normal desktop Space. Settings follows normal macOS window behavior. OCR captures the selected display region using ScreenCaptureKit.
 
 ---
 

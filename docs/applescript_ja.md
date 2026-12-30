@@ -105,7 +105,7 @@ end tell
 ```
 
 - 対応STTプロバイダ（OpenAI、Gemini、ElevenLabs、Grok、またはmacOS 26+）が必要です
-- 対応形式と制限については[高度な機能](advanced_ja.md#音声ファイルの文字起こし)を参照してください
+- 対応形式と制限については[音声ファイルの文字起こし](advanced_ja.md#audio-file-transcription)を参照してください
 - このコマンドは文字起こしが完了するまでブロックします
 
 ### copy to clipboard
@@ -187,7 +187,7 @@ end tell
 
 ### パネル・字幕・OCRの操作
 
-`show tts panel`、`toggle tts panel`、`start ocr` は、フローティングマイクが録音中かペースト中の間はエラー1024を返します。
+`show stt panel`、`toggle stt panel`、`show tts panel`、`toggle tts panel`、`start ocr` は、フローティングマイクが録音中かペースト中の間はエラー1024を返します。
 
 | コマンド | 動作 |
 |---|---|

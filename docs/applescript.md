@@ -103,7 +103,7 @@ end tell
 ```
 
 - Requires a supported STT provider (OpenAI, Gemini, ElevenLabs, Grok, or macOS 26+)
-- See [Advanced Features](advanced.md#audio-file-transcription) for supported formats and limits
+- See [Audio File Transcription](advanced.md#audio-file-transcription) for supported formats and limits
 - This command blocks until transcription is complete
 
 ### copy to clipboard
@@ -183,7 +183,7 @@ If not recording, starts recording. If recording, stops and tries to paste the t
 
 ### Panels, subtitles, and OCR
 
-`show tts panel`, `toggle tts panel` and `start ocr` return error 1024 while the floating mic is recording or pasting.
+`show stt panel`, `toggle stt panel`, `show tts panel`, `toggle tts panel` and `start ocr` return error 1024 while the floating mic is recording or pasting.
 
 | Command | Action |
 |---|---|
