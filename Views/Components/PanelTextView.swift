@@ -472,8 +472,9 @@ struct ScrollableTextView: NSViewRepresentable {
 
         func textView(_ textView: NSTextView, shouldChangeTextIn range: NSRange, replacementString: String?) -> Bool {
             if let binding = parent.appliedReplacements, let replacementString {
-                // The text may have been set without this view, as when a translation gives way to its original
-                if states.current.text != textView.string {
+                // The text may have been set without this view, as when a translation gives way to its original.
+                // Not while text is being composed: undoing goes back to the text from before the composition.
+                if !textView.hasMarkedText(), states.current.text != textView.string {
                     states.set(ReplacedText(text: textView.string, marks: binding.wrappedValue.valid(in: textView.string)))
                 }
                 guard !binding.wrappedValue.isEmpty else { return true }
