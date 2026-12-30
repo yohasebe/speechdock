@@ -54,7 +54,7 @@ end tell
 
 ### resume speaking
 
-一時停止中のTTS再生を再開します。現在一時停止中でない場合はエラー1012を返します。
+一時停止中のTTS再生を再開します。現在一時停止中でない場合はエラー1012を、本文を翻訳中または保存中の場合はエラー1024を返します。
 
 ```applescript
 tell application "SpeechDock"

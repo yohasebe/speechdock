@@ -127,6 +127,12 @@ class ResumeSpeakingCommand: NSScriptCommand {
                 return
             }
 
+            guard appState.canSpeakPanelText else {
+                self.setAppleScriptError(.sttAlreadyRecording, message: "Cannot resume: the text is being translated or saved.")
+                self.resumeExecution(withResult: nil)
+                return
+            }
+
             appState.pauseResumeTTS()
             self.resumeExecution(withResult: nil)
         }

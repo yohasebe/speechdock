@@ -52,7 +52,7 @@ end tell
 
 ### resume speaking
 
-Resume paused TTS playback. Returns error 1012 if not currently paused.
+Resume paused TTS playback. Returns error 1012 if not currently paused, and error 1024 while the text is being translated or saved.
 
 ```applescript
 tell application "SpeechDock"

@@ -380,10 +380,25 @@ final class RegressionTests: XCTestCase {
         XCTAssertFalse(app.isSavingAudio)
         app.translationState = .idle
 
-        // A file being prepared keeps its text, and its failure leaves speech as it is
+        // Nor is a part of it selected in the panel, nor the selection of another app put in its place
+        app.translationState = .translating
+        app.ttsText = "hello world"
+        app.panelSelection = { "hello" }
+        app.speakSelection(from: .current)
+        XCTAssertEqual(made, 0)
+        XCTAssertEqual(app.ttsText, "hello world")
+        XCTAssertFalse(AppCommand.speech(app).isEnabled)
+        app.translationState = .idle
+
+        // A file being prepared keeps its text
         app.isSavingAudio = true
         app.speakCurrentText()
+        app.speakSelection(from: .current)
         XCTAssertEqual(made, 0)
+        XCTAssertEqual(app.ttsText, "hello world")
+        app.ttsState = .paused
+        XCTAssertEqual(AppCommand.pause(app)?.isEnabled, false)
+        app.ttsState = .idle
         app.translateText("hello world", to: .japanese)
         XCTAssertFalse(app.translationState.isTranslating)
         app.isSavingAudio = false

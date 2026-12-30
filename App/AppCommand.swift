@@ -72,7 +72,7 @@ extension AppCommand {
         }
         return AppCommand(id: .speakSelection, title: NSLocalizedString("Speak Selected Text", comment: "Menu item"),
                           symbol: "speaker.wave.2.fill", tile: Palette.accent, keys: keys,
-                          isEnabled: !state.isTranscriptionBusy) {
+                          isEnabled: !state.isTranscriptionBusy && state.canSpeakPanelText) {
             state.speakSelection(from: app ?? NSWorkspace.shared.frontmostApplication)
         }
     }
@@ -85,7 +85,8 @@ extension AppCommand {
                               symbol: "pause.fill", tile: Palette.accent) { state.pauseResumeTTS() }
         case .paused:
             return AppCommand(id: .resumeSpeaking, title: NSLocalizedString("Resume", comment: "Command"),
-                              symbol: "play.fill", tile: Palette.accent) { state.pauseResumeTTS() }
+                              symbol: "play.fill", tile: Palette.accent,
+                              isEnabled: state.canSpeakPanelText) { state.pauseResumeTTS() }
         case .idle, .loading, .error:
             return nil
         }

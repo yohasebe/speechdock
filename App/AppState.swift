@@ -1415,7 +1415,8 @@ final class AppState {
 
     /// Opens the speech panel with `text`, or with the text it last had when there is none.
     private func startTTS(with text: String?) {
-        guard !isFloatingMicBusy else { return NSSound.beep() }
+        // A text being translated or saved stays the panel's until that is done
+        guard !isFloatingMicBusy, canSpeakPanelText else { return NSSound.beep() }
 
         // Mutual exclusivity: close STT panel and cancel recording if active
         if showFloatingWindow || isRecordingActive {
@@ -1533,6 +1534,8 @@ final class AppState {
             do {
                 try await service.speak(text: processedText)
                 guard !Task.isCancelled, ttsGeneration == generation, ttsService === service else { return }
+                // Audio finished after the speech ended is not held without the panel either
+                if !showTTSWindow, !isSpeechActive { service.clearAudioCache() }
                 // Kept audio stays as it was made: its key tells the speed a saved file would have
                 if kept == nil, showTTSWindow, let audio = service.lastAudioData, !audio.isEmpty {
                     keptSpeech = KeptSpeech(key: cacheKey, audio: audio, fileExtension: service.audioFileExtension, speed: service.lastAudioSpeed)
@@ -2519,7 +2522,7 @@ extension AppState: HotKeyServiceDelegate {
         guard !isSpeechActive else { return stopTTS() }
         // Copying now would mix with the clipboard the floating mic pastes from.
         // Starting speech would drop a transcription.
-        guard !isFloatingMicBusy, !isTranscriptionBusy else { return NSSound.beep() }
+        guard !isFloatingMicBusy, !isTranscriptionBusy, canSpeakPanelText else { return NSSound.beep() }
         if let app, app.processIdentifier == getpid() {
             return speakPanelSelection(panelSelection())
         }
