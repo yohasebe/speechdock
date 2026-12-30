@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ElevenLabs audio is saved at its original speed, like OpenAI, Gemini and Grok; the chosen speed applies to playback.
 
 ### Fixed
+- SpeechDock no longer keeps a processor core busy while it is idle.
 - Words spoken right after starting a transcription are no longer lost while speech recognition gets ready or connects.
 - Speak Selected Text also speaks text selected in SpeechDock's own panels.
 - Text read from the screen no longer ends a recording started while it was being read; it appears when the speech panel opens next.

@@ -10,6 +10,8 @@ final class StatusBarManager: NSObject {
     private var observationTask: Task<Void, Never>?
     private var animationTask: Task<Void, Never>?
     private var appearanceObservation: NSKeyValueObservation?
+    /// The appearance the icon was last drawn for
+    private var drawnIsDark: Bool?
     private weak var appState: AppState?
 
     /// Animation phase for pulsing effect (0.0 to 1.0)
@@ -34,11 +36,12 @@ final class StatusBarManager: NSObject {
         statusItem?.menu = statusMenu.menu
         self.statusMenu = statusMenu
 
-        // Redraw a steady icon when the menu bar appearance changes; a pulsing one is redrawn anyway
+        // Redraw a steady icon when the menu bar turns dark or light; a pulsing one is redrawn anyway.
+        // Setting the image reports the appearance again, so an unchanged one must not redraw.
         appearanceObservation = statusItem?.button?.observe(\.effectiveAppearance, options: [.new]) { [weak self] _, _ in
             Task { @MainActor [weak self] in
-                guard let self = self, let appState = self.appState else { return }
-                if !self.isAnimating {
+                guard let self = self, let appState = self.appState, let button = self.statusItem?.button else { return }
+                if !self.isAnimating, Self.isDark(button) != self.drawnIsDark {
                     self.updateIcon(for: appState, animated: false)
                 }
             }
@@ -128,6 +131,10 @@ final class StatusBarManager: NSObject {
         return 0
     }
 
+    private static func isDark(_ button: NSStatusBarButton) -> Bool {
+        button.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+    }
+
     private func updateIcon(for appState: AppState, animated: Bool) {
         guard let button = statusItem?.button else { return }
 
@@ -135,7 +142,8 @@ final class StatusBarManager: NSObject {
         guard let image = NSImage(named: "MenuBarIcon") else { return }
         image.isTemplate = false
 
-        let isDark = button.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        let isDark = Self.isDark(button)
+        drawnIsDark = isDark
         let dot: NSColor
         switch getCurrentIconState(for: appState) {
         case 1, 2: dot = .systemRed
