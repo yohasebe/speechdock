@@ -142,6 +142,48 @@ struct ReplacedText: Equatable {
     }
 }
 
+/// The texts that edits led through, each with its replacements, so that undoing and redoing bring both back.
+struct ReplacedTextStates {
+    private(set) var current = ReplacedText(text: "")
+    private var earlier: [ReplacedText] = []
+    private var later: [ReplacedText] = []
+
+    /// The text or its replacements were set from outside, which cannot be undone.
+    mutating func set(_ state: ReplacedText) {
+        current = state
+    }
+
+    mutating func edit(to state: ReplacedText) {
+        guard state.text != current.text else { return set(state) }
+        earlier.append(current)
+        if earlier.count > 100 { earlier.removeFirst() }
+        later = []
+        current = state
+    }
+
+    /// An undo that takes several edits back at once passes the states between.
+    mutating func undo(to text: String) -> [TextReplacementMatch] {
+        Self.step(to: text, from: &earlier, leaving: &later, current: &current)
+    }
+
+    mutating func redo(to text: String) -> [TextReplacementMatch] {
+        Self.step(to: text, from: &later, leaving: &earlier, current: &current)
+    }
+
+    private static func step(to text: String, from: inout [ReplacedText], leaving: inout [ReplacedText],
+                             current: inout ReplacedText) -> [TextReplacementMatch] {
+        leaving.append(current)
+        if let index = from.lastIndex(where: { $0.text == text }) {
+            current = from[index]
+            from.removeSubrange(index...)
+        } else {
+            // A text that was not passed has no replacements that are known to be its own
+            current = ReplacedText(text: text)
+        }
+        return current.marks
+    }
+}
+
 extension TextReplacementMatch {
     func moved(by shift: Int) -> TextReplacementMatch {
         TextReplacementMatch(range: NSRange(location: range.location + shift, length: range.length),

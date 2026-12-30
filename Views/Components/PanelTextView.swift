@@ -378,8 +378,10 @@ struct ScrollableTextView: NSViewRepresentable {
             // Apply text styling with replacement highlights only when text is externally set
             applyTextStyling(to: textView)
             context.coordinator.underlined = appliedReplacements?.wrappedValue
+            context.coordinator.states.set(ReplacedText(text: text, marks: appliedReplacements?.wrappedValue ?? []))
         } else if let marks = appliedReplacements?.wrappedValue, marks != context.coordinator.underlined, !textView.hasMarkedText() {
             context.coordinator.underlineReplacements()
+            if !textChanged { context.coordinator.states.set(ReplacedText(text: text, marks: marks)) }
         }
     }
 
@@ -448,8 +450,8 @@ struct ScrollableTextView: NSViewRepresentable {
         @objc private func undoDidChangeText(_ notification: Notification) {
             guard let textView, notification.object as? UndoManager === textView.undoManager else { return }
             if let binding = parent.appliedReplacements {
-                // A text that is not remembered has no replacements that are known to be its own
-                binding.wrappedValue = rememberedReplacements.last { $0.text == textView.string }?.marks ?? []
+                let isUndo = notification.name == .NSUndoManagerDidUndoChange
+                binding.wrappedValue = isUndo ? states.undo(to: textView.string) : states.redo(to: textView.string)
                 underlineReplacements()
             }
             guard parent.text != textView.string else { return }
@@ -460,32 +462,23 @@ struct ScrollableTextView: NSViewRepresentable {
             guard let textView = notification.object as? NSTextView else { return }
             parent.text = textView.string
             // Not while text is being composed, which has its own underline
-            if parent.appliedReplacements != nil, !textView.hasMarkedText() {
-                rememberReplacements(of: textView)
+            if let marks = parent.appliedReplacements?.wrappedValue, !textView.hasMarkedText() {
+                if textView.undoManager?.isUndoing != true, textView.undoManager?.isRedoing != true {
+                    states.edit(to: ReplacedText(text: textView.string, marks: marks))
+                }
                 underlineReplacements()
             }
         }
 
         func textView(_ textView: NSTextView, shouldChangeTextIn range: NSRange, replacementString: String?) -> Bool {
-            if let binding = parent.appliedReplacements, let replacementString {
-                rememberReplacements(of: textView)
-                guard !binding.wrappedValue.isEmpty else { return true }
+            if let binding = parent.appliedReplacements, !binding.wrappedValue.isEmpty, let replacementString {
                 binding.wrappedValue = binding.wrappedValue.afterEdit(of: range, newLength: (replacementString as NSString).length)
             }
             return true
         }
 
-        /// The replacements that recent texts had, so that undoing and redoing bring them back with the text.
-        private var rememberedReplacements: [(text: String, marks: [TextReplacementMatch])] = []
-
-        private func rememberReplacements(of textView: NSTextView) {
-            guard let marks = parent.appliedReplacements?.wrappedValue,
-                  textView.undoManager?.isUndoing != true, textView.undoManager?.isRedoing != true else { return }
-            let text = textView.string
-            rememberedReplacements.removeAll { $0.text == text }
-            rememberedReplacements.append((text, marks))
-            if rememberedReplacements.count > 50 { rememberedReplacements.removeFirst() }
-        }
+        /// The texts that the edits led through, with their replacements.
+        var states = ReplacedTextStates()
 
         /// Underlines the replacements that are in the text now, and nothing else.
         func underlineReplacements() {

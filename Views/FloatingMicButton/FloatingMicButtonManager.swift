@@ -382,7 +382,7 @@ final class FloatingMicButtonManager {
     }
 
     /// Returns when the text has been pasted or left on the clipboard.
-    /// The replacement rules apply to what is pasted; a text that could not be copied is kept as spoken.
+    /// The replacement rules apply to what is pasted; a text that could not be copied is kept for the panel.
     private func insertFinalText(_ spoken: String) async {
         let text = TextReplacementService.shared.applyReplacements(to: spoken)
         guard !text.isEmpty else {

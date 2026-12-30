@@ -46,7 +46,11 @@ final class AppState {
 
     // MARK: - STT State
     var isRecording = false {
-        didSet { if oldValue, !isRecording { endSubtitleTranslationOfSameLanguage() } }
+        didSet {
+            guard oldValue, !isRecording else { return }
+            recordingSTTLanguage = nil
+            endSubtitleTranslationOfSameLanguage()
+        }
     }
     var currentTranscription = ""
     var transcriptionState: TranscriptionState = .idle {
@@ -224,7 +228,7 @@ final class AppState {
             if case .error = subtitleTranslationState {
                 subtitleTranslationState = .idle
             }
-            endSubtitleTranslationOfSameLanguage(waitsForRecording: false)
+            endSubtitleTranslationOfSameLanguage()
             savePreferences()
         }
     }
@@ -232,13 +236,14 @@ final class AppState {
     /// Whether the STT language is the same as the translation target language.
     /// Returns false when the language is detected from the speech (unknown at config time).
     var isSTTLanguageSameAsTranslationTarget: Bool {
-        guard !selectedSTTLanguage.isEmpty, !isSTTLanguageLeftToProvider else { return false }
-        return selectedSTTLanguage == translationTargetLanguage.rawValue
+        let language = recordingSTTLanguage ?? (isSTTLanguageLeftToProvider ? "" : selectedSTTLanguage)
+        return !language.isEmpty && language == translationTargetLanguage.rawValue
     }
+    /// The language that the recording in progress was started with: empty when it is detected from the speech.
+    /// A recording keeps the transcription settings it started with, whatever is chosen meanwhile.
+    private var recordingSTTLanguage: String?
     /// A change of provider, model or language can make the spoken language the target; translation ends then.
-    /// A recording keeps the transcription settings it started with, so a change of those waits for its end.
-    private func endSubtitleTranslationOfSameLanguage(waitsForRecording: Bool = true) {
-        guard !(waitsForRecording && isRecording) else { return }
+    private func endSubtitleTranslationOfSameLanguage() {
         if subtitleTranslationEnabled, isSTTLanguageSameAsTranslationTarget { subtitleTranslationEnabled = false }
     }
 
@@ -1051,6 +1056,7 @@ final class AppState {
         // Reset session transcription for subtitle display
         currentSessionTranscription = ""
         recordingProvider = selectedRealtimeProvider
+        recordingSTTLanguage = isSTTLanguageLeftToProvider ? "" : selectedSTTLanguage
 
         // Reset subtitle translation state
         subtitleTranslatedText = ""

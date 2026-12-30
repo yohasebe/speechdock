@@ -84,6 +84,41 @@ final class ReplacedTextTests: XCTestCase {
                        [TextReplacementMatch(range: NSRange(location: 0, length: 3), originalText: "http://example.com", replacementText: "URL")])
     }
 
+    func testUndoAndRedoBringBackTheMarksOfEachState() {
+        var states = ReplacedTextStates()
+        let marked = ReplacedText(text: "a rose", marks: [mark(2, "flower", "rose")])
+        states.set(marked)
+        states.edit(to: ReplacedText(text: "a tree"))
+        states.edit(to: ReplacedText(text: "a rose"))
+
+        XCTAssertEqual(states.undo(to: "a tree"), [])
+        XCTAssertEqual(states.undo(to: "a rose"), marked.marks)
+        XCTAssertEqual(states.redo(to: "a tree"), [])
+        XCTAssertEqual(states.redo(to: "a rose"), [])
+        XCTAssertEqual(states.undo(to: "a tree"), [])
+        XCTAssertEqual(states.undo(to: "a rose"), marked.marks)
+    }
+
+    func testUndoOfSeveralEditsAtOncePassesTheStatesBetween() {
+        var states = ReplacedTextStates()
+        let marked = ReplacedText(text: "a rose", marks: [mark(2, "flower", "rose")])
+        states.set(marked)
+        states.edit(to: ReplacedText(text: "a rose!", marks: marked.marks))
+        states.edit(to: ReplacedText(text: "a rose!!", marks: marked.marks))
+        XCTAssertEqual(states.undo(to: "a rose"), marked.marks)
+        XCTAssertEqual(states.redo(to: "a rose!!"), marked.marks)
+        XCTAssertEqual(states.undo(to: "another text"), [])
+    }
+
+    func testMarksSetAfterTheTextBelongToItsState() {
+        var states = ReplacedTextStates()
+        states.set(ReplacedText(text: "typed"))
+        states.edit(to: ReplacedText(text: "a rose"))
+        states.set(ReplacedText(text: "a rose", marks: [mark(2, "flower", "rose")]))
+        XCTAssertEqual(states.undo(to: "typed"), [])
+        XCTAssertEqual(states.redo(to: "a rose"), [mark(2, "flower", "rose")])
+    }
+
     func testAMarkKeepsWhatIsLeftOfItWhenWhiteSpaceIsLost() {
         let part = replaced("see http://example.com", [("http://example.com", " URL ")])
         XCTAssertEqual(part.text, "see  URL ")
